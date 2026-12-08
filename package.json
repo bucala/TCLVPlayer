@@ -54,7 +54,7 @@
   "dependencies": {
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
-    "@hevcjs/hlsjs-plugin": "0.1.13",
+    "@hevcjs/hlsjs-plugin": "0.1.15",
     "artplayer": "^5.2.5",
     "flv.js": "^1.6.2",
     "hls.js": "^1.5.20",
