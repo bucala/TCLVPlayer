@@ -51,6 +51,10 @@ manifest = addAfter(
     '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
     '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
     '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
+    // Android 10+ blocks activity starts from BOOT_COMPLETED unless the app may draw overlays.
+    '    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
+    // Android 11+ package visibility: without this VLC/mpv look "not installed".
+    '    <queries><package android:name="org.videolan.vlc" /><package android:name="is.xyz.mpv" /><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="video/*" /></intent></queries>',
     '    <uses-feature android:name="android.software.leanback" android:required="false" />',
     '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />',
   ],

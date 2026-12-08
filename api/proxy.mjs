@@ -1,4 +1,7 @@
-import { Agent } from "undici";
+// The Agent and fetch must come from the same undici: Node's built-in fetch
+// bundles an older undici whose handlers an npm undici 8 Agent rejects
+// (UND_ERR_INVALID_ARG "invalid onRequestStart method"), failing every download.
+import { Agent, fetch } from "undici";
 import { resolveTarget } from "../bridge/security.mjs";
 import { gunzipSync } from "node:zlib";
 

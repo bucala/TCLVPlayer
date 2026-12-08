@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import android.app.PictureInPictureParams;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -394,15 +395,16 @@ public class TCLVPlayerPlugin extends Plugin {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (packageName != null) intent.setPackage(packageName);
 
-            Intent finalIntent = intent;
-            if (packageName != null &&
-                getActivity().getPackageManager().resolveActivity(intent, 0) == null) {
-                finalIntent = new Intent(Intent.ACTION_VIEW);
-                finalIntent.setDataAndType(uri, "video/*");
-                finalIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                getActivity().startActivity(intent);
+            } catch (ActivityNotFoundException missing) {
+                // The chosen player is not installed: let the system offer any video app.
+                if (packageName == null) throw missing;
+                Intent any = new Intent(Intent.ACTION_VIEW);
+                any.setDataAndType(uri, "video/*");
+                any.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getActivity().startActivity(any);
             }
-
-            getActivity().startActivity(finalIntent);
             call.resolve();
         } catch (Exception exception) {
             call.reject("Could not open external player: " + exception.getMessage());
@@ -455,7 +457,22 @@ public class TCLVPlayerPlugin extends Plugin {
                 state,
                 PackageManager.DONT_KILL_APP
             );
-            call.resolve();
+            JSObject result = new JSObject();
+            boolean needsOverlay = enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                !android.provider.Settings.canDrawOverlays(getActivity());
+            result.put("needsOverlayPermission", needsOverlay);
+            if (needsOverlay) {
+                // Android 10+ ignores activity starts from BOOT_COMPLETED without this grant.
+                try {
+                    getActivity().startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getActivity().getPackageName())));
+                    result.put("settingsOpened", true);
+                } catch (ActivityNotFoundException unsupported) {
+                    // Some Android TV builds have no overlay settings screen.
+                    result.put("settingsOpened", false);
+                }
+            }
+            call.resolve(result);
         } catch (Exception exception) {
             call.reject("Autostart toggle failed: " + exception.getMessage());
         }

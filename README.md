@@ -46,7 +46,7 @@ V **Nastavenia → Sieť → Bez pomocníka: cez Vercel** zapnite **Prehrávať 
 
 **Pozor:** Hobby má podľa [aktuálnych limitov](https://vercel.com/docs/plans/hobby) 10 GB Fast Origin Transfer a 100 GB Fast Data Transfer; relay čerpá oba aj kapacitu funkcií. Pri 8 Mbit/s je 10 GB približne 2,8 hodiny jedného streamu, bez ďalšej réžie a používania webu. Po vyčerpaní môže byť služba nedostupná až 30 dní. Lokálny odhad v UI nie je účtovná kvóta, presné čerpanie sledujte vo Vercel Usage.
 
-Vercel navyše uvádza proxy medzi [„Never fair use“](https://vercel.com/docs/limits/fair-use-guidelines#never-fair-use) na všetkých plánoch. Funkcia nie je prísľubom povolenej prevádzky; pred nasadením si overte podmienky s Vercelom. Správca ju vypne premennou `TCLV_VIDEO_RELAY=off` a novým nasadením. Obyčajný statický hosting ani `npm run web` tento serverový endpoint neposkytujú. Predvolené priame/lokálne prehrávanie zostáva dostupné.
+Vercel navyše uvádza proxy medzi [„Never fair use“](https://vercel.com/docs/limits/fair-use-guidelines#never-fair-use) na všetkých plánoch. Funkcia nie je prísľubom povolenej prevádzky; pred nasadením si overte podmienky s Vercelom. Endpoint je na serveri predvolene vypnutý: správca ho zapne premennou `TCLV_VIDEO_RELAY=on` vo Vercel projekte a novým nasadením (vypne ju odstránením alebo hodnotou `off`). Obyčajný statický hosting ani `npm run web` tento serverový endpoint neposkytujú. Predvolené priame/lokálne prehrávanie zostáva dostupné.
 
 ### Lokálny pomocník bez čerpania video prenosu Vercelu
 

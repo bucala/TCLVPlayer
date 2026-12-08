@@ -13,7 +13,7 @@ const video = { "content-type": "video/mp2t" };
 const relayUrl = target => "/api/stream?url=" + encodeURIComponent(target);
 
 async function relay(options = {}) {
-  const handler = createRelay({ resolve: publicDns, env: {}, log: () => {}, ...options });
+  const handler = createRelay({ resolve: publicDns, log: () => {}, ...options, env: { TCLV_VIDEO_RELAY: "on", ...options.env } });
   const server = http.createServer((req, res) => { void handler(req, res); });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   servers.push(server);
@@ -106,6 +106,20 @@ describe("opt-in Vercel video relay", () => {
       const response = await get(relayUrl("https://provider.example/live.ts"), { method });
       expect(response.status).toBe(405);
       expect(response.headers.allow).toBe("GET, OPTIONS");
+    }
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("stays disabled unless the deployment opts in", async () => {
+    const request = vi.fn(async () => new Response(packets, { headers: video }));
+    for (const value of [undefined, "", "maybe"]) {
+      const handler = createRelay({ resolve: publicDns, log: () => {}, request, env: value === undefined ? {} : { TCLV_VIDEO_RELAY: value } });
+      const server = http.createServer((req, res) => { void handler(req, res); });
+      await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+      servers.push(server);
+      const port = server.address().port;
+      expect((await get(port, "/api/stream?status")).json().enabled).toBe(false);
+      expect((await get(port, relayUrl("https://provider.example/live.ts"))).status).toBe(403);
     }
     expect(request).not.toHaveBeenCalled();
   });

@@ -8,7 +8,22 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ## [Unreleased]
 
+### Bezpečnosť
+
+- `/api/stream` (video relay) je na serveri predvolene **vypnutý**. Zapína sa až premennou `TCLV_VIDEO_RELAY=on` vo Vercel projekte; same-origin kontrola si dá podvrhnúť, takže verejné nasadenie nesmie preposielať video bez výslovného súhlasu správcu.
+- Release workflow beží s `contents: read`; právo zápisu má len krok vytvárajúci release. Podpisové heslá Androidu sú obmedzené na jeden build krok a už sa nezapisujú do `GITHUB_ENV`. CI, Android a Windows workflowy majú `permissions: contents: read`.
+- CI blokuje na zraniteľnostiach produkčných závislostí (`npm audit --omit=dev`). Celý strom sa reportuje bez blokovania, lebo `tar`/`glob` v `@capacitor/cli` a `electron-builder` zatiaľ nemajú kompatibilnú opravu. Lockfile povýšil `minimatch` a ďalšie tranzitívne balíky.
+- Dependabot ignoruje major verzie video.js, jQuery a jPlayer, ktoré rozbíjajú build (video.js 10 nemá `dist/video.min.js`, jPlayer 2.9 volá `$.isFunction` odstránené v jQuery 4).
+
 ### Opravené
+
+- `/api/proxy` sťahuje cez `fetch` z balíka undici. Vstavaný `fetch` Node.js obsahuje staršie undici, ktoré `Agent` z undici 8 odmieta (`invalid onRequestStart method`), takže každé sťahovanie playlistu/EPG cez Vercel zlyhalo.
+- Electron: po zatvorení okna aplikácia nepadá na „Object has been destroyed“, keď ešte dobehne sieťová požiadavka.
+- Prepnutie na Video.js alebo ArtPlayer zastaví ostatné prehrávače (hls.js, jPlayer, natívny Android, VLC/mpv). Predtým mohli dva hrať naraz.
+- Periodická kontrola EPG (každú minútu) už nezlučuje a neprekresľuje celý program, keď sa nič nestiahlo. Na slabších TV to šetrí CPU.
+- Android 11+: voľba VLC/mpv sa rešpektuje (manifest deklaruje `<queries>`); ak vybraný prehrávač chýba, systém ponúkne iný.
+- Android 10+: autoštart po zapnutí potrebuje povolenie „Zobrazenie cez iné aplikácie“; aplikácia otvorí jeho nastavenie a upozorní na to.
+- Natívny Android prehrávač: koniec živého streamu znovu pripojí ten istý kanál namiesto prepnutia na ďalší. Redirecty medzi HTTP a HTTPS sú povolené.
 
 - Vercel funkcie `/api/stream` a `/api/proxy` sú `.mjs` ES moduly. Vercel ich predtým zostavil ako CommonJS a pri štarte padali na `ERR_REQUIRE_ESM`, takže prehrávanie cez Vercel aj serverové sťahovanie zdrojov hlásili nedostupnosť.
 - Kanály bez prípony v URL (napr. Xtream `…/user/pass/1234`) sa cez Vercel prehrávali ako HLS. Živý MPEG-TS sa potom ~20 s sťahoval ako nekonečný playlist a skončil chybou. Webový prehrávač si formát raz overí z hlavičiek relay a relay pri generickom `application/octet-stream` rozpozná kontajner z prvých bajtov.

@@ -4,7 +4,7 @@ import { rewriteManifest } from "../bridge/server.mjs";
 
 // Opt-in video relay for the web player. Unlike api/proxy.mjs it streams media,
 // so every relayed byte counts against the deployment's Vercel transfer quota.
-// Set TCLV_VIDEO_RELAY=off in the Vercel project to switch it off.
+// Disabled unless the Vercel project sets TCLV_VIDEO_RELAY=on (then redeploy).
 const RELAY_SERVICE = "tclv-video-relay";
 const RELAY_PATH = "/api/stream";
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
@@ -235,7 +235,9 @@ export function createRelay({
     }
 
     const query = queryOf(req);
-    const enabled = !/^(?:0|off|false|no|disabled)$/i.test(String(env.TCLV_VIDEO_RELAY || "").trim());
+    // Opt-in: a public deployment must not relay arbitrary video unless its
+    // operator explicitly enables it (the same-origin check is only a browser guard).
+    const enabled = /^(?:1|on|true|yes|enabled)$/i.test(String(env.TCLV_VIDEO_RELAY || "").trim());
     if (query.status !== undefined) {
       send(res, 200, { service: RELAY_SERVICE, protocol: 1, enabled, maxStreamSeconds: Math.round(limits.streamMs / 1000) });
       return;

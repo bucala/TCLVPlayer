@@ -101,19 +101,21 @@ describe("ArtPlayer formats that need MSE", () => {
         return player;
       }),
     };
-    const status = vi.fn(), destroyHls = vi.fn(), ensureMpegts = vi.fn();
+    const status = vi.fn(), destroyHls = vi.fn(), ensureMpegts = vi.fn(), stopInternalPlayers = vi.fn();
     const context = vm.createContext({
       state, window: { Artplayer, mpegts, Hls: { isSupported: () => true } },
       dom: { video: { pause: vi.fn(), removeAttribute: vi.fn(), load: vi.fn(), style: {} }, artPlayerHost: { style: {} } },
       getStreamType: () => type, streamUrl: url => url, showMessage: vi.fn(), t: key => key,
-      stopVideoJs: vi.fn(), ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
+      stopVideoJs: vi.fn(), stopInternalPlayers, ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
     });
     vm.runInContext(section("async function playArtPlayer(", "function setPlayerActive("), context);
-    return { context, created, players, mpegts, state, status, destroyHls, ensureMpegts };
+    return { context, created, players, mpegts, state, status, destroyHls, ensureMpegts, stopInternalPlayers };
   }
   it.each([["ts", "mpegts"], ["flv", "flv"]])("plays %s through mpegts.js instead of the native video element", async (type, library) => {
-    const { context, created, players, state, status, destroyHls, ensureMpegts } = runtime(type);
+    const { context, created, players, state, status, destroyHls, ensureMpegts, stopInternalPlayers } = runtime(type);
     await context.playArtPlayer({ id: "one", url: "/api/stream?url=x" });
+    // Switching to ArtPlayer must stop hls.js, jPlayer, the native Android player and VLC/mpv.
+    expect(stopInternalPlayers).toHaveBeenCalled();
     expect(ensureMpegts).toHaveBeenCalled();
     const art = created[0].options;
     expect(art.type).toBe("mpegts");
