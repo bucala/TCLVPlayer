@@ -34,6 +34,7 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ### Zmenené
 
+- Závislosti: undici 8.14, jQuery 3.8, playwright 1.65, eslint 10.16 (Dependabot #140–#143).
 - Závislosti: hls.js 1.7.5, @hevcjs/hlsjs-plugin 0.1.15, vitest 5.1, rolldown 1.4, actions/setup-node 7.2, action-gh-release 3.0.5 (Dependabot #132–#137).
 - Závislosti: Capacitor 8.6, Electron 45, electron-builder 26.18, rolldown 1.3, actions/setup-node 7.1, actions/setup-java 6.3, action-gh-release 3.0.4 (Dependabot #121, #122, #125, #127–#129).
 - Tag `v*` buduje Android a Windows iba raz (cez `release.yml`); samostatné workflowy sú ručné.
