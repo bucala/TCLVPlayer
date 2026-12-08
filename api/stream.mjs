@@ -4,7 +4,7 @@ import { rewriteManifest } from "../bridge/server.mjs";
 
 // Opt-in video relay for the web player. Unlike api/proxy.mjs it streams media,
 // so every relayed byte counts against the deployment's Vercel transfer quota.
-// Set TCLV_VIDEO_RELAY=off in the Vercel project to switch it off.
+// Disabled unless the Vercel project sets TCLV_VIDEO_RELAY=on (then redeploy).
 const RELAY_SERVICE = "tclv-video-relay";
 const RELAY_PATH = "/api/stream";
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
@@ -41,6 +41,15 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+// A TCLV relay or proxy on any host (another deployment, a custom domain, or this
+// one under a different hostname) must never be a target: it would double the
+// transfer, and the Origin this relay sends would pass that relay's own check.
+function isRelayEndpoint(url) {
+  let path;
+  try { path = decodeURIComponent(url.pathname); } catch { return true; }
+  return /^\/+api\/+(?:proxy|stream)(?:\.m?js)?\/*$/i.test(path);
+}
+
 function sameOrigin(req) {
   const origin = req.headers.origin;
   if (origin) {
@@ -65,10 +74,6 @@ function clientKey(req) {
 function userAgent(req) {
   const value = req.headers["user-agent"];
   return typeof value === "string" && value.length <= 512 && /^[\x20-\x7e]+$/.test(value) ? value : DEFAULT_USER_AGENT;
-}
-
-function manifestCandidate(url, type) {
-  return /\.m3u8?$/i.test(url.pathname) || !type || /mpegurl|text\/plain|octet-stream/i.test(type);
 }
 
 // Providers often label segments as text/html or text/plain. Recognise the
@@ -101,23 +106,28 @@ async function readManifest(read, first, size) {
   return Buffer.concat(chunks, size).toString("utf8");
 }
 
-function write(res, chunk, idleMs) {
+function write(res, chunk, idleMs, signal) {
   if (res.destroyed || res.writableEnded) throw relayError(499, "Viewer closed the stream");
   if (res.write(chunk)) return undefined;
   return new Promise((accept, reject) => {
+    // The duration limit must also end a write stuck behind a slow viewer;
+    // otherwise idleMs more would run past the function's maxDuration.
+    if (signal?.aborted) { reject(relayError(499, "Relay stopped")); return; }
     // A paused player stops reading. Free the function instead of waiting for
     // the duration limit; the player asks again with Range when it resumes.
     const timer = setTimeout(() => { cleanup(); reject(relayError(499, "Viewer stopped reading")); }, idleMs);
     function cleanup() {
-      clearTimeout(timer);
+      clearTimeout(timer); signal?.removeEventListener("abort", stopped);
       res.off("drain", drained); res.off("close", closed); res.off("error", failed);
     }
+    function stopped() { cleanup(); reject(relayError(499, "Relay stopped")); }
     function drained() { cleanup(); accept(); }
     function closed() { cleanup(); reject(relayError(499, "Viewer closed the stream")); }
     function failed(error) { cleanup(); reject(error); }
     res.once("drain", drained);
     res.once("close", closed);
     res.once("error", failed);
+    signal?.addEventListener("abort", stopped, { once: true });
   });
 }
 
@@ -193,6 +203,7 @@ export function createRelay({
       if (!location) return { upstream, finalUrl: current, hops: hop };
       await upstream.body?.cancel().catch(() => {});
       current = parseTarget(new URL(location, current).href);
+      if (isRelayEndpoint(current)) throw relayError(400, "A relay cannot be relayed", "loop");
     }
     throw relayError(508, "Too many provider redirects", "provider");
   }
@@ -235,7 +246,9 @@ export function createRelay({
     }
 
     const query = queryOf(req);
-    const enabled = !/^(?:0|off|false|no|disabled)$/i.test(String(env.TCLV_VIDEO_RELAY || "").trim());
+    // Opt-in: a public deployment must not relay arbitrary video unless its
+    // operator explicitly enables it (the same-origin check is only a browser guard).
+    const enabled = /^(?:1|on|true|yes|enabled)$/i.test(String(env.TCLV_VIDEO_RELAY || "").trim());
     if (query.status !== undefined) {
       send(res, 200, { service: RELAY_SERVICE, protocol: 1, enabled, maxStreamSeconds: Math.round(limits.streamMs / 1000) });
       return;
@@ -250,8 +263,7 @@ export function createRelay({
       send(res, 400, { error: "Invalid stream URL" });
       return;
     }
-    if (target.host === req.headers.host ||
-        (target.hostname.endsWith(".vercel.app") && /^\/api\/(?:proxy|stream)$/.test(target.pathname))) {
+    if (target.host === req.headers.host || isRelayEndpoint(target)) {
       send(res, 400, { error: "A relay cannot be relayed", hint: "loop" });
       return;
     }
@@ -318,7 +330,9 @@ export function createRelay({
       const first = [];
       let sniffed = 0;
       let whole = !reader;
-      if (reader && (!knownMedia || manifestCandidate(finalUrl, type))) {
+      // Always sniff: providers label playlists as video/mp2t and the like, and an
+      // unrewritten playlist would hand the browser direct provider URLs.
+      if (reader) {
         while (sniffed < SNIFF_BYTES) {
           const { done, value } = await read();
           if (done) { whole = true; break; }
@@ -357,11 +371,11 @@ export function createRelay({
         if (value && (encoding === "identity" || !["content-length", "content-range"].includes(name))) outgoing[name] = value;
       }
       res.writeHead(status, outgoing);
-      for (const chunk of first) { await write(res, chunk, limits.idleMs); sent += chunk.byteLength; }
+      for (const chunk of first) { await write(res, chunk, limits.idleMs, controller.signal); sent += chunk.byteLength; }
       while (reader) {
         const { done, value } = await read();
         if (done) break;
-        await write(res, value, limits.idleMs);
+        await write(res, value, limits.idleMs, controller.signal);
         sent += value.byteLength;
       }
       res.end();

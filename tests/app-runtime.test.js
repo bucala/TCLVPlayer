@@ -30,7 +30,7 @@ describe("video status event lifecycle", () => {
   function runtime() {
     const state = { selectedChannelId: "one" }, status = vi.fn(), native = vi.fn();
     const context = vm.createContext({ state, setStreamStatus: status, syncAndroidPlaybackActive: native, AbortController });
-    vm.runInContext(section("const videoStatusBindings =", "async function addXtreamSource("), context);
+    vm.runInContext(section("const videoStatusBindings =", "function togglePip("), context);
     const video = new EventTarget();
     video.error = null;
     video.currentTime = 1;
@@ -101,19 +101,21 @@ describe("ArtPlayer formats that need MSE", () => {
         return player;
       }),
     };
-    const status = vi.fn(), destroyHls = vi.fn(), ensureMpegts = vi.fn();
+    const status = vi.fn(), destroyHls = vi.fn(), ensureMpegts = vi.fn(), stopInternalPlayers = vi.fn();
     const context = vm.createContext({
       state, window: { Artplayer, mpegts, Hls: { isSupported: () => true } },
       dom: { video: { pause: vi.fn(), removeAttribute: vi.fn(), load: vi.fn(), style: {} }, artPlayerHost: { style: {} } },
       getStreamType: () => type, streamUrl: url => url, showMessage: vi.fn(), t: key => key,
-      stopVideoJs: vi.fn(), ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
+      stopVideoJs: vi.fn(), stopInternalPlayers, ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
     });
     vm.runInContext(section("async function playArtPlayer(", "function setPlayerActive("), context);
-    return { context, created, players, mpegts, state, status, destroyHls, ensureMpegts };
+    return { context, created, players, mpegts, state, status, destroyHls, ensureMpegts, stopInternalPlayers };
   }
   it.each([["ts", "mpegts"], ["flv", "flv"]])("plays %s through mpegts.js instead of the native video element", async (type, library) => {
-    const { context, created, players, state, status, destroyHls, ensureMpegts } = runtime(type);
+    const { context, created, players, state, status, destroyHls, ensureMpegts, stopInternalPlayers } = runtime(type);
     await context.playArtPlayer({ id: "one", url: "/api/stream?url=x" });
+    // Switching to ArtPlayer must stop hls.js, jPlayer, the native Android player and VLC/mpv.
+    expect(stopInternalPlayers).toHaveBeenCalled();
     expect(ensureMpegts).toHaveBeenCalled();
     const art = created[0].options;
     expect(art.type).toBe("mpegts");
@@ -133,5 +135,28 @@ describe("ArtPlayer formats that need MSE", () => {
     expect(ensureMpegts).not.toHaveBeenCalled();
     expect(created[0].options.type).toBe("");
     expect(created[0].options.customType).toBeUndefined();
+  });
+});
+
+describe("catch-up URLs", () => {
+  const context = vm.createContext({});
+  vm.runInContext(section("function buildCatchupUrl(", "function openCatchup("), context);
+  const start = new Date(2026, 11, 8, 20, 5, 0);
+  const now = start.getTime() + 3600 * 1000;
+  const utc = Math.floor(start.getTime() / 1000);
+  const build = (channel, duration = 30) => context.buildCatchupUrl(channel, start, duration, now);
+  it("appends catchup-source to the channel URL in append mode", () => {
+    expect(build({ url: "http://tv.example/live/1.m3u8?token=a", catchup: "append", catchupSource: "?utc={utc}&lutc={lutc}" }))
+      .toBe(`http://tv.example/live/1.m3u8?token=a&utc=${utc}&lutc=${utc + 3600}`);
+  });
+  it("adds utc/lutc in shift mode and fills date tokens", () => {
+    expect(build({ url: "http://tv.example/live/1.ts", catchup: "shift" })).toBe(`http://tv.example/live/1.ts?utc=${utc}&lutc=${utc + 3600}`);
+    expect(build({ url: "http://tv.example/1.ts", catchup: "default", catchupSource: "http://arc.example/{Y}{m}{d}/{H}{M}.ts?o=${offset}" }))
+      .toBe("http://arc.example/20261208/2005.ts?o=3600");
+  });
+  it("keeps the Xtream timeshift mapping and refuses non-stream protocols", () => {
+    expect(build({ url: "http://xt.example/live/user/pass/42.ts" })).toBe("http://xt.example/timeshift/user/pass/30/2026-12-08:20-05/42.ts");
+    expect(build({ url: "http://tv.example/1.ts", catchupSource: "javascript:alert(1)//{utc}" })).toBeNull();
+    expect(build({ url: "http://tv.example/1.ts", catchupSource: "/relative?utc={utc}" })).toBeNull();
   });
 });

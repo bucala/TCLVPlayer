@@ -26,7 +26,7 @@ Požiadavky: **Node.js >=22.19** (odporúčané Node 24), Git. Android navyše *
 npm ci
 npm run windows          # desktop aplikácia
 npm run windows:dist     # Windows NSIS + portable, dist/
-npm run web              # browser build, http://127.0.0.1:3000
+npm run web              # browser build, http://127.0.0.1:3000 (bridge testujte s TCLV_BRIDGE_DEV=1)
 npm run android:generate # vytvorí a zosynchronizuje android/
 npm run android:studio   # otvorí Android Studio
 npm run android:apk      # podpísané vývojové APK
@@ -46,7 +46,7 @@ V **Nastavenia → Sieť → Bez pomocníka: cez Vercel** zapnite **Prehrávať 
 
 **Pozor:** Hobby má podľa [aktuálnych limitov](https://vercel.com/docs/plans/hobby) 10 GB Fast Origin Transfer a 100 GB Fast Data Transfer; relay čerpá oba aj kapacitu funkcií. Pri 8 Mbit/s je 10 GB približne 2,8 hodiny jedného streamu, bez ďalšej réžie a používania webu. Po vyčerpaní môže byť služba nedostupná až 30 dní. Lokálny odhad v UI nie je účtovná kvóta, presné čerpanie sledujte vo Vercel Usage.
 
-Vercel navyše uvádza proxy medzi [„Never fair use“](https://vercel.com/docs/limits/fair-use-guidelines#never-fair-use) na všetkých plánoch. Funkcia nie je prísľubom povolenej prevádzky; pred nasadením si overte podmienky s Vercelom. Správca ju vypne premennou `TCLV_VIDEO_RELAY=off` a novým nasadením. Obyčajný statický hosting ani `npm run web` tento serverový endpoint neposkytujú. Predvolené priame/lokálne prehrávanie zostáva dostupné.
+Vercel navyše uvádza proxy medzi [„Never fair use“](https://vercel.com/docs/limits/fair-use-guidelines#never-fair-use) na všetkých plánoch. Funkcia nie je prísľubom povolenej prevádzky; pred nasadením si overte podmienky s Vercelom. Endpoint je na serveri predvolene vypnutý: správca ho zapne premennou `TCLV_VIDEO_RELAY=on` vo Vercel projekte a novým nasadením (vypne ju odstránením alebo hodnotou `off`). Obyčajný statický hosting ani `npm run web` tento serverový endpoint neposkytujú. Predvolené priame/lokálne prehrávanie zostáva dostupné.
 
 ### Lokálny pomocník bez čerpania video prenosu Vercelu
 
@@ -148,7 +148,7 @@ Release signing používa iba tieto lokálne environment premenné:
 - `TCLV_ANDROID_KEYSTORE`: cesta k existujúcemu stabilnému kľúču mimo repozitára;
 - `TCLV_ANDROID_STORE_PASSWORD`, `TCLV_ANDROID_KEY_ALIAS`, `TCLV_ANDROID_KEY_PASSWORD`.
 
-GitHub release workflow očakáva Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pred publikovaním overuje podpis; bez kľúča zlyhá a nevydá nepodpísané APK. Kľúč pre existujúcu aplikáciu nenahrádzajte novým, inak sa existujúca inštalácia nebude dať aktualizovať.
+GitHub release workflow očakáva Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pred publikovaním overuje podpis; bez kľúča zlyhá a nevydá nepodpísané APK. Kľúč pre existujúcu aplikáciu nenahrádzajte novým, inak sa existujúca inštalácia nebude dať aktualizovať. Windows inštalátor a portable EXE release podpíše, ak sú nastavené Secrets `WINDOWS_CSC_LINK` (certifikát `.pfx` v base64 alebo HTTPS odkaz) a `WINDOWS_CSC_KEY_PASSWORD`; bez nich zostanú nepodpísané a Windows SmartScreen zobrazí upozornenie. Android a Windows workflowy sa spúšťajú ručne, tag `v*` zostaví všetko iba cez `release.yml`.
 
 ## Kontroly
 

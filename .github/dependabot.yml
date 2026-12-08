@@ -5,6 +5,15 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # These majors break the build: video.js 10 drops dist/video.min.js that
+    # copy-web vendors, and jPlayer 2.9 still calls jQuery 3-only $.isFunction.
+    ignore:
+      - dependency-name: "video.js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "jquery"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "jplayer"
+        update-types: ["version-update:semver-major"]
     groups:
       capacitor:
         patterns:

@@ -13,7 +13,7 @@ const video = { "content-type": "video/mp2t" };
 const relayUrl = target => "/api/stream?url=" + encodeURIComponent(target);
 
 async function relay(options = {}) {
-  const handler = createRelay({ resolve: publicDns, env: {}, log: () => {}, ...options });
+  const handler = createRelay({ resolve: publicDns, log: () => {}, ...options, env: { TCLV_VIDEO_RELAY: "on", ...options.env } });
   const server = http.createServer((req, res) => { void handler(req, res); });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   servers.push(server);
@@ -110,6 +110,20 @@ describe("opt-in Vercel video relay", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it("stays disabled unless the deployment opts in", async () => {
+    const request = vi.fn(async () => new Response(packets, { headers: video }));
+    for (const value of [undefined, "", "maybe"]) {
+      const handler = createRelay({ resolve: publicDns, log: () => {}, request, env: value === undefined ? {} : { TCLV_VIDEO_RELAY: value } });
+      const server = http.createServer((req, res) => { void handler(req, res); });
+      await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+      servers.push(server);
+      const port = server.address().port;
+      expect((await get(port, "/api/stream?status")).json().enabled).toBe(false);
+      expect((await get(port, relayUrl("https://provider.example/live.ts"))).status).toBe(403);
+    }
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("reports its status and can be switched off for the whole deployment", async () => {
     const request = vi.fn(async () => new Response(packets, { headers: video }));
     const enabled = await relay({ request });
@@ -136,7 +150,9 @@ describe("opt-in Vercel video relay", () => {
       expect((await get(path)).status).toBe(400);
     }
     for (const target of ["http://" + host + "/api/stream?url=x", "http://" + host + "/index.html",
-      "https://tclv-player.vercel.app/api/stream?url=x", "https://another.vercel.app/api/proxy?resource=source"]) {
+      "https://tclv-player.vercel.app/api/stream?url=x", "https://another.vercel.app/api/proxy?resource=source",
+      "https://custom-domain.example/api/stream?url=x", "https://custom-domain.example//API/Stream/?url=x",
+      "https://custom-domain.example/api/%73tream?url=x"]) {
       const response = await get(relayUrl(target));
       expect(response.status).toBe(400);
       expect(response.json().hint).toBe("loop");
@@ -407,6 +423,34 @@ describe("opt-in Vercel video relay", () => {
     const functions = readdirSync(new URL("../api/", import.meta.url));
     if (packageType !== "module") expect(functions.filter(name => name.endsWith(".js"))).toEqual([]);
     expect(functions).toEqual(expect.arrayContaining(["proxy.mjs", "stream.mjs"]));
+  });
+
+  it("refuses a provider redirect to another relay", async () => {
+    const request = vi.fn(async () => new Response(null, { status: 302, headers: { location: "https://custom-domain.example/api/stream?url=x" } }));
+    const { get } = await relay({ request });
+    const response = await get(relayUrl("https://provider.example/live.ts"));
+    expect(response.status).toBe(400);
+    expect(response.json().hint).toBe("loop");
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it("rewrites a playlist even when the provider labels it as video", async () => {
+    const playlist = "#EXTM3U\n#EXTINF:6,\nsegment.ts\n";
+    const { get } = await relay({ request: async () => new Response(playlist, { headers: { "content-type": "video/mp2t" } }) });
+    const response = await get(relayUrl("https://provider.example/live/index"));
+    expect(response.status).toBe(200);
+    expect(response.body.toString()).toContain("/api/stream?url=" + encodeURIComponent("https://provider.example/live/segment.ts"));
+  });
+
+  it("ends a write stuck behind a slow viewer at the duration limit, not idleMs later", async () => {
+    let cancelled = false;
+    const request = async () => new Response(live({ chunk: Buffer.alloc(256 * 1024, 0x47), repeat: true, onCancel: () => { cancelled = true; } }), { headers: video });
+    const { open } = await relay({ request, limits: { streamMs: 150, idleMs: 60000 } });
+    const paused = await open(relayUrl("https://provider.example/live.ts"));
+    const started = Date.now();
+    await until(() => cancelled, 5000);
+    expect(Date.now() - started).toBeLessThan(5000);
+    paused.destroy();
   });
 
   it("stops reading from the provider when the viewer stops reading", async () => {

@@ -7,6 +7,12 @@ import { createHash } from "node:crypto";
 const root = fileURLToPath(new URL("../", import.meta.url));
 export const WINDOWS_NODE_VERSION = "v24.19.0";
 const RELEASE_URL = `https://nodejs.org/dist/${WINDOWS_NODE_VERSION}/`;
+// Pinned in the repository so a tampered nodejs.org response cannot swap the
+// binary and its SHASUMS256.txt together. Update both when bumping the version.
+export const WINDOWS_RUNTIME_SHA256 = Object.freeze({
+  executable: "3602f2bb1a10f2cbab4c36886218a33c1ab3db87290e73b033c46c77147d0237",
+  license: "148eacf7863ef4329224a29398623077200a27194aa075569faf4a0a85566ca5",
+});
 const MAX_RUNTIME_BYTES = 120 * 1024 * 1024;
 
 async function download(url, maximum, request) {
@@ -37,7 +43,7 @@ async function download(url, maximum, request) {
   } finally { clearTimeout(timer); }
 }
 
-export async function downloadWindowsRuntime({ request = fetch } = {}) {
+export async function downloadWindowsRuntime({ request = fetch, pinned = WINDOWS_RUNTIME_SHA256 } = {}) {
   const [checksums, executable, license] = await Promise.all([
     download(RELEASE_URL + "SHASUMS256.txt", 128 * 1024, request),
     download(RELEASE_URL + "win-x64/node.exe", MAX_RUNTIME_BYTES, request),
@@ -45,8 +51,11 @@ export async function downloadWindowsRuntime({ request = fetch } = {}) {
   ]);
   const expected = checksums.toString("utf8").match(/^([a-f0-9]{64})\s+win-x64\/node\.exe\s*$/m)?.[1];
   const actual = createHash("sha256").update(executable).digest("hex");
-  if (!expected || actual !== expected || executable.subarray(0, 2).toString() !== "MZ") {
+  if (!expected || actual !== expected || actual !== pinned.executable || executable.subarray(0, 2).toString() !== "MZ") {
     throw new Error("Official Windows runtime failed checksum verification");
+  }
+  if (createHash("sha256").update(license).digest("hex") !== pinned.license) {
+    throw new Error("Node.js license failed checksum verification");
   }
   return { executable, license, version: WINDOWS_NODE_VERSION };
 }

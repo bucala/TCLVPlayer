@@ -8,7 +8,43 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ## [Unreleased]
 
+### Bezpečnosť
+
+- Bridge akceptuje vývojové originy `localhost:3000`/`127.0.0.1:3000` iba so `TCLV_BRIDGE_DEV=1`; v produkcii ich mohol zneužiť ľubovoľný lokálny program.
+- Relay odmieta ako cieľ akýkoľvek `/api/stream` alebo `/api/proxy` (aj na inom hostname či po redirecte), takže sa nedá zreťaziť.
+- SHA-256 Windows Node.js runtime a jeho licencie pre inštalátor bridge je pripnutý v repozitári; nestačí zhodný `SHASUMS256.txt` z toho istého servera.
+- Catch-up URL z playlistu musí byť http(s), rtsp alebo rtmp.
+- Release workflow podpíše Windows EXE, ak sú nastavené Secrets `WINDOWS_CSC_LINK` a `WINDOWS_CSC_KEY_PASSWORD`.
+- `/api/stream` (video relay) je na serveri predvolene **vypnutý**. Zapína sa až premennou `TCLV_VIDEO_RELAY=on` vo Vercel projekte; same-origin kontrola si dá podvrhnúť, takže verejné nasadenie nesmie preposielať video bez výslovného súhlasu správcu.
+- Release workflow beží s `contents: read`; právo zápisu má len krok vytvárajúci release. Podpisové heslá Androidu sú obmedzené na jeden build krok a už sa nezapisujú do `GITHUB_ENV`. CI, Android a Windows workflowy majú `permissions: contents: read`.
+- CI blokuje na zraniteľnostiach produkčných závislostí (`npm audit --omit=dev`). Celý strom sa reportuje bez blokovania, lebo `tar`/`glob` v `@capacitor/cli` a `electron-builder` zatiaľ nemajú kompatibilnú opravu. Lockfile povýšil `minimatch` a ďalšie tranzitívne balíky.
+- Dependabot ignoruje major verzie video.js, jQuery a jPlayer, ktoré rozbíjajú build (video.js 10 nemá `dist/video.min.js`, jPlayer 2.9 volá `$.isFunction` odstránené v jQuery 4).
+
 ### Opravené
+
+- HLS manifest s kľúčom `data:` alebo `skd:` sa v bridge aj relay už neodmieta celý; tieto URI zostávajú nezmenené.
+- Bridge aj relay rozpoznajú playlist aj vtedy, keď ho poskytovateľ označí ako video alebo HTML, a prepíšu ho.
+- Relay pri pomalom divákovi ukončí odpoveď na časovom limite; predtým mohol čakať ďalších 30 s a prekročiť limit Vercel funkcie.
+- Catch-up podporuje režimy `append` a `shift`/`timeshift` aj tokeny `{lutc}`, `${offset}`, `{Y}{m}{d}{H}{M}{S}`.
+- „Dnes/Včera“ v archíve a HTTP nápoveda sú preložené; ten istý súbor playlistu/EPG sa dá vybrať znova.
+- Záloha zachová predvolený natívny prehrávač Androidu; neúspešný štart natívneho prehrávača ho nenechá označený ako aktívny.
+- Logo index sa sťahuje paralelne a buduje po častiach v nečinnom čase, takže nezamŕza slabšie TV.
+- Android: obrazovka zostáva zapnutá iba počas prehrávania; `HTTP://` veľkými písmenami už nespustí prvý kanál namiesto vybraného; nepodporovaný vybraný kanál vráti chybu; šípky hardvérovej klávesnice posúvajú kurzor v textových poliach; natívny prehrávač sa po zlyhanom pripojení znovu pripojí; export zálohy funguje aj s Google Drive.
+- Electron: druhá inštancia neotvorí okno; VLC sa nájde v `Program Files`, aj keď nie je v PATH; dialóg po páde rendereru nepadá, ak okno medzitým zmizlo.
+
+### Zmenené
+
+- Závislosti: Capacitor 8.6, Electron 45, electron-builder 26.18, rolldown 1.3, actions/setup-node 7.1, actions/setup-java 6.3, action-gh-release 3.0.4 (Dependabot #121, #122, #125, #127–#129).
+- Tag `v*` buduje Android a Windows iba raz (cez `release.yml`); samostatné workflowy sú ručné.
+- Odstránený mŕtvy kód (Xtream formulár, vyhľadávanie kanálov, CDN fallback URL vrátane `@latest`) a nepoužité PNG súbory v repozitári.
+
+- `/api/proxy` sťahuje cez `fetch` z balíka undici. Vstavaný `fetch` Node.js obsahuje staršie undici, ktoré `Agent` z undici 8 odmieta (`invalid onRequestStart method`), takže každé sťahovanie playlistu/EPG cez Vercel zlyhalo.
+- Electron: po zatvorení okna aplikácia nepadá na „Object has been destroyed“, keď ešte dobehne sieťová požiadavka.
+- Prepnutie na Video.js alebo ArtPlayer zastaví ostatné prehrávače (hls.js, jPlayer, natívny Android, VLC/mpv). Predtým mohli dva hrať naraz.
+- Periodická kontrola EPG (každú minútu) už nezlučuje a neprekresľuje celý program, keď sa nič nestiahlo. Na slabších TV to šetrí CPU.
+- Android 11+: voľba VLC/mpv sa rešpektuje (manifest deklaruje `<queries>`); ak vybraný prehrávač chýba, systém ponúkne iný.
+- Android 10+: autoštart po zapnutí potrebuje povolenie „Zobrazenie cez iné aplikácie“; aplikácia otvorí jeho nastavenie a upozorní na to.
+- Natívny Android prehrávač: koniec živého streamu znovu pripojí ten istý kanál namiesto prepnutia na ďalší. Redirecty medzi HTTP a HTTPS sú povolené.
 
 - Vercel funkcie `/api/stream` a `/api/proxy` sú `.mjs` ES moduly. Vercel ich predtým zostavil ako CommonJS a pri štarte padali na `ERR_REQUIRE_ESM`, takže prehrávanie cez Vercel aj serverové sťahovanie zdrojov hlásili nedostupnosť.
 - Kanály bez prípony v URL (napr. Xtream `…/user/pass/1234`) sa cez Vercel prehrávali ako HLS. Živý MPEG-TS sa potom ~20 s sťahoval ako nekonečný playlist a skončil chybou. Webový prehrávač si formát raz overí z hlavičiek relay a relay pri generickom `application/octet-stream` rozpozná kontajner z prvých bajtov.

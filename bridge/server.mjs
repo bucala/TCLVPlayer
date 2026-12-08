@@ -9,7 +9,10 @@ import { pairingPage } from "./pairing-page.mjs";
 export const BRIDGE_SERVICE = "tclv-bridge";
 export const BRIDGE_PROTOCOL = 1;
 export const BRIDGE_VERSION = "2.1.0";
-export const DEFAULT_ORIGINS = ["https://tclv-player.vercel.app", "http://127.0.0.1:3000", "http://localhost:3000"];
+export const DEFAULT_ORIGINS = ["https://tclv-player.vercel.app"];
+// `npm run web` origins. Any local program can listen on port 3000, so a release
+// bridge accepts them only when started with TCLV_BRIDGE_DEV=1.
+export const DEV_ORIGINS = ["http://127.0.0.1:3000", "http://localhost:3000"];
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 const MAX_SESSION_AGE = 12 * 60 * 60 * 1000;
@@ -67,6 +70,9 @@ export function rewriteManifest(text, finalUrl, resourceUrl) {
   if (!text.replace(/^\uFEFF/, "").startsWith("#EXTM3U")) throw bridgeError(502, "Invalid HLS manifest");
   function rewrite(uri) {
     if (uri.includes("{$")) throw bridgeError(422, "HLS variable references are not supported by this bridge");
+    // Inline (data:) and DRM (skd: FairPlay) key URIs are not fetched over the network;
+    // keep them as they are instead of rejecting an otherwise playable manifest.
+    if (/^(?:data|skd):/i.test(uri.trim())) return uri;
     return resourceUrl(parseTarget(new URL(uri, finalUrl).href).href);
   }
   return text.split(/\r?\n/).map(line => {
@@ -96,10 +102,6 @@ async function openProvider(initialUrl, headers, signal, resolve, timeoutMs) {
     if (hop === 5) throw bridgeError(508, "Too many provider redirects");
     current = parseTarget(new URL(upstream.headers.location, current).href);
   }
-}
-
-function manifestCandidate(url, contentType) {
-  return /\.m3u8$/i.test(url.pathname) || /(?:mpegurl|text\/plain|application\/octet-stream)/i.test(contentType);
 }
 
 async function boundedManifest(upstream, first, iterator) {
@@ -298,8 +300,9 @@ export function createBridge({
       const iterator = upstream[Symbol.asyncIterator]();
       const first = [];
       let prefix = Buffer.alloc(0);
-      // Sniff extensionless manifests too, without buffering a live video body.
-      if (rewriteHls && manifestCandidate(result.finalUrl, type)) {
+      // Sniff every response: providers mislabel playlists (video/*, binary/octet-stream,
+      // text/html). Only the first bytes are read, never a live video body.
+      if (rewriteHls) {
         const limit = encoding === "identity" ? 11 : MAX_ENCODED_SNIFF_BYTES;
         let size = 0;
         while (prefix.length < 11 && size < limit) {

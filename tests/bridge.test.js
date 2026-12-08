@@ -1,7 +1,7 @@
 import http from "node:http";
 import { brotliCompressSync, deflateSync, gzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createBridge, rewriteManifest } from "../bridge/server.mjs";
+import { createBridge, DEFAULT_ORIGINS, DEV_ORIGINS, rewriteManifest } from "../bridge/server.mjs";
 import { isPublicAddress, parseTarget, resolveTarget } from "../bridge/security.mjs";
 
 const origin = "https://tclv-player.vercel.app";
@@ -57,6 +57,13 @@ describe("HLS rewriting", () => {
     expect(rewritten).not.toContain("provider.example");
     expect(rewritten).toContain("#EXT-X-STREAM-INF:BANDWIDTH=1000");
   });
+  it("keeps inline and DRM key URIs instead of rejecting the manifest", () => {
+    const text = '#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="data:text/plain;base64,AAAAAAAAAAAAAAAAAAAAAA=="\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://key-id"\nsegment.ts';
+    const rewritten = rewriteManifest(text, new URL(target), url => "/r?" + url);
+    expect(rewritten).toContain('URI="data:text/plain;base64,AAAAAAAAAAAAAAAAAAAAAA=="');
+    expect(rewritten).toContain('URI="skd://key-id"');
+    expect(rewritten).toContain("/r?http://provider.example/segment.ts");
+  });
   it("fails closed for unsafe key protocols and unsupported HLS variables", () => {
     expect(() => rewriteManifest('#EXTM3U\n#EXT-X-KEY:URI="file:///secret"', new URL(target), url => url)).toThrow();
     expect(() => rewriteManifest("#EXTM3U\n{$host}/segment.ts", new URL(target), url => url)).toThrow();
@@ -90,7 +97,7 @@ describe("paired standalone bridge", () => {
         headers: options.headers, signal: options.signal,
       }, callback);
     });
-    bridge = createBridge({ pairingCode, resolve, timeoutMs: 150, now: () => time });
+    bridge = createBridge({ origins: [...DEFAULT_ORIGINS, ...DEV_ORIGINS], pairingCode, resolve, timeoutMs: 150, now: () => time });
     await listen(bridge.server);
     base = `http://127.0.0.1:${bridge.server.address().port}`;
   });

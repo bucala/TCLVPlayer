@@ -5,6 +5,10 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Android 10+: boot autostart may only open the app with the overlay permission. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <!-- Android 11+ package visibility for the external VLC/mpv players. -->
+  <queries><package android:name="org.videolan.vlc" /><package android:name="is.xyz.mpv" /><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="video/*" /></intent></queries>
   <uses-feature android:name="android.software.leanback" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 

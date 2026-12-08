@@ -56,7 +56,7 @@ public class PlaybackService extends MediaSessionService {
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
             .setUserAgent("TCLVPlayer/1.3 Android")
             .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
-            .setAllowCrossProtocolRedirects(false);
+            .setAllowCrossProtocolRedirects(true);
         ExoPlayer player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
             .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
             .setLoadControl(new DefaultLoadControl.Builder()
@@ -79,7 +79,18 @@ public class PlaybackService extends MediaSessionService {
                 }
             }).build();
         player.addListener(new Player.Listener() {
-            @Override public void onMediaItemTransition(@Nullable MediaItem item, int reason) { refreshProgramme(); }
+            private int channelIndex = C.INDEX_UNSET;
+            @Override public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
+                // The queue is the channel list, kept on REPEAT_MODE_ALL only so channel up/down wraps.
+                // A live stream that ends must reconnect to the same channel, not zap to the next one.
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && channelIndex != C.INDEX_UNSET &&
+                    channelIndex < player.getMediaItemCount() && channelIndex != player.getCurrentMediaItemIndex()) {
+                    player.seekToDefaultPosition(channelIndex);
+                    return;
+                }
+                channelIndex = player.getCurrentMediaItemIndex();
+                refreshProgramme();
+            }
         });
         metadataHandler.post(metadataTick);
         // MediaSessionService maintains the foreground notification (artwork, play/pause,

@@ -120,11 +120,15 @@ describe("web-only bridge delivery", () => {
       if (url.endsWith("node.exe")) return new Response(executable);
       return new Response("Test Node license");
     });
-    expect(await downloadWindowsRuntime({ request })).toEqual({ executable, license: Buffer.from("Test Node license"), version: WINDOWS_NODE_VERSION });
+    const pinned = { executable: checksum, license: createHash("sha256").update("Test Node license").digest("hex") };
+    expect(await downloadWindowsRuntime({ request, pinned })).toEqual({ executable, license: Buffer.from("Test Node license"), version: WINDOWS_NODE_VERSION });
+    // A matching SHASUMS256.txt from the same host is not enough: the repo pin must match too.
+    await expect(downloadWindowsRuntime({ request })).rejects.toThrow("checksum verification");
+    await expect(downloadWindowsRuntime({ request, pinned: { ...pinned, license: "0".repeat(64) } })).rejects.toThrow("license failed");
     expect(request.mock.calls.every(([url, options]) => url.startsWith("https://") && options.redirect === "error")).toBe(true);
     request.mockImplementation(async url => url.endsWith("SHASUMS256.txt") ?
       new Response("0".repeat(64) + "  win-x64/node.exe\n") : new Response(executable));
-    await expect(downloadWindowsRuntime({ request })).rejects.toThrow("checksum verification");
+    await expect(downloadWindowsRuntime({ request, pinned })).rejects.toThrow("checksum verification");
   });
   it("rejects missing or oversized official runtime downloads", async () => {
     await expect(downloadWindowsRuntime({ request: async () => new Response(null, { status: 404 }) })).rejects.toThrow();
@@ -199,20 +203,19 @@ describe("web-only bridge delivery", () => {
       execFileSync(process.execPath, ["--check", join(folder, "dist/vercel/app.js")]);
     });
   });
-  it("includes the official Windows runtime in a normal Vercel build by default", async () => {
+  it("fails a normal Vercel build when the downloaded runtime does not match the pinned hash", async () => {
     await scratch(async folder => {
       for (const name of ["index.html", "app.js", "styles.css", "favicon.svg"]) await copyFile(join(root, name), join(folder, name));
       await cp(join(root, "web"), join(folder, "web"), { recursive: true });
+      // nodejs.org answering with a consistent but different binary and SHASUMS256.txt.
       const executable = "MZtest-runtime";
       const checksum = createHash("sha256").update(executable).digest("hex");
       const preload = join(folder, "mock-runtime.mjs");
       await writeFile(preload, `globalThis.fetch = async url => new Response(url.endsWith("SHASUMS256.txt") ?
         "${checksum}  win-x64/node.exe\\n" : url.endsWith("node.exe") ? "${executable}" : "Test Node license");\n`);
-      execFileSync(process.execPath, ["--import", pathToFileURL(preload).href, join(root, "scripts/copy-web.mjs"), "--vercel", "--no-bridge-installer"], { cwd: folder });
-      const files = unzip(await readFile(join(folder, "dist/vercel/downloads/TCLV-Bridge.zip")));
-      expect(files.get("TCLV-Bridge/node.exe").toString()).toBe(executable);
-      expect(files.get("TCLV-Bridge/NODE-LICENSE").toString()).toBe("Test Node license");
-      expect(files.get("TCLV-Bridge/NODE-VERSION.txt").toString().trim()).toBe(WINDOWS_NODE_VERSION);
+      expect(() => execFileSync(process.execPath, ["--import", pathToFileURL(preload).href, join(root, "scripts/copy-web.mjs"), "--vercel", "--no-bridge-installer"], { cwd: folder, stdio: "pipe" }))
+        .toThrow("checksum verification");
+      await expect(access(join(folder, "dist/vercel/downloads/TCLV-Bridge.zip"))).rejects.toThrow();
     });
   });
 });

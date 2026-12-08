@@ -56,8 +56,8 @@ async function close(server) {
     } else res.writeHead(404).end();
   });
   // The synthetic provider has a public-looking name; only its transport is local.
-  const relay = liveUrl ? createRelay({ env: {} }) : createRelay({
-    env: {},
+  const relay = liveUrl ? createRelay({ env: { TCLV_VIDEO_RELAY: 'on' } }) : createRelay({
+    env: { TCLV_VIDEO_RELAY: 'on' },
     resolve: async () => [{ address: '93.184.216.34', family: 4 }],
     request: (url, init) => fetch(url.replace('http://provider.example', 'http://127.0.0.1:' + provider.address().port),
       { headers: init.headers, redirect: 'manual', signal: init.signal }),

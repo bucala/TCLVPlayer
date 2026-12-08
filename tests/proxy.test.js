@@ -1,10 +1,12 @@
 import { EventEmitter } from "node:events";
 import { gzipSync } from "node:zlib";
 import { lookup } from "node:dns/promises";
+import { fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../api/proxy.mjs";
 
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn() }));
+vi.mock("undici", async importOriginal => ({ ...await importOriginal(), fetch: vi.fn() }));
 
 const MAX_BYTES = 3 * 1024 * 1024;
 const playlist = "#EXTM3U\n#EXTINF:-1,Example\nhttps://media.example/live.m3u8";
@@ -39,7 +41,7 @@ async function run(req = request()) {
 
 beforeEach(() => {
   lookup.mockResolvedValue([{ address: "8.8.8.8", family: 4 }]);
-  vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(playlist)));
+  fetch.mockImplementation(async () => new Response(playlist));
 });
 
 afterEach(() => {
@@ -50,6 +52,16 @@ afterEach(() => {
 });
 
 describe("source-only Vercel proxy", () => {
+  it("downloads through undici's fetch, never the runtime's global fetch", async () => {
+    // Node's global fetch rejects an npm undici 8 Agent dispatcher, so any regression
+    // back to it would make every source download a 502.
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("invalid onRequestStart method")));
+    const res = await run();
+    expect(res.statusCode).toBe(200);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("disables the legacy video endpoint before fetching", async () => {
     const res = await run(request({ resource: undefined, url: "https://media.example/live.m3u8" }));
     expect(res.statusCode).toBe(403);

@@ -28,6 +28,12 @@ describe('Android media session lifecycle', () => {
     const pending = api.start({ id: 'fixture' }, [], 'fixture'); api.stop(); ready({ ready: true }); await pending;
     expect(plugin.playNative).not.toHaveBeenCalled(); expect(api.active).toBe(false);
   });
+  it('does not stay active when the native start fails', async () => {
+    const { api, plugin, host } = client(); await api.install(host);
+    plugin.playNative.mockRejectedValueOnce(new Error('start failed'));
+    await expect(api.start({ id: 'fixture' }, [], 'queue')).rejects.toThrow('start failed');
+    expect(api.active).toBe(false);
+  });
   it('updates programme metadata without restarting playback and deduplicates unchanged EPG', async () => {
     const { api, plugin, host } = client(); await api.install(host);
     const metadata = { id: 'fixture', programme: 'Fixture programme', programmes: [{ title: 'Fixture programme', start: 1, stop: 2 }] };
