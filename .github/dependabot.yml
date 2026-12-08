@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    # These majors break the build: video.js 10 drops dist/video.min.js that
+    # These majors break the build or supported devices: video.js 10 drops dist/video.min.js that
     # copy-web vendors, and jPlayer 2.9 still calls jQuery 3-only $.isFunction.
     ignore:
       - dependency-name: "video.js"
@@ -13,6 +13,9 @@ updates:
       - dependency-name: "jquery"
         update-types: ["version-update:semver-major"]
       - dependency-name: "jplayer"
+        update-types: ["version-update:semver-major"]
+      # Capacitor 9 raises minSdk to 26 (drops Android 7 TV boxes) and needs Node 24.
+      - dependency-name: "@capacitor/*"
         update-types: ["version-update:semver-major"]
     groups:
       capacitor:
