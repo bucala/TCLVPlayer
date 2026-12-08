@@ -3,12 +3,15 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, session, Menu, ipcMain, dialog } = require('electron');
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
 const WEB_ROOT = path.resolve(__dirname, '../../dist/web');
 const APP_URL = pathToFileURL(path.join(WEB_ROOT, 'index.html')).href;
 const players = new Map();
 const browserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36';
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-if (!app.requestSingleInstanceLock()) app.quit();
+// A second instance only hands focus to the first one; it must not open a window.
+const primaryInstance = app.requestSingleInstanceLock();
+if (!primaryInstance) app.quit();
 let mainWindow;
 function isWindowLive() { return !!mainWindow && !mainWindow.isDestroyed(); }
 function mainWebContentsId() { return isWindowLive() ? mainWindow.webContents.id : null; }
@@ -45,9 +48,22 @@ function createWindow() {
   mainWindow.webContents.on('will-attach-webview', event => event.preventDefault());
   mainWindow.webContents.on('render-process-gone', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
-    dialog.showMessageBox(mainWindow, { type: 'error', message: 'Prehrávač bol ukončený. Obnoviť aplikáciu?', buttons: ['Obnoviť', 'Zavrieť'] }).then(({ response }) => response === 0 ? mainWindow.reload() : mainWindow.close());
+    dialog.showMessageBox(mainWindow, { type: 'error', message: 'Prehrávač bol ukončený. Obnoviť aplikáciu?', buttons: ['Obnoviť', 'Zavrieť'] }).then(({ response }) => {
+      if (!isWindowLive()) return;
+      if (response === 0) mainWindow.reload(); else mainWindow.close();
+    });
   });
   mainWindow.loadFile(path.join(WEB_ROOT, 'index.html'));
+}
+// The VLC installer does not add itself to PATH; look in its default locations.
+function installedPlayer(player) {
+  if (process.platform !== 'win32' || player !== 'vlc') return null;
+  const roots = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.ProgramW6432].filter(Boolean);
+  for (const root of roots) {
+    const candidate = path.win32.join(root, 'VideoLAN', 'VLC', 'vlc.exe');
+    try { if (fs.statSync(candidate).isFile()) return candidate; } catch { /* not installed here */ }
+  }
+  return null;
 }
 ipcMain.handle('stop-external-player', async event => { if (!trusted(event)) throw new Error('Untrusted caller'); for (const child of players.values()) child.kill(); players.clear(); });
 ipcMain.handle('open-external-player', async (event, data) => {
@@ -55,7 +71,7 @@ ipcMain.handle('open-external-player', async (event, data) => {
   if (!data || !['mpv', 'vlc'].includes(data.player)) throw new Error('Unsupported player');
   let url; try { url = new URL(data.url); } catch { throw new Error('Invalid stream URL'); }
   if (!['http:', 'https:', 'rtsp:', 'rtsps:', 'rtmp:', 'rtmps:'].includes(url.protocol)) throw new Error('Unsupported protocol');
-  const command = process.env[data.player === 'mpv' ? 'TCLV_MPV_PATH' : 'TCLV_VLC_PATH'] || data.player;
+  const command = process.env[data.player === 'mpv' ? 'TCLV_MPV_PATH' : 'TCLV_VLC_PATH'] || installedPlayer(data.player) || data.player;
   const previous = players.get(data.player); if (previous && !previous.killed) previous.kill();
   return new Promise((resolve, reject) => {
     const child = spawn(command, data.player === 'mpv' ? ['--force-window', '--', url.href] : ['--', url.href], { windowsHide: false, stdio: 'ignore' });
@@ -65,7 +81,7 @@ ipcMain.handle('open-external-player', async (event, data) => {
   });
 });
 app.on('second-instance', () => { if (isWindowLive()) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); } });
-app.whenReady().then(() => { configureSession(); createWindow(); app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); }); });
+if (primaryInstance) app.whenReady().then(() => { configureSession(); createWindow(); app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); }); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('before-quit', () => { for (const child of players.values()) child.kill(); });
 // No provider URLs or playlists are persisted outside Electron userData.

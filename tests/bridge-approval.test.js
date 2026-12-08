@@ -1,6 +1,6 @@
 import http from "node:http";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createBridge } from "../bridge/server.mjs";
+import { createBridge, DEFAULT_ORIGINS, DEV_ORIGINS } from "../bridge/server.mjs";
 import { pairingPage } from "../bridge/pairing-page.mjs";
 
 const origin = "https://tclv-player.vercel.app";
@@ -9,12 +9,17 @@ const code = "A1B2C3D4E5F6";
 
 describe("local browser approval", () => {
   let bridge, base, time;
-  async function start(origins) {
+  async function start(origins = [...DEFAULT_ORIGINS, ...DEV_ORIGINS]) {
     bridge = createBridge({ origins, pairingCode: code, now: () => time });
     await new Promise(resolve => bridge.server.listen(0, "127.0.0.1", resolve));
     base = "http://127.0.0.1:" + bridge.server.address().port;
   }
   beforeEach(async () => { time = Date.now(); await start(); });
+  it("does not trust the npm run web origins by default", async () => {
+    bridge.server.close(); bridge.server.closeAllConnections();
+    await start(DEFAULT_ORIGINS);
+    expect((await call("/pair/request", {}, otherOrigin)).status).toBe(403);
+  });
   afterEach(async () => { await new Promise(resolve => { bridge.server.close(resolve); bridge.server.closeAllConnections(); }); });
   const call = (path, body, requestOrigin = origin, method = "POST") => fetch(base + path, {
     method, headers: { Origin: requestOrigin, "Content-Type": "application/json" }, body: JSON.stringify(body),

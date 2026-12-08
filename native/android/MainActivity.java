@@ -29,6 +29,7 @@ public class MainActivity extends BridgeActivity {
     public void setNativePlayer(TCLVPlayerPlugin plugin) { nativePlayer = plugin; }
     private boolean backgroundPlaybackEnabled = true;
     private boolean playbackActive = false;
+    private volatile boolean textInputFocused = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -149,6 +150,13 @@ public class MainActivity extends BridgeActivity {
         }
         WebView web = getBridge() == null ? null : getBridge().getWebView();
         if (web == null || isInPictureInPictureMode()) return super.dispatchKeyEvent(event);
+        // A text field needs the real key so ←/→ move the caret (synthetic DOM
+        // events have no default action). Hardware keyboards only: D-pad remotes
+        // keep the app's own focus navigation.
+        if (key.startsWith("Arrow") && textInputFocused && event.getDevice() != null &&
+            event.getDevice().getKeyboardType() == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) {
+            return super.dispatchKeyEvent(event);
+        }
         // One physical keydown becomes exactly one focused DOM event. Consume keyup
         // too, preventing Android's default spatial traversal from moving a second time.
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -172,11 +180,8 @@ public class MainActivity extends BridgeActivity {
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        if (backgroundPlaybackEnabled) {
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        }
+        // FLAG_KEEP_SCREEN_ON follows playback only (applyBackgroundPlaybackMode);
+        // resetting it here on every focus change let an idle app keep the screen on.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams attributes = getWindow().getAttributes();
@@ -212,6 +217,8 @@ public class MainActivity extends BridgeActivity {
             .apply();
         applyBackgroundPlaybackMode();
     }
+
+    public void setTextInputFocused(boolean focused) { textInputFocused = focused; }
 
     public void setPlaybackActive(boolean active) {
         playbackActive = active;

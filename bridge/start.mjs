@@ -2,7 +2,7 @@ import { get } from "node:http";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createBridge, DEFAULT_ORIGINS } from "./server.mjs";
+import { createBridge, DEFAULT_ORIGINS, DEV_ORIGINS } from "./server.mjs";
 
 export const PLAYER_URL = "https://tclv-player.vercel.app/#connect-bridge";
 const PLAYER_ORIGIN = "https://tclv-player.vercel.app";
@@ -77,7 +77,7 @@ export async function startBridge({ args = process.argv.slice(2), env = process.
       return { reused: true, port: existing };
     }
   }
-  const origins = [...DEFAULT_ORIGINS, ...(env.TCLV_BRIDGE_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean)];
+  const origins = [...DEFAULT_ORIGINS, ...(env.TCLV_BRIDGE_DEV === "1" ? DEV_ORIGINS : []), ...(env.TCLV_BRIDGE_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean)];
   const bridge = createBridge({ origins });
   let port;
   for (const candidate of ports) {

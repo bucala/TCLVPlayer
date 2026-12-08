@@ -26,7 +26,7 @@ Požiadavky: **Node.js >=22.19** (odporúčané Node 24), Git. Android navyše *
 npm ci
 npm run windows          # desktop aplikácia
 npm run windows:dist     # Windows NSIS + portable, dist/
-npm run web              # browser build, http://127.0.0.1:3000
+npm run web              # browser build, http://127.0.0.1:3000 (bridge testujte s TCLV_BRIDGE_DEV=1)
 npm run android:generate # vytvorí a zosynchronizuje android/
 npm run android:studio   # otvorí Android Studio
 npm run android:apk      # podpísané vývojové APK
@@ -148,7 +148,7 @@ Release signing používa iba tieto lokálne environment premenné:
 - `TCLV_ANDROID_KEYSTORE`: cesta k existujúcemu stabilnému kľúču mimo repozitára;
 - `TCLV_ANDROID_STORE_PASSWORD`, `TCLV_ANDROID_KEY_ALIAS`, `TCLV_ANDROID_KEY_PASSWORD`.
 
-GitHub release workflow očakáva Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pred publikovaním overuje podpis; bez kľúča zlyhá a nevydá nepodpísané APK. Kľúč pre existujúcu aplikáciu nenahrádzajte novým, inak sa existujúca inštalácia nebude dať aktualizovať.
+GitHub release workflow očakáva Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pred publikovaním overuje podpis; bez kľúča zlyhá a nevydá nepodpísané APK. Kľúč pre existujúcu aplikáciu nenahrádzajte novým, inak sa existujúca inštalácia nebude dať aktualizovať. Windows inštalátor a portable EXE release podpíše, ak sú nastavené Secrets `WINDOWS_CSC_LINK` (certifikát `.pfx` v base64 alebo HTTPS odkaz) a `WINDOWS_CSC_KEY_PASSWORD`; bez nich zostanú nepodpísané a Windows SmartScreen zobrazí upozornenie. Android a Windows workflowy sa spúšťajú ručne, tag `v*` zostaví všetko iba cez `release.yml`.
 
 ## Kontroly
 

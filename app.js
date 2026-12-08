@@ -23,7 +23,7 @@ const translations = {
     webNetworkHint: "Video ide priamo od poskytovateľa, nikdy cez Vercel. Proxy slúži len pre playlisty a EPG. Pre HTTP/CORS streamy použite lokálny proxy alebo Windows/Android aplikáciu.",
     webStreamHint: "Web neposiela video cez Vercel. Tento stream potrebuje HTTPS/CORS alebo lokálny proxy (npm run proxy). Použite prípadne Windows/Android aplikáciu.",
     sourceTooLarge: "Zdroj prekračuje 3 MiB limit Vercel proxy. Načítajte ho priamo, zo súboru, cez lokálny proxy alebo v natívnej aplikácii.",
-    tagline: "Jednoduchy IPTV prehravac", openPlaylist: "Playlist", openEpg: "EPG", load: "Nacitat", loadEpg: "Nacitat EPG", guide: "Program", noChannels: "Nacitajte M3U/M3U8 alebo XSPF playlist v Nastaveniach.", noEpg: "EPG este nie je nacitane.", noProgram: "Program nie je dostupny", now: "Teraz", next: "Nasleduje", html5Notice: "HTML5 video prehravac je aktivny. Niektore HLS streamy (.m3u8) potrebuju nativnu podporu prehliadaca.", optionalMissing: "Tento player nie je pribaleny. Nacitajte jeho kniznicu alebo pouzite HTML5.",  loadError: "Nepodarilo sa nacitat zdroj.", playlistLoaded: "Playlist nacitany", epgLoaded: "EPG nacitane", logoTitle: "Vybrat logo", settingsPlayer: "Prehrávač & Jazyk", labelPlayer: "Prehrávač", labelLanguage: "Jazyk", settingsPlaylists: "Playlisty", addPlaylist: "Pridať URL", settingsEpg: "EPG zdroje", weakTvPlayerHint: "Na starších/pomalších Android TV odporúčame prehrávač \"Natívny\" — používa hardvérové dekódovanie Media3 priamo v aplikácii. Podporuje prehrávanie na pozadí a systémové ovládanie.", addEpg: "Pridať EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG zdroje importované", epgListExported: "Zoznam EPG exportovaný", epgListEmpty: "Súbor neobsahuje žiadne platné EPG riadky (Nazov = URL).", epgHint: "Všetky zdroje sa načítajú a zlúčia.", settingsNetwork: "Sieť", labelCorsProxy: "CORS proxy (len web)", corsHint: "Voliteľný vzdialený proxy prijíma URL zdroja. Predvolene sa používajú len priame spojenia a lokálny bridge.", searchEpg: "Hladat v programe", corsNeeded: "CORS chyba — nastavte CORS proxy v Nastaveniach > Sieť.", proxyBlocked: "Proxy blokuje požiadavku. Skúste iný CORS proxy.", streamUnavailable: "Stream nie je dostupný — server odmietol pripojenie alebo je geo-blokovaný.", clickToPlay: "Kliknite na video pre spustenie prehrávania.", local: "lokálny", network: "sieťový", epgAutoDetected: "EPG zdroje automaticky detegované z playlistu", proxyChanged: "CORS proxy uložený. Znovu načítavam EPG…", qualityNative: "Natívna", qualityHigh: "Vysoká (1080p)", qualityMedium: "Stredná (720p)", qualityLow: "Nízka (360p)", labelQuality: "Kvalita videa", searchChannels: "Hľadať kanály", groupAll: "Všetky", groupFavorites: "Obľúbené", settingsXtream: "Xtream Codes API", xtreamHint: "Prihlasovacie údaje od IPTV poskytovateľa.", addXtream: "Načítať", xtreamLoading: "Načítavanie Xtream playlistu…", settingsBackup: "Export / Import", backupHint: "Úplná lokálna záloha vrátane playlistov a prístupových údajov. Súbor uchovajte v súkromí.", exportSettings: "Exportovať", importSettings: "Importovať", settingsImported: "Nastavenia obnovené.", catchupAvailable: "Archív dostupný", catchupTitle: "Archív", catchupUnavailable: "Archív nie je dostupný pre tento kanál.", rtmpUnsupported: "RTMP/RTSP streamy nie sú podporované v prehliadači. Použite natívnu aplikáciu (Android/Electron).", reconnecting: "Opätovné pripájanie…", localProxyFound: "Lokálny proxy nájdený — streamy pôjdu priamo bez Vercel proxy.", localProxyHint: "Tip: Spustite 'npm run proxy' na lokálnom PC — streamy pôjdu priamo cez vašu sieť.", locked: "Obrazovka zamknutá", unlocked: "Obrazovka odomknutá", autostartOn: "Automatický štart zapnutý", autostartOff: "Automatický štart vypnutý", autostartOverlay: "Pre automatický štart povoľte TCLVPlayer v nastavení „Zobrazenie cez iné aplikácie“.", backgroundPlaybackOn: "Prehrávanie na pozadí zapnuté", backgroundPlaybackOff: "Prehrávanie na pozadí vypnuté", holdLockHint: "Podržte zámok 2 sekundy",   },
+    tagline: "Jednoduchy IPTV prehravac", openPlaylist: "Playlist", openEpg: "EPG", load: "Nacitat", loadEpg: "Nacitat EPG", guide: "Program", noChannels: "Nacitajte M3U/M3U8 alebo XSPF playlist v Nastaveniach.", noEpg: "EPG este nie je nacitane.", noProgram: "Program nie je dostupny", now: "Teraz", next: "Nasleduje", html5Notice: "HTML5 video prehravac je aktivny. Niektore HLS streamy (.m3u8) potrebuju nativnu podporu prehliadaca.", optionalMissing: "Tento player nie je pribaleny. Nacitajte jeho kniznicu alebo pouzite HTML5.",  loadError: "Nepodarilo sa nacitat zdroj.", playlistLoaded: "Playlist nacitany", epgLoaded: "EPG nacitane", settingsPlayer: "Prehrávač & Jazyk", labelPlayer: "Prehrávač", labelLanguage: "Jazyk", settingsPlaylists: "Playlisty", addPlaylist: "Pridať URL", settingsEpg: "EPG zdroje", weakTvPlayerHint: "Na starších/pomalších Android TV odporúčame prehrávač \"Natívny\" — používa hardvérové dekódovanie Media3 priamo v aplikácii. Podporuje prehrávanie na pozadí a systémové ovládanie.", addEpg: "Pridať EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG zdroje importované", epgListExported: "Zoznam EPG exportovaný", epgListEmpty: "Súbor neobsahuje žiadne platné EPG riadky (Nazov = URL).", epgHint: "Všetky zdroje sa načítajú a zlúčia.", settingsNetwork: "Sieť", labelCorsProxy: "CORS proxy (len web)", corsHint: "Voliteľný vzdialený proxy prijíma URL zdroja. Predvolene sa používajú len priame spojenia a lokálny bridge.", searchEpg: "Hladat v programe", corsNeeded: "CORS chyba — nastavte CORS proxy v Nastaveniach > Sieť.", proxyBlocked: "Proxy blokuje požiadavku. Skúste iný CORS proxy.", streamUnavailable: "Stream nie je dostupný — server odmietol pripojenie alebo je geo-blokovaný.", clickToPlay: "Kliknite na video pre spustenie prehrávania.", local: "lokálny", network: "sieťový", epgAutoDetected: "EPG zdroje automaticky detegované z playlistu", proxyChanged: "CORS proxy uložený. Znovu načítavam EPG…", qualityNative: "Natívna", qualityHigh: "Vysoká (1080p)", qualityMedium: "Stredná (720p)", qualityLow: "Nízka (360p)", labelQuality: "Kvalita videa", groupFavorites: "Obľúbené", settingsBackup: "Export / Import", backupHint: "Úplná lokálna záloha vrátane playlistov a prístupových údajov. Súbor uchovajte v súkromí.", exportSettings: "Exportovať", importSettings: "Importovať", settingsImported: "Nastavenia obnovené.", catchupAvailable: "Archív dostupný", catchupTitle: "Archív", catchupUnavailable: "Archív nie je dostupný pre tento kanál.", rtmpUnsupported: "RTMP/RTSP streamy nie sú podporované v prehliadači. Použite natívnu aplikáciu (Android/Electron).", reconnecting: "Opätovné pripájanie…", localProxyFound: "Lokálny proxy nájdený — streamy pôjdu priamo bez Vercel proxy.", localProxyHint: "Tip: Spustite 'npm run proxy' na lokálnom PC — streamy pôjdu priamo cez vašu sieť.", locked: "Obrazovka zamknutá", unlocked: "Obrazovka odomknutá", autostartOn: "Automatický štart zapnutý", autostartOff: "Automatický štart vypnutý", today: "Dnes", yesterday: "Včera", webHttpHint: "HTTP — priame prehrávanie bez proxy.", autostartOverlay: "Pre automatický štart povoľte TCLVPlayer v nastavení „Zobrazenie cez iné aplikácie“.", backgroundPlaybackOn: "Prehrávanie na pozadí zapnuté", backgroundPlaybackOff: "Prehrávanie na pozadí vypnuté", holdLockHint: "Podržte zámok 2 sekundy",   },
   en: {
     playlistInvalid: "No valid M3U/XSPF stations. Check that the link returns a playlist rather than an HTML login page.",
     epgSourceLoading: "Loading…", epgSourceReady: "Loaded", epgSourceUnmatched: "EPG loaded, but channels do not match the playlist", epgSourceOutdated: "Only old programmes — check the source and device clock", epgSourceFuture: "Only future programmes — check the device clock", epgSourceNoCurrent: "Channels matched, but no current programme — check the source and device clock", epgSourceEmpty: "XMLTV contains no programmes", epgSourceError: "Error", epgRefreshNeedsAttention: "EPG loaded; some sources have no matching current programmes. See source details.",
@@ -32,7 +32,7 @@ const translations = {
     webNetworkHint: "Video comes directly from the provider, never through Vercel. The proxy is only for playlists and EPG. For HTTP/CORS streams use the local proxy or Windows/Android app.",
     webStreamHint: "The web player never sends video through Vercel. This stream needs HTTPS/CORS or the local proxy (npm run proxy). Alternatively use the Windows/Android app.",
     sourceTooLarge: "The source exceeds the 3 MiB Vercel proxy limit. Load it directly, from a file, through the local proxy, or in the native app.",
-    tagline: "Simple IPTV player", openPlaylist: "Playlist", openEpg: "EPG", load: "Load", loadEpg: "Load EPG", guide: "Guide", noChannels: "Load an M3U/M3U8 or XSPF playlist in Settings.", noEpg: "EPG is not loaded yet.", noProgram: "Program is not available", now: "Now", next: "Next", html5Notice: "HTML5 video player is active. Some HLS streams (.m3u8) need native browser support.", optionalMissing: "This player is not bundled. Load its library or use HTML5.",  loadError: "Could not load the source.", playlistLoaded: "Playlist loaded", epgLoaded: "EPG loaded", logoTitle: "Choose logo", settingsPlayer: "Player & Language", labelPlayer: "Player", labelLanguage: "Language", settingsPlaylists: "Playlists", addPlaylist: "Add URL", settingsEpg: "EPG sources", weakTvPlayerHint: "On older/slower Android TVs we recommend the \"Native\" player — it uses Media3 hardware decoding inside the app, with background playback and system media controls.", addEpg: "Add EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG sources imported", epgListExported: "EPG list exported", epgListEmpty: "The file has no valid EPG lines (Name = URL).", epgHint: "All sources are loaded and merged.", settingsNetwork: "Network", labelCorsProxy: "CORS proxy (web only)", corsHint: "An optional remote proxy receives the source URL. Direct connections and the local bridge are used by default.", searchEpg: "Search programs", corsNeeded: "CORS error — set a CORS proxy in Settings > Network.", proxyBlocked: "Proxy is blocking the request. Try a different CORS proxy.", streamUnavailable: "Stream is unavailable — server refused or geo-blocked.", clickToPlay: "Click the video to start playback.", local: "local", network: "network", epgAutoDetected: "EPG sources auto-detected from playlist", proxyChanged: "CORS proxy saved. Reloading EPG…", qualityNative: "Native", qualityHigh: "High (1080p)", qualityMedium: "Medium (720p)", qualityLow: "Low (360p)", labelQuality: "Video quality", searchChannels: "Search channels", groupAll: "All", groupFavorites: "Favorites", settingsXtream: "Xtream Codes API", xtreamHint: "Enter credentials from your IPTV provider.", addXtream: "Load", xtreamLoading: "Loading Xtream playlist…", settingsBackup: "Export / Import", backupHint: "Full local backup including playlists and access credentials. Keep the file private.", exportSettings: "Export", importSettings: "Import", settingsImported: "Settings restored.", catchupAvailable: "Archive available", catchupTitle: "Archive", catchupUnavailable: "Archive not available for this channel.", rtmpUnsupported: "RTMP/RTSP streams are not supported in the browser. Use the native app (Android/Electron).", reconnecting: "Reconnecting…", localProxyFound: "Local proxy found — streams will bypass Vercel proxy.", localProxyHint: "Tip: Run 'npm run proxy' on your local PC — streams will go directly through your network.", locked: "Screen locked", unlocked: "Screen unlocked", autostartOn: "Autostart enabled", autostartOff: "Autostart disabled", autostartOverlay: "To start on boot, allow TCLVPlayer under \"Display over other apps\".", backgroundPlaybackOn: "Background playback enabled", backgroundPlaybackOff: "Background playback disabled", holdLockHint: "Hold lock for 2 seconds",   }
+    tagline: "Simple IPTV player", openPlaylist: "Playlist", openEpg: "EPG", load: "Load", loadEpg: "Load EPG", guide: "Guide", noChannels: "Load an M3U/M3U8 or XSPF playlist in Settings.", noEpg: "EPG is not loaded yet.", noProgram: "Program is not available", now: "Now", next: "Next", html5Notice: "HTML5 video player is active. Some HLS streams (.m3u8) need native browser support.", optionalMissing: "This player is not bundled. Load its library or use HTML5.",  loadError: "Could not load the source.", playlistLoaded: "Playlist loaded", epgLoaded: "EPG loaded", settingsPlayer: "Player & Language", labelPlayer: "Player", labelLanguage: "Language", settingsPlaylists: "Playlists", addPlaylist: "Add URL", settingsEpg: "EPG sources", weakTvPlayerHint: "On older/slower Android TVs we recommend the \"Native\" player — it uses Media3 hardware decoding inside the app, with background playback and system media controls.", addEpg: "Add EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG sources imported", epgListExported: "EPG list exported", epgListEmpty: "The file has no valid EPG lines (Name = URL).", epgHint: "All sources are loaded and merged.", settingsNetwork: "Network", labelCorsProxy: "CORS proxy (web only)", corsHint: "An optional remote proxy receives the source URL. Direct connections and the local bridge are used by default.", searchEpg: "Search programs", corsNeeded: "CORS error — set a CORS proxy in Settings > Network.", proxyBlocked: "Proxy is blocking the request. Try a different CORS proxy.", streamUnavailable: "Stream is unavailable — server refused or geo-blocked.", clickToPlay: "Click the video to start playback.", local: "local", network: "network", epgAutoDetected: "EPG sources auto-detected from playlist", proxyChanged: "CORS proxy saved. Reloading EPG…", qualityNative: "Native", qualityHigh: "High (1080p)", qualityMedium: "Medium (720p)", qualityLow: "Low (360p)", labelQuality: "Video quality", groupFavorites: "Favorites", settingsBackup: "Export / Import", backupHint: "Full local backup including playlists and access credentials. Keep the file private.", exportSettings: "Export", importSettings: "Import", settingsImported: "Settings restored.", catchupAvailable: "Archive available", catchupTitle: "Archive", catchupUnavailable: "Archive not available for this channel.", rtmpUnsupported: "RTMP/RTSP streams are not supported in the browser. Use the native app (Android/Electron).", reconnecting: "Reconnecting…", localProxyFound: "Local proxy found — streams will bypass Vercel proxy.", localProxyHint: "Tip: Run 'npm run proxy' on your local PC — streams will go directly through your network.", locked: "Screen locked", unlocked: "Screen unlocked", autostartOn: "Autostart enabled", autostartOff: "Autostart disabled", today: "Today", yesterday: "Yesterday", webHttpHint: "HTTP — direct playback without a proxy.", autostartOverlay: "To start on boot, allow TCLVPlayer under \"Display over other apps\".", backgroundPlaybackOn: "Background playback enabled", backgroundPlaybackOff: "Background playback disabled", holdLockHint: "Hold lock for 2 seconds",   }
 };
 
 function migrateStoredSources(key, fallback) {
@@ -100,7 +100,7 @@ function platformPlayersSnapshot() {
     webHttp: safeGet('tclv.player.web-http', ''),
     webHttps: safeGet('tclv.player.web-https', ''),
     windows: safeGet('tclv.player.electron', 'html5'),
-    android: safeGet('tclv.player.android', 'html5')
+    android: safeGet('tclv.player.android', fallbackPlayer('android'))
   };
 }
 function safeGetJsonArray(key) { try { const value = JSON.parse(safeGet(key, '[]')); return Array.isArray(value) ? value.filter(item => typeof item === 'string') : []; } catch { return []; } }
@@ -136,7 +136,6 @@ const state = {
   logoIndexes: [],
   logoResolved: safeGetJsonObject('tclv.logoResolved'),
   logoFailures: new Set(),
-  searchQuery: "",
   activeGroup: "all",
   streamStatus: Object.create(null),
   multiview: false,
@@ -156,7 +155,7 @@ const state = {
 };
 
 const dom = {
-  playlistFile: document.querySelector("#playlistFile"), epgFile: document.querySelector("#epgFile"), epgListFile: document.querySelector("#epgListFile"), exportEpgList: document.querySelector("#exportEpgList"), playlistUrl: document.querySelector("#playlistUrl"), epgUrl: document.querySelector("#epgUrl"), addPlaylistUrl: document.querySelector("#addPlaylistUrl"), addEpgUrl: document.querySelector("#addEpgUrl"), playerSelect: document.querySelector("#playerSelect"), languageSelect: document.querySelector("#languageSelect"), channelGrid: document.querySelector("#channelGrid"), channelTemplate: document.querySelector("#channelTemplate"), video: document.querySelector("#videoPlayer"), artPlayerHost: document.querySelector("#artPlayerHost"), jPlayerHost: document.querySelector("#jPlayerHost"), playerMessage: document.querySelector("#playerMessage"), switchOverlay: document.querySelector("#switchOverlay"), epgGuide: document.querySelector("#epgGuide"), guideRange: document.querySelector("#guideRange"), logoFile: document.querySelector("#logoFile"), menuToggle: document.querySelector("#menuToggle"), settingsPanel: document.querySelector("#settingsPanel"), settingsOverlay: document.querySelector("#settingsOverlay"), settingsClose: document.querySelector("#settingsClose"), playlistList: document.querySelector("#playlistList"), epgList: document.querySelector("#epgList"),
+  playlistFile: document.querySelector("#playlistFile"), epgFile: document.querySelector("#epgFile"), epgListFile: document.querySelector("#epgListFile"), exportEpgList: document.querySelector("#exportEpgList"), playlistUrl: document.querySelector("#playlistUrl"), epgUrl: document.querySelector("#epgUrl"), addPlaylistUrl: document.querySelector("#addPlaylistUrl"), addEpgUrl: document.querySelector("#addEpgUrl"), playerSelect: document.querySelector("#playerSelect"), languageSelect: document.querySelector("#languageSelect"), channelGrid: document.querySelector("#channelGrid"), channelTemplate: document.querySelector("#channelTemplate"), video: document.querySelector("#videoPlayer"), artPlayerHost: document.querySelector("#artPlayerHost"), jPlayerHost: document.querySelector("#jPlayerHost"), playerMessage: document.querySelector("#playerMessage"), switchOverlay: document.querySelector("#switchOverlay"), epgGuide: document.querySelector("#epgGuide"), guideRange: document.querySelector("#guideRange"), menuToggle: document.querySelector("#menuToggle"), settingsPanel: document.querySelector("#settingsPanel"), settingsOverlay: document.querySelector("#settingsOverlay"), settingsClose: document.querySelector("#settingsClose"), playlistList: document.querySelector("#playlistList"), epgList: document.querySelector("#epgList"),
   corsProxyInput: document.querySelector("#corsProxy"), epgSearch: document.querySelector("#epgSearch"),
   epgToggle: document.querySelector("#epgToggle"), sidebarToggle: document.querySelector("#sidebarToggle"),
   guidePanel: document.querySelector("#guidePanel") || document.querySelector(".guide-panel"),
@@ -169,12 +168,6 @@ const dom = {
   epgFwd: document.querySelector("#epgFwd"),
   epgZoomIn: document.querySelector("#epgZoomIn"),
   epgZoomOut: document.querySelector("#epgZoomOut"),
-  channelSearch: document.querySelector("#channelSearch"),
-  groupTabs: document.querySelector("#groupTabs"),
-  xtreamServer: document.querySelector("#xtreamServer"),
-  xtreamUser: document.querySelector("#xtreamUser"),
-  xtreamPass: document.querySelector("#xtreamPass"),
-  addXtream: document.querySelector("#addXtream"),
   pipButton: document.querySelector("#pipButton"),
   chToggle: document.querySelector("#chToggle"),
   mvToggle: document.querySelector("#mvToggle"),
@@ -348,24 +341,28 @@ function parseMarkdownLogoIndex(text) {
   });
   return map;
 }
-function parseIptvOrgLogoIndex(channels, logos) {
+// iptv-org lists tens of thousands of logos; build the index in slices so a weak
+// TV keeps responding to the remote while it is built.
+async function parseIptvOrgLogoIndex(channels, logos) {
   var map = {};
   var channelById = {};
   (Array.isArray(channels) ? channels : []).forEach(function(channel) {
     if (channel?.id) channelById[channel.id] = channel;
   });
-  (Array.isArray(logos) ? logos : [])
+  var list = (Array.isArray(logos) ? logos : [])
     .filter(function(logo) { return logo?.url && logo?.channel; })
-    .sort(function(a, b) { return Number(b.in_use === true) - Number(a.in_use === true); })
-    .forEach(function(logo) {
-      var channel = channelById[logo.channel] || {};
-      registerLogoAliases(map, [
-        logo.channel,
-        logo.channel?.replace(/\.[a-z]{2}$/i, ''),
-        channel.name,
-        ...(Array.isArray(channel.alt_names) ? channel.alt_names : [])
-      ], logo.url);
-    });
+    .sort(function(a, b) { return Number(b.in_use === true) - Number(a.in_use === true); });
+  for (var i = 0; i < list.length; i++) {
+    if (i && i % 2000 === 0) await yieldToMain();
+    var logo = list[i];
+    var channel = channelById[logo.channel] || {};
+    registerLogoAliases(map, [
+      logo.channel,
+      logo.channel?.replace(/\.[a-z]{2}$/i, ''),
+      channel.name,
+      ...(Array.isArray(channel.alt_names) ? channel.alt_names : [])
+    ], logo.url);
+  }
   return map;
 }
 function parseGitHubDirectoryLogoIndex(items) {
@@ -391,7 +388,7 @@ async function loadLogoSource(source) {
   if (source.type === 'candidate') return { id: source.id, label: source.label, map: {}, candidate: true };
   if (source.type === 'iptv-org-api') {
     var data = await Promise.all([fetchJson(source.channelsUrl), fetchJson(source.logosUrl)]);
-    return { id: source.id, label: source.label, map: parseIptvOrgLogoIndex(data[0], data[1]) };
+    return { id: source.id, label: source.label, map: await parseIptvOrgLogoIndex(data[0], data[1]) };
   }
   if (source.type === 'markdown') {
     var text = await Promise.all(source.urls.map(fetchTextSource));
@@ -403,14 +400,17 @@ async function loadLogoSource(source) {
   return { id: source.id, label: source.label, map: {} };
 }
 let logoIndexStarted = false;
+function scheduleLogoIndex() {
+  // Wait for an idle moment after the playlist renders instead of a fixed delay.
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(function() { void initLogoIndex(); }, { timeout: 5000 });
+  else setTimeout(initLogoIndex, 1000);
+}
 async function initLogoIndex() {
   if (logoIndexStarted || !state.channels.some(ch => !sanitizeLogoUrl(ch.logo) && !state.logoResolved[channelLogoCacheKey(ch)])) return;
   logoIndexStarted = true;
-  var indexes = [];
-  for (var i = 0; i < LOGO_SOURCES.length; i++) {
-    try { indexes.push(await loadLogoSource(LOGO_SOURCES[i])); } catch {}
-  }
-  state.logoIndexes = indexes;
+  // Download in parallel; build each index between other work, one at a time.
+  var results = await Promise.allSettled(LOGO_SOURCES.map(function(source) { return loadLogoSource(source); }));
+  state.logoIndexes = results.filter(function(result) { return result.status === 'fulfilled'; }).map(function(result) { return result.value; });
   renderChannels();
   if (state.epgVisible) renderGuide();
 }
@@ -605,10 +605,7 @@ function isFavorite(id) { return state.favorites.has(id); }
 function toggleFavorite(id) {
   if (state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
   safeSet('tclv.favorites', JSON.stringify([...state.favorites]));
-  renderChannels(); renderGroupTabs();
-}
-function renderGroupTabs() {
-  if (dom.groupTabs) dom.groupTabs.innerHTML = '';
+  renderChannels();
 }
 function extractM3UEpgUrls(text) {
   const first = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/, 1)[0].trim();
@@ -689,20 +686,36 @@ async function playInSlot1(channel) {
   } catch {}
 }
 // ── Catchup ───────────────────────────────────────────────────────────────────
-function buildCatchupUrl(channel, start, duration) {
+// M3U catch-up modes (Kodi/TiviMate conventions): "default" uses catchup-source as a
+// full URL, "append" adds it to the channel URL, "shift"/"timeshift" add utc/lutc.
+// Without a source, Xtream /live/ URLs map to the provider's /timeshift/ endpoint.
+function buildCatchupUrl(channel, start, duration, now = Date.now()) {
   var pad = function(n) { return String(n).padStart(2, '0'); };
   var startStr = start.getFullYear() + '-' + pad(start.getMonth() + 1) + '-' + pad(start.getDate()) + ':' + pad(start.getHours()) + '-' + pad(start.getMinutes());
   var utc = Math.floor(start.getTime() / 1000);
   var utcEnd = utc + duration * 60;
-  if (channel.catchupSource) {
-    return channel.catchupSource
-      .replace(/\{utc\}/gi, utc).replace(/\{utcend\}/gi, utcEnd)
+  var lutc = Math.floor(now / 1000);
+  var mode = String(channel.catchup || '').trim().toLowerCase();
+  var join = function(base, suffix) { return base.includes('?') && suffix.startsWith('?') ? base + '&' + suffix.slice(1) : base + suffix; };
+  var template = channel.catchupSource || '';
+  if (mode === 'append' && template) template = join(channel.url, template);
+  else if ((mode === 'shift' || mode === 'timeshift') && !template) template = join(channel.url, '?utc={utc}&lutc={lutc}');
+  var url;
+  if (template) {
+    url = template
+      .replace(/\$?\{utc\}/gi, utc).replace(/\$\{start\}/gi, utc).replace(/\{utcend\}|\$\{end\}/gi, utcEnd)
+      .replace(/\{lutc\}|\$\{now\}|\$\{timestamp\}/gi, lutc).replace(/\$?\{offset\}/gi, Math.max(0, lutc - utc))
       .replace(/\{start\}/gi, startStr).replace(/\{duration\}/gi, duration)
+      .replace(/\{Y\}/g, start.getFullYear()).replace(/\{m\}/g, pad(start.getMonth() + 1)).replace(/\{d\}/g, pad(start.getDate()))
+      .replace(/\{H\}/g, pad(start.getHours())).replace(/\{M\}/g, pad(start.getMinutes())).replace(/\{S\}/g, pad(start.getSeconds()))
       .replace(/\{stream\}/gi, channel.url.split('/').pop() || '');
+  } else {
+    var m = channel.url.match(/^(https?:\/\/[^/]+)\/(live|movie|series|radio)\/([^/]+)\/([^/]+)\/(.+)$/);
+    if (!m) return null;
+    url = m[1] + '/timeshift/' + m[3] + '/' + m[4] + '/' + duration + '/' + startStr + '/' + m[5];
   }
-  var m = channel.url.match(/^(https?:\/\/[^/]+)\/(live|movie|series|radio)\/([^/]+)\/([^/]+)\/(.+)$/);
-  if (m) return m[1] + '/timeshift/' + m[3] + '/' + m[4] + '/' + duration + '/' + startStr + '/' + m[5];
-  return null;
+  // A playlist decides this URL; only stream protocols may come out of it.
+  return /^(?:https?|rtsps?|rtmps?):\/\//i.test(url) ? url : null;
 }
 function openCatchup(channel) {
   if (!dom.catchupModal) return;
@@ -723,7 +736,7 @@ function openCatchup(channel) {
     date.setHours(0, 0, 0, 0);
     var dayEl = document.createElement('div'); dayEl.className = 'catchup-day';
     var dayHeader = document.createElement('button'); dayHeader.type = 'button'; dayHeader.className = 'catchup-day-header';
-    var dayLabel = d === 0 ? 'Dnes' : d === 1 ? 'Včera' : date.toLocaleDateString(state.language === 'sk' ? 'sk-SK' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+    var dayLabel = d === 0 ? t('today') : d === 1 ? t('yesterday') : date.toLocaleDateString(state.language === 'sk' ? 'sk-SK' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
     dayHeader.innerHTML = '<span>' + dayLabel + '</span><span>▼</span>';
     var hoursEl = document.createElement('div'); hoursEl.className = 'catchup-hours'; if (d > 0) hoursEl.hidden = true;
     var maxHour = d === 0 ? now.getHours() : 23;
@@ -881,6 +894,14 @@ function updateChannelStatusDot(channelId) {
   var s = state.streamStatus[channelId];
   dot.className = 'status-dot' + (s ? ' ' + s : '');
 }
+function isTextField(node) {
+  return !!node && (node.tagName === 'TEXTAREA' || (node.tagName === 'INPUT' && !/^(?:button|checkbox|radio|range|file|submit|reset|color)$/i.test(node.type)) || node.isContentEditable);
+}
+// Android forwards hardware-keyboard arrows to a focused text field so the caret moves.
+function syncAndroidTextFocus() {
+  if (getPlatform() !== 'android') return;
+  window.Capacitor?.Plugins?.TCLVPlayer?.setTextInputFocus?.({ focused: isTextField(document.activeElement) })?.catch?.(function() {});
+}
 function syncAndroidPlaybackActive(active) {
   if (getPlatform() !== 'android') return;
   window.Capacitor?.Plugins?.TCLVPlayer?.setPlaybackActive({ active: !!active }).catch(function() {});
@@ -909,29 +930,6 @@ function bindVideoStatusEvents(videoEl, expectedId) {
     videoEl.removeEventListener('timeupdate', onTimeUpdate);
   }, { signal: binding.signal });
   videoEl.addEventListener('error', markError, { signal: binding.signal });
-}
-async function addXtreamSource() {
-  var server = (dom.xtreamServer?.value || '').trim().replace(/\/+$/, '');
-  var user = (dom.xtreamUser?.value || '').trim();
-  var pass = (dom.xtreamPass?.value || '').trim();
-  if (!server || !user) return;
-  if (!/^https?:\/\//i.test(server)) server = 'http://' + server;
-  var m3uUrl = server + '/get.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&type=m3u_plus&output=ts';
-  var epgUrl = server + '/xmltv.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass);
-  showMessage(t('xtreamLoading'));
-  try {
-    var text = await loadTextFromUrl(m3uUrl);
-    var serverHost = new URL(server).hostname;
-    var record = { id: 'pl-' + Date.now(), name: user + '@' + serverHost, source: m3uUrl, type: 'm3u', origin: 'network', text: text };
-    addPlaylistRecord(record);
-    await loadPlaylistText(text, record.name);
-    if (dom.xtreamServer) dom.xtreamServer.value = '';
-    if (dom.xtreamUser) dom.xtreamUser.value = '';
-    if (dom.xtreamPass) dom.xtreamPass.value = '';
-    if (!state.epgSources.some(function(s) { return s.source === epgUrl; })) {
-      addEpgRecord({ id: 'epg-' + Date.now(), name: 'EPG ' + user + '@' + serverHost, source: epgUrl, origin: 'network', active: true });
-    }
-  } catch (err) { showMessage(t('loadError') + ' ' + (err.message || '')); }
 }
 function togglePip() {
   if (getPlatform() === 'android') {
@@ -1349,7 +1347,7 @@ function openCurrentProgramDetail() {
   var program = currentProgram(channel);
   if (program) openProgramDetail(program, channel);
 }
-function renderAll() { translateUi(); renderSourceLists(); renderGroupTabs(); renderChannels(); if (state.epgVisible) renderGuide(); }
+function renderAll() { translateUi(); renderSourceLists(); renderChannels(); if (state.epgVisible) renderGuide(); }
 
 function stopVideoJs() { if (state.videoJsPlayer) { state.videoJsPlayer.pause(); try { state.videoJsPlayer.reset(); } catch {} } }
 function stopArtPlayer() { if (state.artPlayer) { try { state.artPlayer.destroy(); } catch {} state.artPlayer = null; } dom.artPlayerHost.style.display = 'none'; }
@@ -1403,16 +1401,15 @@ function ensureAsset(id, sources, style) {
 }
 function ensureScript(id, sources) { return ensureAsset(id, sources, false); }
 function ensureStyle(id, sources) { return ensureAsset(id, sources, true); }
-function assetOrder(local) { return [local]; }
-async function ensureVideoJs() { if (window.videojs) return; await ensureStyle('videojs-css', assetOrder('./vendor/video.js/video-js.min.css','https://vjs.zencdn.net/8.21.1/video-js.min.css')); await ensureScript('videojs-js', assetOrder('./vendor/video.js/video.min.js','https://vjs.zencdn.net/8.21.1/video.min.js')); }
-async function ensureArtPlayer() { if (window.Artplayer) return; await ensureScript('artplayer-js', assetOrder('./vendor/artplayer/artplayer.js','https://cdn.jsdelivr.net/npm/artplayer@5/dist/artplayer.js')); }
-async function ensureHls() { if (window.Hls) return; await ensureScript('hls-js', assetOrder('./vendor/hls.js/hls.min.js', 'https://cdn.jsdelivr.net/npm/hls.js@latest')); }
-async function ensureMpegts() { if (window.mpegts) return; await ensureScript('mpegts-js', assetOrder('./vendor/mpegts.js/mpegts.min.js', 'https://cdn.jsdelivr.net/npm/mpegts.js@latest/dist/mpegts.min.js')); }
-async function ensureFlvJs() { if (window.flvjs) return; await ensureScript('flvjs-js', assetOrder('./vendor/flv.js/flv.min.js', 'https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js')); }
+async function ensureVideoJs() { if (window.videojs) return; await ensureStyle('videojs-css', ['./vendor/video.js/video-js.min.css']); await ensureScript('videojs-js', ['./vendor/video.js/video.min.js']); }
+async function ensureArtPlayer() { if (window.Artplayer) return; await ensureScript('artplayer-js', ['./vendor/artplayer/artplayer.js']); }
+async function ensureHls() { if (window.Hls) return; await ensureScript('hls-js', ['./vendor/hls.js/hls.min.js']); }
+async function ensureMpegts() { if (window.mpegts) return; await ensureScript('mpegts-js', ['./vendor/mpegts.js/mpegts.js']); }
+async function ensureFlvJs() { if (window.flvjs) return; await ensureScript('flvjs-js', ['./vendor/flv.js/flv.min.js']); }
 async function ensureJPlayer() {
-  if (!window.jQuery) await ensureScript('jquery-js', assetOrder('./vendor/jquery/jquery.min.js', 'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js'));
+  if (!window.jQuery) await ensureScript('jquery-js', ['./vendor/jquery/jquery.min.js']);
   if (window.jQuery?.fn?.jPlayer) return;
-  await ensureScript('jplayer-js', assetOrder('./vendor/jplayer/jquery.jplayer.min.js', 'https://cdn.jsdelivr.net/npm/jplayer@2.9.2/dist/jplayer/jquery.jplayer.min.js'));
+  await ensureScript('jplayer-js', ['./vendor/jplayer/jquery.jplayer.min.js']);
 }
 var _messageTimer = 0;
 function showMessage(message, duration) {
@@ -2079,7 +2076,7 @@ async function loadTextFromUrl(url, options = {}) {
   pendingWebSources.set(pendingKey, pending);
   try { return await pending; } finally { pendingWebSources.delete(pendingKey); }
 }
-async function loadPlaylistText(text, sourceName = '') { try { const channels = playlistChannels(text, sourceName); state.channels = channels; ++epgChannelsGeneration; const saved = safeGet('tclv.lastChannel.' + state.activePlaylistId, safeGet('tclv.lastChannel')); state.selectedChannelId = channels.some(ch => ch.id === saved) ? saved : channels[0]?.id || null; epgProgramCache.clear(); renderAll(); if (state.epgSources.length) await rebuildMergedEpg(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.refresh(); setTimeout(initLogoIndex, 1000); if (state.selectedChannelId) showSwitchOverlay(selectedChannel()); showMessage(`${t('playlistLoaded')}: ${channels.length}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
+async function loadPlaylistText(text, sourceName = '') { try { const channels = playlistChannels(text, sourceName); state.channels = channels; ++epgChannelsGeneration; const saved = safeGet('tclv.lastChannel.' + state.activePlaylistId, safeGet('tclv.lastChannel')); state.selectedChannelId = channels.some(ch => ch.id === saved) ? saved : channels[0]?.id || null; epgProgramCache.clear(); renderAll(); if (state.epgSources.length) await rebuildMergedEpg(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.refresh(); scheduleLogoIndex(); if (state.selectedChannelId) showSwitchOverlay(selectedChannel()); showMessage(`${t('playlistLoaded')}: ${channels.length}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
 async function loadEpgText(text) { try { state.epg = parseXmlTv(text); reindexEpg(); renderAll(); showMessage(`${t('epgLoaded')}: ${state.epg.size}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
 async function readFile(file) {
   const maximum = /\.json$/i.test(file.name) ? 256 * 1024 * 1024 : MAX_SOURCE_DOWNLOAD;
@@ -2581,8 +2578,8 @@ function bindEvents() {
   dom.menuToggle?.addEventListener('click', ()=> dom.settingsPanel.hidden ? openSettings() : closeSettings());
   dom.settingsClose?.addEventListener('click', closeSettings); dom.settingsOverlay?.addEventListener('click', closeSettings);
   dom.playlistFile.addEventListener('change', async () => { const file = dom.playlistFile.files?.[0]; if (!file) return; try { const text = await readFile(file); const record = { id: `pl-${Date.now()}`, name: file.name, source: file.name, type: playlistTypeFromSource(file.name, text), origin: 'local', text }; addPlaylistRecord(record); await activatePlaylist(record.id); } catch (error) { showMessage(`${t('loadError')} ${error.message}`); } finally { dom.playlistFile.value = ''; } });
-  dom.epgFile.addEventListener('change', async () => { const file = dom.epgFile.files?.[0]; if (!file) return; try { const text = await readFile(file); addEpgRecord({ id: `epg-${Date.now()}`, name: file.name, source: file.name, origin: 'local', text }); } catch (error) { showMessage(`${t('loadError')} ${error.message}`); } });
-  dom.epgListFile?.addEventListener('change', async () => { const file = dom.epgListFile.files?.[0]; if (!file) return; try { await importEpgListFile(file); } catch (error) { showMessage(`${t('loadError')} ${error.message}`); } dom.epgListFile.value = ''; });
+  dom.epgFile.addEventListener('change', async () => { const file = dom.epgFile.files?.[0]; if (!file) return; dom.epgFile.value = ''; /* the same file can be picked again */ try { const text = await readFile(file); addEpgRecord({ id: `epg-${Date.now()}`, name: file.name, source: file.name, origin: 'local', text }); } catch (error) { showMessage(`${t('loadError')} ${error.message}`); } });
+  dom.epgListFile?.addEventListener('change', async () => { const file = dom.epgListFile.files?.[0]; if (!file) return; dom.epgListFile.value = ''; /* the same file can be picked again */ try { await importEpgListFile(file); } catch (error) { showMessage(`${t('loadError')} ${error.message}`); } dom.epgListFile.value = ''; });
   dom.exportEpgList?.addEventListener('click', exportEpgListFile);
   dom.reloadEpg?.addEventListener('click', forceRefreshEpg);
   dom.addPlaylistUrl?.addEventListener('click', async () => { try { const url = dom.playlistUrl.value.trim(); if (!url) return; const text = await loadTextFromUrl(url); const name = sourceNameFromUrl(url, 'playlist'); const record = { id: `pl-${Date.now()}`, name, source: url, type: playlistTypeFromSource(url, text), origin: 'network', text }; addPlaylistRecord(record); dom.playlistUrl.value = ''; await activatePlaylist(record.id); } catch (error) { showMessage(`${t('loadError')} ${error.message}`); } });
@@ -2604,9 +2601,6 @@ function bindEvents() {
   dom.epgGuide.addEventListener('scroll', () => { if (guideWindow.channels.length <= 150) return; cancelAnimationFrame(guideScrollFrame); guideScrollFrame = requestAnimationFrame(() => { const start = Math.max(0, Math.floor(dom.epgGuide.scrollTop / guideWindow.rowHeight) - 12); if (Math.abs(start - guideWindow.start) > 8) { guideWindow.start = start; renderGuide(); } }); }, { passive: true });
   let channelScrollFrame;
   dom.channelGrid.addEventListener('scroll', () => { if (state.channels.length <= 150) return; cancelAnimationFrame(channelScrollFrame); channelScrollFrame = requestAnimationFrame(() => { const start = channelWindowStart(Math.floor(dom.channelGrid.scrollTop / channelWindow.rowHeight)); if (Math.abs(start - channelWindow.start) > 8) { channelWindow.start = start; renderChannels(); } }); }, { passive: true });
-  dom.channelSearch?.addEventListener('input', function() { state.searchQuery = this.value.trim(); renderChannels(); });
-  dom.channelSearch?.addEventListener('search', function() { state.searchQuery = this.value.trim(); renderChannels(); });
-  dom.addXtream?.addEventListener('click', addXtreamSource);
   dom.pipButton?.addEventListener('click', togglePip);
   document.addEventListener('enterpictureinpicture', function() { dom.pipButton?.classList.add('active'); });
   document.addEventListener('leavepictureinpicture', function() { dom.pipButton?.classList.remove('active'); });
@@ -2682,6 +2676,8 @@ function bindEvents() {
   dom.autostartToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleAutostart(); });
   dom.backgroundPlaybackToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleBackgroundPlayback(); });
   dom.exportSettings?.addEventListener('click', exportSettings);
+  document.addEventListener('focusin', syncAndroidTextFocus);
+  document.addEventListener('focusout', function() { setTimeout(syncAndroidTextFocus, 0); });
   dom.importFile?.addEventListener('change', function() { var file = dom.importFile.files?.[0]; if (file) { importSettingsFromFile(file); dom.importFile.value = ''; } });
   document.addEventListener('keydown', handleRemoteKey, true);
   dom.playerSelect.addEventListener('change', () => { state.player = dom.playerSelect.value; if (getPlatform() === 'android') { dom.mvToggle.hidden = state.player === 'native'; if (state.player === 'native' && state.multiview) toggleMultiview(); } syncCustomSelects(); saveCurrentPlayer(); const channel = selectedChannel(); if (channel) playChannel(channel); });
@@ -2795,7 +2791,7 @@ async function init() {
     if (netSection) netSection.style.display = 'none';
   } else if (platform === 'web-http') {
     var corsHintEl = dom.corsProxyInput?.closest('.settings-section')?.querySelector('.settings-hint');
-    if (corsHintEl) corsHintEl.textContent = 'HTTP — priame prehrávanie bez proxy.';
+    if (corsHintEl) { corsHintEl.dataset.i18n = 'webHttpHint'; corsHintEl.textContent = t('webHttpHint'); }
   }
   if (!isNativePlatform()) {
     dom.playerSelect.querySelectorAll('.native-only').forEach(function(opt) { opt.disabled = true; opt.hidden = true; });

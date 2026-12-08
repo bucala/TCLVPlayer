@@ -41,11 +41,18 @@ public final class FileExports {
     public void save(String id, Uri destination) throws IOException {
         File file = require(id);
         try (InputStream in = new BufferedInputStream(new FileInputStream(file));
-             OutputStream out = context.getContentResolver().openOutputStream(destination, "wt")) {
+             OutputStream out = openDestination(destination)) {
             if (out == null) throw new IOException("Could not open destination");
             byte[] buffer = new byte[32768]; int read;
             while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
         } finally { discard(id); }
+    }
+    private OutputStream openDestination(Uri destination) throws IOException {
+        // "wt" truncates an existing file, but some providers (e.g. Google Drive) reject it.
+        try { return context.getContentResolver().openOutputStream(destination, "wt"); }
+        catch (IllegalArgumentException | UnsupportedOperationException | java.io.FileNotFoundException unsupported) {
+            return context.getContentResolver().openOutputStream(destination, "w");
+        }
     }
     public void discard(String id) { File file = files.remove(id); if (file != null) file.delete(); }
     public void close() { for (File file : files.values()) file.delete(); files.clear(); }

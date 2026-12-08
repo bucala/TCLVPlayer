@@ -71,23 +71,28 @@ public class TCLVPlayerPlugin extends Plugin {
         fileExports = new FileExports(getContext()); sourceCache = new SourceCache(getContext());
         getActivity().runOnUiThread(() -> {
             if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).setNativePlayer(this);
-            SessionToken token = new SessionToken(getContext(), new ComponentName(getContext(), PlaybackService.class));
-            controllerFuture = new MediaController.Builder(getContext(), token).buildAsync();
-            controllerFuture.addListener(() -> {
-                try {
-                    controller = controllerFuture.get();
-                    controller.addListener(new Player.Listener() {
-                        @Override public void onEvents(Player player, Player.Events events) { publishState(); }
-                        @Override public void onPlayerError(PlaybackException error) {
-                            visible = false; if (playerView != null) playerView.setVisibility(View.GONE);
-                            JSObject data = new JSObject(); data.put("error", "Stream is unavailable");
-                            notifyListeners("playbackState", data);
-                        }
-                    });
-                    ensureView(); playerView.setPlayer(controller); visible = controller.getMediaItemCount() > 0; publishState();
-                } catch (Exception ignored) { controller = null; }
-            }, ContextCompat.getMainExecutor(getContext()));
+            connectController();
         });
+    }
+    private void connectController() {
+        SessionToken token = new SessionToken(getContext(), new ComponentName(getContext(), PlaybackService.class));
+        if (controllerFuture != null) MediaController.releaseFuture(controllerFuture);
+        ListenableFuture<MediaController> future = new MediaController.Builder(getContext(), token).buildAsync();
+        controllerFuture = future;
+        future.addListener(() -> {
+            try {
+                controller = future.get();
+                controller.addListener(new Player.Listener() {
+                    @Override public void onEvents(Player player, Player.Events events) { publishState(); }
+                    @Override public void onPlayerError(PlaybackException error) {
+                        visible = false; if (playerView != null) playerView.setVisibility(View.GONE);
+                        JSObject data = new JSObject(); data.put("error", "Stream is unavailable");
+                        notifyListeners("playbackState", data);
+                    }
+                });
+                ensureView(); playerView.setPlayer(controller); visible = controller.getMediaItemCount() > 0; publishState();
+            } catch (Exception ignored) { controller = null; }
+        }, ContextCompat.getMainExecutor(getContext()));
     }
     private void ensureView() {
         if (playerView != null) return;
@@ -129,18 +134,23 @@ public class TCLVPlayerPlugin extends Plugin {
     @PluginMethod
     public void playNative(PluginCall call) {
         getActivity().runOnUiThread(() -> {
-            if (controller == null) { call.reject("Native player is connecting; retry playback"); return; }
+            if (controller == null) {
+                // A failed connection would otherwise answer "connecting" for the whole session.
+                if (controllerFuture == null || controllerFuture.isDone()) connectController();
+                call.reject("Native player is connecting; retry playback"); return;
+            }
             try {
                 String version = call.getString("queueVersion", "");
                 JSArray channels = call.getArray("channels");
                 String selected = call.getString("id", "");
                 if (channels != null && !version.equals(queueVersion)) {
                     if (channels.length() > 50000) throw new IllegalArgumentException("Too many channels");
-                    List<MediaItem> items = new ArrayList<>(); int selectedIndex = 0;
+                    List<MediaItem> items = new ArrayList<>(); int selectedIndex = -1;
                     for (int i = 0; i < channels.length(); i++) {
                         JSONObject item = channels.getJSONObject(i);
                         Uri uri = Uri.parse(item.getString("url"));
-                        if (!Arrays.asList("http", "https", "rtsp", "rtsps").contains(uri.getScheme())) continue;
+                        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+                        if (!Arrays.asList("http", "https", "rtsp", "rtsps").contains(scheme)) continue;
                         String id = item.getString("id");
                         if (id.equals(selected)) selectedIndex = items.size();
                         MediaItem.Builder media = new MediaItem.Builder().setMediaId(id).setUri(uri).setMediaMetadata(channelMetadata(item));
@@ -149,6 +159,8 @@ public class TCLVPlayerPlugin extends Plugin {
                         items.add(media.build());
                     }
                     if (items.isEmpty()) throw new IllegalArgumentException("No supported channels");
+                    // Never start a different channel silently when the chosen one is unsupported.
+                    if (selectedIndex < 0) { call.reject("Selected channel is not supported by the native player"); return; }
                     controller.setMediaItems(items, selectedIndex, 0); queueVersion = version;
                 } else {
                     for (int i = 0; i < controller.getMediaItemCount(); i++) {
@@ -484,6 +496,14 @@ public class TCLVPlayerPlugin extends Plugin {
         boolean enabled = value != null && value;
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).setBackgroundPlaybackEnabled(enabled);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setTextInputFocus(PluginCall call) {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).setTextInputFocused(Boolean.TRUE.equals(call.getBoolean("focused")));
         }
         call.resolve();
     }
