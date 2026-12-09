@@ -164,7 +164,20 @@ dependencies {
     implementation "androidx.tvprovider:tvprovider:1.0.0"
 }
 `;
+// tclv-r8: shrink and optimise release builds. Capacitor and Media3 ship their own
+// consumer rules; the app's own (small) classes are kept whole for Capacitor's reflection.
+gradle = gradle.replace(/(release\s*\{\s*)minifyEnabled\s+false/, '$1minifyEnabled true\n            shrinkResources true');
+if (!/minifyEnabled true/.test(gradle)) throw new Error("Could not enable R8 for the release build");
 await writeFile(gradlePath, gradle);
+const rulesPath = join("android", "app", "proguard-rules.pro");
+let rules = ""; try { rules = await readFile(rulesPath, "utf8"); } catch { /* created below */ }
+if (!rules.includes("tclv-r8")) {
+  await writeFile(rulesPath, rules + `
+# tclv-r8: keep the app's own classes (plugin methods, services, receivers) intact.
+-keep class sk.tclv.player.** { *; }
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+`);
+}
 
 function addAfter(text, marker, additions) {
   const missing = additions.filter((line) => !text.includes(line.trim()));

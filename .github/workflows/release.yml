@@ -50,7 +50,7 @@ jobs:
           export TCLV_ANDROID_KEYSTORE="$RUNNER_TEMP/tclv-release.jks"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$TCLV_ANDROID_KEYSTORE"
           unset KEYSTORE_BASE64
-          cd android && ./gradlew assembleRelease
+          cd android && ./gradlew assembleRelease bundleRelease
 
       - name: Verify APK signature
         run: |
@@ -59,6 +59,7 @@ jobs:
       - name: Prepare APK artifacts
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk tclvplayer-android.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab tclvplayer-android.aab
           zip tclvplayer-android.apk.zip tclvplayer-android.apk
 
       - name: Delete temporary signing material
@@ -72,6 +73,7 @@ jobs:
           path: |
             tclvplayer-android.apk
             tclvplayer-android.apk.zip
+            tclvplayer-android.aab
 
   windows:
     name: Build Windows app
@@ -146,4 +148,5 @@ jobs:
           files: |
             release-assets/tclvplayer-android.apk
             release-assets/tclvplayer-android.apk.zip
+            release-assets/tclvplayer-android.aab
             release-assets/*.exe
