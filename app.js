@@ -1731,7 +1731,13 @@ async function playVideoJs(channel) {
     // Stop every other engine (hls.js, jPlayer, native Android, VLC/mpv) so two never play at once.
     stopInternalPlayers(); showHtmlVideo(); await ensureVideoJs();
     if (type === 'hls' && !dom.video.canPlayType('application/vnd.apple.mpegurl')) await ensureHls();
-    state.videoJsPlayer = state.videoJsPlayer || window.videojs(dom.video, { autoplay: true, controls: true, liveui: true, fluid: false });
+    if (!state.videoJsPlayer) {
+      // Video.js fullscreen would only cover its own element; use the player stage so
+      // the info panel shows and channel changes keep it.
+      state.videoJsPlayer = window.videojs(dom.video, { autoplay: true, controls: true, liveui: true, fluid: false, userActions: { doubleClick: () => toggleStageFullscreen() } });
+      const fullscreenToggle = state.videoJsPlayer.getChild?.('ControlBar')?.getChild?.('FullscreenToggle');
+      if (fullscreenToggle) fullscreenToggle.handleClick = () => toggleStageFullscreen();
+    }
     if (type === 'hls' && window.Hls?.isSupported() && !dom.video.canPlayType('application/vnd.apple.mpegurl')) {
       var startVideoJsHls = function(forceProxy) {
         destroyHls();
@@ -1848,7 +1854,11 @@ async function playArtPlayer(channel) {
     } : undefined;
     var artType = type === 'hls' ? 'm3u8' : customType?.mpegts ? 'mpegts' : '';
     if (state.artPlayer) { try { state.artPlayer.destroy(); } catch {} state.artPlayer = null; }
-    state.artPlayer = new window.Artplayer({ container: dom.artPlayerHost, url: streamUrl(channel.url), type: artType, customType: customType, autoplay: true, isLive: true, muted: false, volume: 1, setting: true, fullscreen: true, fullscreenWeb: true });
+    // ArtPlayer is recreated on every channel change, so its own fullscreen would end
+    // with each switch. Its button and double-click use the player stage instead.
+    state.artPlayer = new window.Artplayer({ container: dom.artPlayerHost, url: streamUrl(channel.url), type: artType, customType: customType || {}, autoplay: true, isLive: true, muted: false, volume: 1, setting: true, fullscreen: false, fullscreenWeb: false,
+      controls: [{ name: 'stage-fullscreen', position: 'right', index: 70, tooltip: t('fullscreen'), html: STAGE_FULLSCREEN_ICON, click: toggleStageFullscreen }] });
+    state.artPlayer.on?.('dblclick', toggleStageFullscreen);
     if (state.artPlayer?.on) {
       ['ready', 'play', 'playing', 'video:playing', 'video:loadeddata', 'video:canplay'].forEach(function(eventName) {
         state.artPlayer.on(eventName, function() {
@@ -1938,6 +1948,7 @@ function askParentalPin() {
 // The whole player stage goes fullscreen, not the <video> element: switching
 // channels replaces the video source (which used to drop a video-element
 // fullscreen) and the channel/EPG info panel lives next to the video.
+const STAGE_FULLSCREEN_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function stageElement() { return document.querySelector('.player-stage'); }
 function isStageFullscreen() { const stage = stageElement(); return !!stage && document.fullscreenElement === stage; }
 function toggleStageFullscreen() {
