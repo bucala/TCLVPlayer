@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 const packagePath = join("android", "app", "src", "main", "java", "sk", "tclv", "player");
 const manifestPath = join("android", "app", "src", "main", "AndroidManifest.xml");
 
-const classes = ["TCLVPlayerPlugin", "MainActivity", "BootReceiver", "PlaybackService", "ChannelArtworkLoader", "FileExports", "SourceCache"];
+const classes = ["TCLVPlayerPlugin", "MainActivity", "BootReceiver", "PlaybackService", "ChannelArtworkLoader", "FileExports", "SourceCache", "WatchNext"];
 
 try {
   await access(manifestPath);
@@ -69,6 +69,10 @@ manifest = manifest.replace(
     if (!(/android:banner=/.test(attrs))) {
       attrs += ' android:banner="@drawable/tv_banner"';
     }
+    if (!(/android:enableOnBackInvokedCallback=/.test(attrs))) {
+      // Predictive back (Android 14+); MainActivity already uses OnBackPressedDispatcher.
+      attrs += ' android:enableOnBackInvokedCallback="true"';
+    }
     if (!(/android:theme=/.test(attrs))) {
       attrs += ' android:theme="@style/AppTheme"';
     }
@@ -83,6 +87,15 @@ if (!manifest.includes("android.intent.category.LEANBACK_LAUNCHER")) {
     /(<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?)(\s*<\/activity>)/,
     (match, activityBody, closeTag) =>
       `${activityBody}\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />\n            </intent-filter>\n${closeTag}`,
+  );
+}
+
+if (!manifest.includes('android:scheme="tclvplayer"')) {
+  // tclvplayer://channel/<id or number> opens a channel (shortcuts, Assistant, Watch Next).
+  manifest = manifest.replace(
+    /(<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?)(\s*<\/activity>)/,
+    (match, activityBody, closeTag) =>
+      `${activityBody}\n            <intent-filter>\n                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />\n                <category android:name="android.intent.category.DEFAULT" />\n            </intent-filter>\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="tclvplayer" android:host="channel" />\n            </intent-filter>\n${closeTag}`,
   );
 }
 
@@ -145,7 +158,26 @@ if (tclvKey) {
     android.buildTypes.release.signingConfig = android.signingConfigs.tclvRelease
 }
 `;
+if (!gradle.includes('tclv-tvprovider')) gradle += `
+// tclv-tvprovider: favourite channels in the Google TV "Watch Next" row.
+dependencies {
+    implementation "androidx.tvprovider:tvprovider:1.0.0"
+}
+`;
+// tclv-r8: shrink and optimise release builds. Capacitor and Media3 ship their own
+// consumer rules; the app's own (small) classes are kept whole for Capacitor's reflection.
+gradle = gradle.replace(/(release\s*\{\s*)minifyEnabled\s+false/, '$1minifyEnabled true\n            shrinkResources true');
+if (!/minifyEnabled true/.test(gradle)) throw new Error("Could not enable R8 for the release build");
 await writeFile(gradlePath, gradle);
+const rulesPath = join("android", "app", "proguard-rules.pro");
+let rules = ""; try { rules = await readFile(rulesPath, "utf8"); } catch { /* created below */ }
+if (!rules.includes("tclv-r8")) {
+  await writeFile(rulesPath, rules + `
+# tclv-r8: keep the app's own classes (plugin methods, services, receivers) intact.
+-keep class sk.tclv.player.** { *; }
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+`);
+}
 
 function addAfter(text, marker, additions) {
   const missing = additions.filter((line) => !text.includes(line.trim()));

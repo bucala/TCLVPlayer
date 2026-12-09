@@ -1011,6 +1011,14 @@ input[type=search] { -webkit-appearance: none; }
   text-align: center;
   line-height: 1.7;
 }
+.build-info { text-align: center; opacity: 0.7; margin: 16px 0 8px; font-variant-numeric: tabular-nums; }
+.empty-state p { margin: 0 0 14px; }
+.empty-action {
+  font: inherit; font-weight: 600; font-size: 14px;
+  padding: 10px 18px; border-radius: 10px; cursor: pointer;
+  background: var(--accent); color: #fff; border: 0;
+}
+.empty-action:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* ─── Content Area ─────────────────────────────────────────────────────────── */
 
@@ -1101,6 +1109,8 @@ input[type=search] { -webkit-appearance: none; }
   -webkit-backdrop-filter: blur(12px);
   box-shadow: none;
 }
+.quality-control select[hidden] { display: none; }
+.quality-control select + select { margin-left: 6px; }
 .quality-control select:focus {
   border-color: var(--accent);
   box-shadow: none;
@@ -1121,6 +1131,14 @@ input[type=search] { -webkit-appearance: none; }
   border-radius: var(--radius-sm);
   z-index: 150;
 }
+
+.message-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.message-actions button {
+  font: inherit; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  background: var(--accent); color: #fff; border: 0;
+}
+.message-actions button + button { background: transparent; color: var(--text); border: 1px solid var(--muted); }
+.message-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* ─── Switch Overlay — Compact bottom toast ────────────────────────────────── */
 
@@ -1326,6 +1344,18 @@ html:not([data-platform="electron"]) .sidebar-toggle {
   line-height: 1.25;
 }
 
+.pin-dialog { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.7); }
+.pin-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; min-width: 260px; color: var(--text); }
+.pin-box label { display: flex; flex-direction: column; gap: 10px; font-weight: 600; }
+.pin-box input { font: inherit; font-size: 22px; letter-spacing: 6px; text-align: center; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); }
+.pin-box input:focus-visible { outline: 3px solid var(--accent); }
+.program-detail-watch {
+  margin: 4px 20px 18px; font: inherit; font-weight: 600; font-size: 14px;
+  padding: 10px 16px; border-radius: 10px; border: 0; cursor: pointer;
+  background: var(--accent); color: #fff;
+}
+.program-detail-watch:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.catchup-program { grid-column: 1 / -1; text-align: left; padding: 8px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .program-detail-close {
   position: absolute;
   top: 16px;

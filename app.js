@@ -14,26 +14,8 @@ function exportableSourceRecord(item) {
   return record;
 }
 
-const translations = {
-  sk: {
-    playlistInvalid: "Zdroj neobsahuje platné stanice M3U/XSPF. Skontrolujte, či odkaz vracia playlist, nie prihlasovaciu HTML stránku.",
-    epgSourceLoading: "Načítavam…", epgSourceReady: "Načítané", epgSourceUnmatched: "EPG načítané, ale stanice sa nezhodujú s playlistom", epgSourceOutdated: "Zdroj obsahuje iba starý program — skontrolujte zdroj a čas zariadenia", epgSourceFuture: "Zdroj obsahuje iba budúci program — skontrolujte čas zariadenia", epgSourceNoCurrent: "Stanice spárované, ale chýba aktuálny program — skontrolujte zdroj a čas zariadenia", epgSourceEmpty: "XMLTV neobsahuje programy", epgSourceError: "Chyba", epgRefreshNeedsAttention: "EPG načítané; niektoré zdroje nemajú zodpovedajúci aktuálny program. Pozrite podrobnosti pri zdrojoch.",
-    includeEpgCache: "Pridať aj stiahnutú EPG cache (veľký súbor)", backupPreparing: "Pripravujem zálohu…", backupSaving: "Pripravujem súbor; potom vyberte miesto uloženia…", backupDone: "Záloha bola uložená.", backupCancelled: "Ukladanie bolo zrušené.", backupFailed: "Zálohu sa nepodarilo uložiť. Pôvodné dáta zostali zachované.",
-    reloadEpg: "Obnoviť EPG teraz", epgRefreshing: "Obnovujem EPG…", epgRefreshDone: "EPG obnovené", epgRefreshPartial: "Niektoré zdroje EPG sa nepodarilo obnoviť; ponechané posledné dostupné dáta.", epgNoSources: "Nie sú zapnuté žiadne zdroje EPG.",
-    webNetworkHint: "Video ide priamo od poskytovateľa, nikdy cez Vercel. Proxy slúži len pre playlisty a EPG. Pre HTTP/CORS streamy použite lokálny proxy alebo Windows/Android aplikáciu.",
-    webStreamHint: "Web neposiela video cez Vercel. Tento stream potrebuje HTTPS/CORS alebo lokálny proxy (npm run proxy). Použite prípadne Windows/Android aplikáciu.",
-    sourceTooLarge: "Zdroj prekračuje 3 MiB limit Vercel proxy. Načítajte ho priamo, zo súboru, cez lokálny proxy alebo v natívnej aplikácii.",
-    tagline: "Jednoduchy IPTV prehravac", openPlaylist: "Playlist", openEpg: "EPG", load: "Nacitat", loadEpg: "Nacitat EPG", guide: "Program", noChannels: "Nacitajte M3U/M3U8 alebo XSPF playlist v Nastaveniach.", noEpg: "EPG este nie je nacitane.", noProgram: "Program nie je dostupny", now: "Teraz", next: "Nasleduje", html5Notice: "HTML5 video prehravac je aktivny. Niektore HLS streamy (.m3u8) potrebuju nativnu podporu prehliadaca.", optionalMissing: "Tento player nie je pribaleny. Nacitajte jeho kniznicu alebo pouzite HTML5.",  loadError: "Nepodarilo sa nacitat zdroj.", playlistLoaded: "Playlist nacitany", epgLoaded: "EPG nacitane", settingsPlayer: "Prehrávač & Jazyk", labelPlayer: "Prehrávač", labelLanguage: "Jazyk", settingsPlaylists: "Playlisty", addPlaylist: "Pridať URL", settingsEpg: "EPG zdroje", weakTvPlayerHint: "Na starších/pomalších Android TV odporúčame prehrávač \"Natívny\" — používa hardvérové dekódovanie Media3 priamo v aplikácii. Podporuje prehrávanie na pozadí a systémové ovládanie.", addEpg: "Pridať EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG zdroje importované", epgListExported: "Zoznam EPG exportovaný", epgListEmpty: "Súbor neobsahuje žiadne platné EPG riadky (Nazov = URL).", epgHint: "Všetky zdroje sa načítajú a zlúčia.", settingsNetwork: "Sieť", labelCorsProxy: "CORS proxy (len web)", corsHint: "Voliteľný vzdialený proxy prijíma URL zdroja. Predvolene sa používajú len priame spojenia a lokálny bridge.", searchEpg: "Hladat v programe", corsNeeded: "CORS chyba — nastavte CORS proxy v Nastaveniach > Sieť.", proxyBlocked: "Proxy blokuje požiadavku. Skúste iný CORS proxy.", streamUnavailable: "Stream nie je dostupný — server odmietol pripojenie alebo je geo-blokovaný.", clickToPlay: "Kliknite na video pre spustenie prehrávania.", local: "lokálny", network: "sieťový", epgAutoDetected: "EPG zdroje automaticky detegované z playlistu", proxyChanged: "CORS proxy uložený. Znovu načítavam EPG…", qualityNative: "Natívna", qualityHigh: "Vysoká (1080p)", qualityMedium: "Stredná (720p)", qualityLow: "Nízka (360p)", labelQuality: "Kvalita videa", groupFavorites: "Obľúbené", settingsBackup: "Export / Import", backupHint: "Úplná lokálna záloha vrátane playlistov a prístupových údajov. Súbor uchovajte v súkromí.", exportSettings: "Exportovať", importSettings: "Importovať", settingsImported: "Nastavenia obnovené.", catchupAvailable: "Archív dostupný", catchupTitle: "Archív", catchupUnavailable: "Archív nie je dostupný pre tento kanál.", rtmpUnsupported: "RTMP/RTSP streamy nie sú podporované v prehliadači. Použite natívnu aplikáciu (Android/Electron).", reconnecting: "Opätovné pripájanie…", localProxyFound: "Lokálny proxy nájdený — streamy pôjdu priamo bez Vercel proxy.", localProxyHint: "Tip: Spustite 'npm run proxy' na lokálnom PC — streamy pôjdu priamo cez vašu sieť.", locked: "Obrazovka zamknutá", unlocked: "Obrazovka odomknutá", autostartOn: "Automatický štart zapnutý", autostartOff: "Automatický štart vypnutý", today: "Dnes", yesterday: "Včera", webHttpHint: "HTTP — priame prehrávanie bez proxy.", autostartOverlay: "Pre automatický štart povoľte TCLVPlayer v nastavení „Zobrazenie cez iné aplikácie“.", backgroundPlaybackOn: "Prehrávanie na pozadí zapnuté", backgroundPlaybackOff: "Prehrávanie na pozadí vypnuté", holdLockHint: "Podržte zámok 2 sekundy",   },
-  en: {
-    playlistInvalid: "No valid M3U/XSPF stations. Check that the link returns a playlist rather than an HTML login page.",
-    epgSourceLoading: "Loading…", epgSourceReady: "Loaded", epgSourceUnmatched: "EPG loaded, but channels do not match the playlist", epgSourceOutdated: "Only old programmes — check the source and device clock", epgSourceFuture: "Only future programmes — check the device clock", epgSourceNoCurrent: "Channels matched, but no current programme — check the source and device clock", epgSourceEmpty: "XMLTV contains no programmes", epgSourceError: "Error", epgRefreshNeedsAttention: "EPG loaded; some sources have no matching current programmes. See source details.",
-    includeEpgCache: "Include downloaded EPG cache (large file)", backupPreparing: "Preparing backup…", backupSaving: "Preparing the file; then choose where to save it…", backupDone: "Backup saved.", backupCancelled: "Save cancelled.", backupFailed: "Could not save the backup. Original data is unchanged.",
-    reloadEpg: "Refresh EPG now", epgRefreshing: "Refreshing EPG…", epgRefreshDone: "EPG refreshed", epgRefreshPartial: "Some EPG sources could not be refreshed; keeping the last available data.", epgNoSources: "No EPG sources are enabled.",
-    webNetworkHint: "Video comes directly from the provider, never through Vercel. The proxy is only for playlists and EPG. For HTTP/CORS streams use the local proxy or Windows/Android app.",
-    webStreamHint: "The web player never sends video through Vercel. This stream needs HTTPS/CORS or the local proxy (npm run proxy). Alternatively use the Windows/Android app.",
-    sourceTooLarge: "The source exceeds the 3 MiB Vercel proxy limit. Load it directly, from a file, through the local proxy, or in the native app.",
-    tagline: "Simple IPTV player", openPlaylist: "Playlist", openEpg: "EPG", load: "Load", loadEpg: "Load EPG", guide: "Guide", noChannels: "Load an M3U/M3U8 or XSPF playlist in Settings.", noEpg: "EPG is not loaded yet.", noProgram: "Program is not available", now: "Now", next: "Next", html5Notice: "HTML5 video player is active. Some HLS streams (.m3u8) need native browser support.", optionalMissing: "This player is not bundled. Load its library or use HTML5.",  loadError: "Could not load the source.", playlistLoaded: "Playlist loaded", epgLoaded: "EPG loaded", settingsPlayer: "Player & Language", labelPlayer: "Player", labelLanguage: "Language", settingsPlaylists: "Playlists", addPlaylist: "Add URL", settingsEpg: "EPG sources", weakTvPlayerHint: "On older/slower Android TVs we recommend the \"Native\" player — it uses Media3 hardware decoding inside the app, with background playback and system media controls.", addEpg: "Add EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG sources imported", epgListExported: "EPG list exported", epgListEmpty: "The file has no valid EPG lines (Name = URL).", epgHint: "All sources are loaded and merged.", settingsNetwork: "Network", labelCorsProxy: "CORS proxy (web only)", corsHint: "An optional remote proxy receives the source URL. Direct connections and the local bridge are used by default.", searchEpg: "Search programs", corsNeeded: "CORS error — set a CORS proxy in Settings > Network.", proxyBlocked: "Proxy is blocking the request. Try a different CORS proxy.", streamUnavailable: "Stream is unavailable — server refused or geo-blocked.", clickToPlay: "Click the video to start playback.", local: "local", network: "network", epgAutoDetected: "EPG sources auto-detected from playlist", proxyChanged: "CORS proxy saved. Reloading EPG…", qualityNative: "Native", qualityHigh: "High (1080p)", qualityMedium: "Medium (720p)", qualityLow: "Low (360p)", labelQuality: "Video quality", groupFavorites: "Favorites", settingsBackup: "Export / Import", backupHint: "Full local backup including playlists and access credentials. Keep the file private.", exportSettings: "Export", importSettings: "Import", settingsImported: "Settings restored.", catchupAvailable: "Archive available", catchupTitle: "Archive", catchupUnavailable: "Archive not available for this channel.", rtmpUnsupported: "RTMP/RTSP streams are not supported in the browser. Use the native app (Android/Electron).", reconnecting: "Reconnecting…", localProxyFound: "Local proxy found — streams will bypass Vercel proxy.", localProxyHint: "Tip: Run 'npm run proxy' on your local PC — streams will go directly through your network.", locked: "Screen locked", unlocked: "Screen unlocked", autostartOn: "Autostart enabled", autostartOff: "Autostart disabled", today: "Today", yesterday: "Yesterday", webHttpHint: "HTTP — direct playback without a proxy.", autostartOverlay: "To start on boot, allow TCLVPlayer under \"Display over other apps\".", backgroundPlaybackOn: "Background playback enabled", backgroundPlaybackOff: "Background playback disabled", holdLockHint: "Hold lock for 2 seconds",   }
-};
+// Strings live in lib/i18n.js (loaded before this script).
+const translations = globalThis.TCLVI18n.translations;
 
 function migrateStoredSources(key, fallback) {
   var raw;
@@ -151,7 +133,8 @@ const state = {
   lockHoldTriggered: false,
   lockButtonHoldTimer: 0,
   autostart: safeGet('tclv.autostart', 'false') === 'true',
-  backgroundPlayback: safeGet('tclv.backgroundPlayback', 'true') === 'true'
+  backgroundPlayback: safeGet('tclv.backgroundPlayback', 'true') === 'true',
+  favoritesFirst: safeGet('tclv.favoritesFirst', 'false') === 'true'
 };
 
 const dom = {
@@ -184,6 +167,9 @@ const dom = {
   lockOverlay: document.querySelector("#lockOverlay"),
   lockUnlock: document.querySelector("#lockUnlock"),
   autostartToggle: document.querySelector("#autostartToggle"),
+  onTopToggle: document.querySelector("#onTopToggle"), favoritesFirst: document.querySelector("#favoritesFirst"), updateCheck: document.querySelector("#updateCheck"),
+  sleepTimerSelect: document.querySelector("#sleepTimerSelect"), textSizeSelect: document.querySelector("#textSizeSelect"),
+  parentalPin: document.querySelector("#parentalPin"), parentalWords: document.querySelector("#parentalWords"), parentalSave: document.querySelector("#parentalSave"),
   autostartCheck: document.querySelector("#autostartCheck"),
   backgroundPlaybackToggle: document.querySelector("#backgroundPlaybackToggle"),
   backgroundPlaybackCheck: document.querySelector("#backgroundPlaybackCheck")
@@ -550,8 +536,8 @@ function parseXmlTv(text) {
     const program = {
       channelId,
       channelName: displayNames.get(channelId) || "",
-      start: parseXmlTvDate(item.getAttribute("start")),
-      stop: parseXmlTvDate(item.getAttribute("stop")),
+      start: +parseXmlTvDate(item.getAttribute("start")) || 0,
+      stop: +parseXmlTvDate(item.getAttribute("stop")) || 0,
       title: textOf(item, "title") || t("noProgram"),
       subTitle: textOf(item, "sub-title"),
       desc: textOf(item, "desc"),
@@ -598,12 +584,25 @@ function currentProgram(channel, now = new Date()) { return globalThis.TCLVEpg.a
 function nextProgram(channel, now = new Date()) { const programs = findPrograms(channel); return programs[nextProgramIndex(programs, now)] || null; }
 function progress(program, now = new Date()) { if (!program) return 0; const total = program.stop - program.start; if (total <= 0) return 0; return Math.max(0, Math.min(100, ((now - program.start) / total) * 100)); }
 function selectedChannel() { return state.channels.find((channel) => channel.id === state.selectedChannelId) || state.channels[0] || null; }
+// Display/navigation order: the playlist order, or favourites first when enabled.
+// Channel numbers and stable ids are unaffected.
+const channelOrderCache = { channels: null, version: -1, enabled: false, result: [] };
+let favoritesVersion = 0;
 function filteredChannels() {
-  return state.channels;
+  const enabled = state.favoritesFirst && state.favorites.size > 0;
+  if (!enabled) return state.channels;
+  const cache = channelOrderCache;
+  if (cache.channels !== state.channels || cache.version !== favoritesVersion || !cache.enabled) {
+    const favorites = [], others = [];
+    for (const channel of state.channels) (state.favorites.has(channel.id) ? favorites : others).push(channel);
+    Object.assign(cache, { channels: state.channels, version: favoritesVersion, enabled: true, result: favorites.concat(others) });
+  }
+  return cache.result;
 }
 function isFavorite(id) { return state.favorites.has(id); }
 function toggleFavorite(id) {
   if (state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
+  favoritesVersion++; syncWatchNext();
   safeSet('tclv.favorites', JSON.stringify([...state.favorites]));
   renderChannels();
 }
@@ -686,37 +685,6 @@ async function playInSlot1(channel) {
   } catch {}
 }
 // ── Catchup ───────────────────────────────────────────────────────────────────
-// M3U catch-up modes (Kodi/TiviMate conventions): "default" uses catchup-source as a
-// full URL, "append" adds it to the channel URL, "shift"/"timeshift" add utc/lutc.
-// Without a source, Xtream /live/ URLs map to the provider's /timeshift/ endpoint.
-function buildCatchupUrl(channel, start, duration, now = Date.now()) {
-  var pad = function(n) { return String(n).padStart(2, '0'); };
-  var startStr = start.getFullYear() + '-' + pad(start.getMonth() + 1) + '-' + pad(start.getDate()) + ':' + pad(start.getHours()) + '-' + pad(start.getMinutes());
-  var utc = Math.floor(start.getTime() / 1000);
-  var utcEnd = utc + duration * 60;
-  var lutc = Math.floor(now / 1000);
-  var mode = String(channel.catchup || '').trim().toLowerCase();
-  var join = function(base, suffix) { return base.includes('?') && suffix.startsWith('?') ? base + '&' + suffix.slice(1) : base + suffix; };
-  var template = channel.catchupSource || '';
-  if (mode === 'append' && template) template = join(channel.url, template);
-  else if ((mode === 'shift' || mode === 'timeshift') && !template) template = join(channel.url, '?utc={utc}&lutc={lutc}');
-  var url;
-  if (template) {
-    url = template
-      .replace(/\$?\{utc\}/gi, utc).replace(/\$\{start\}/gi, utc).replace(/\{utcend\}|\$\{end\}/gi, utcEnd)
-      .replace(/\{lutc\}|\$\{now\}|\$\{timestamp\}/gi, lutc).replace(/\$?\{offset\}/gi, Math.max(0, lutc - utc))
-      .replace(/\{start\}/gi, startStr).replace(/\{duration\}/gi, duration)
-      .replace(/\{Y\}/g, start.getFullYear()).replace(/\{m\}/g, pad(start.getMonth() + 1)).replace(/\{d\}/g, pad(start.getDate()))
-      .replace(/\{H\}/g, pad(start.getHours())).replace(/\{M\}/g, pad(start.getMinutes())).replace(/\{S\}/g, pad(start.getSeconds()))
-      .replace(/\{stream\}/gi, channel.url.split('/').pop() || '');
-  } else {
-    var m = channel.url.match(/^(https?:\/\/[^/]+)\/(live|movie|series|radio)\/([^/]+)\/([^/]+)\/(.+)$/);
-    if (!m) return null;
-    url = m[1] + '/timeshift/' + m[3] + '/' + m[4] + '/' + duration + '/' + startStr + '/' + m[5];
-  }
-  // A playlist decides this URL; only stream protocols may come out of it.
-  return /^(?:https?|rtsps?|rtmps?):\/\//i.test(url) ? url : null;
-}
 function openCatchup(channel) {
   if (!dom.catchupModal) return;
   catchupReturnFocus = document.activeElement;
@@ -739,7 +707,17 @@ function openCatchup(channel) {
     var dayLabel = d === 0 ? t('today') : d === 1 ? t('yesterday') : date.toLocaleDateString(state.language === 'sk' ? 'sk-SK' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
     dayHeader.innerHTML = '<span>' + dayLabel + '</span><span>▼</span>';
     var hoursEl = document.createElement('div'); hoursEl.className = 'catchup-hours'; if (d > 0) hoursEl.hidden = true;
-    var maxHour = d === 0 ? now.getHours() : 23;
+    // With an EPG, offer the day's aired programmes at their real start times;
+    // whole hours remain the fallback for channels without a guide.
+    var dayEnd = new Date(date); dayEnd.setDate(dayEnd.getDate() + 1);
+    var aired = catchupPrograms(channel, now).filter(function(program) { return program.start >= date && program.start < dayEnd; });
+    aired.forEach(function(program) {
+      var programBtn = document.createElement('button'); programBtn.type = 'button'; programBtn.className = 'catchup-hour catchup-program';
+      programBtn.textContent = formatTime(program.start) + '  ' + program.title;
+      programBtn.addEventListener('click', function() { playCatchupProgram(channel, program); });
+      hoursEl.append(programBtn);
+    });
+    var maxHour = aired.length ? -1 : d === 0 ? now.getHours() : 23;
     for (var h = 0; h <= maxHour; h++) {
       var start = new Date(date); start.setHours(h);
       var hourBtn = document.createElement('button'); hourBtn.className = 'catchup-hour';
@@ -753,6 +731,17 @@ function openCatchup(channel) {
   }
   dom.catchupModal.append(header, body);
   dom.catchupModal.hidden = false; closeBtn.focus();
+}
+// Programmes of a catch-up channel that started inside its archive window, newest last.
+function catchupPrograms(channel, now = new Date()) {
+  if (!(channel?.catchupDays > 0)) return [];
+  const oldest = +now - channel.catchupDays * 86400000;
+  return findPrograms(channel).filter(program => +program.start < +now && +program.start >= oldest);
+}
+function playCatchupProgram(channel, program) {
+  // A programme still on air plays from its start up to now.
+  const end = Math.min(+program.stop, Date.now());
+  playCatchup(channel, new Date(program.start), Math.max(1, Math.ceil((end - +program.start) / 60000)));
 }
 let catchupReturnFocus;
 function closeCatchupModal() {
@@ -986,6 +975,8 @@ function translateUi() {
   document.documentElement.lang = state.language; dom.languageSelect.value = state.language; dom.playerSelect.value = state.player;
   document.querySelectorAll('[data-i18n]').forEach((node)=>{ node.textContent = t(node.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((node)=>{ node.placeholder = t(node.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((node)=>{ node.setAttribute('aria-label', t(node.dataset.i18nAria)); });
+  document.querySelectorAll('[data-i18n-title]').forEach((node)=>{ node.title = t(node.dataset.i18nTitle); });
   syncCustomSelects();
 }
 function customSelectOptions(select) {
@@ -1079,12 +1070,13 @@ function channelWindowStart(index) {
   return Math.max(0, Math.min(index - 12, filteredChannels().length - CHANNEL_WINDOW_SIZE));
 }
 function focusChannelIndex(index) {
-  index = Math.max(0, Math.min(state.channels.length - 1, index));
-  if (state.channels.length > 150 && (index < channelWindow.start || index >= channelWindow.start + CHANNEL_WINDOW_SIZE)) {
+  const ordered = filteredChannels();
+  index = Math.max(0, Math.min(ordered.length - 1, index));
+  if (ordered.length > 150 && (index < channelWindow.start || index >= channelWindow.start + CHANNEL_WINDOW_SIZE)) {
     channelWindow.start = channelWindowStart(index);
     renderChannels();
   }
-  const card = [...dom.channelGrid.querySelectorAll('.channel-card')].find(node => node.dataset.channelId === state.channels[index]?.id);
+  const card = [...dom.channelGrid.querySelectorAll('.channel-card')].find(node => node.dataset.channelId === ordered[index]?.id);
   card?.focus({ preventScroll: true }); card?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 function renderChannels() {
@@ -1110,9 +1102,13 @@ function renderChannels() {
   bottom.style.height = virtual ? Math.max(0, allChannels.length - start - channels.length) * channelWindow.rowHeight + 'px' : '0px';
   dom.channelGrid.querySelector('.empty-state')?.remove();
   if (!channels.length) {
+    // First run: a focusable action instead of a hint, so a TV remote can start setup.
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.textContent = t('noChannels');
+    const text = document.createElement('p'); text.textContent = t('noChannels');
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'empty-action'; add.textContent = t('addFirstPlaylist');
+    add.addEventListener('click', () => openSettings(dom.playlistUrl));
+    empty.append(text, add);
     dom.channelGrid.append(empty);
     return;
   }
@@ -1193,7 +1189,7 @@ function setSidebarMode(mode, persist) {
   var btn = dom.sidebarToggle;
   if (btn) {
     btn.innerHTML = state.sidebarMode === 'hidden' ? '&#x203a;' : '&#x2039;';
-    btn.setAttribute('aria-label', state.sidebarMode === 'full' ? 'Collapse channel names' : state.sidebarMode === 'rail' ? 'Hide channels' : 'Show channels');
+    btn.setAttribute('aria-label', t(state.sidebarMode === 'full' ? 'collapseNames' : state.sidebarMode === 'rail' ? 'hideChannels' : 'showChannels'));
   }
 }
 function toggleSidebar() {
@@ -1234,7 +1230,7 @@ function renderGuide() {
   guideFocusKey = document.activeElement?.closest('.program')?.dataset.programKey;
   var baseHours = 8 * state.epgZoom;
   var offsetMs = state.epgOffsetHours * 60 * 60 * 1000;
-  const start = floorToHalfHour(new Date(Date.now() - 2 * 60 * 60 * 1000 + offsetMs)); const end = new Date(start.getTime() + baseHours * 60 * 60 * 1000); const duration = end - start; const epgQuery = dom.epgSearch?.value.trim().toLowerCase() || ''; const allGuideChannels = state.channels.filter((ch) => { if (!epgQuery) return true; const programs = findPrograms(ch).filter((p) => p.stop > start && p.start < end); return ch.name.toLowerCase().includes(epgQuery) || programs.some((p) => p.title.toLowerCase().includes(epgQuery)); }); dom.guideRange.textContent = `${formatTime(start)} - ${formatTime(end)}`;
+  const start = floorToHalfHour(new Date(Date.now() - 2 * 60 * 60 * 1000 + offsetMs)); const end = new Date(start.getTime() + baseHours * 60 * 60 * 1000); const duration = end - start; const epgQuery = dom.epgSearch?.value.trim().toLowerCase() || ''; const allGuideChannels = filteredChannels().filter((ch) => { if (!epgQuery) return true; const programs = findPrograms(ch).filter((p) => p.stop > start && p.start < end); return ch.name.toLowerCase().includes(epgQuery) || programs.some((p) => p.title.toLowerCase().includes(epgQuery)); }); dom.guideRange.textContent = `${formatTime(start)} - ${formatTime(end)}`;
   const virtual = allGuideChannels.length > 150;
   guideWindow.channels = allGuideChannels;
   const rowStart = virtual ? Math.max(0, Math.min(guideWindow.start, allGuideChannels.length - 1)) : 0;
@@ -1336,6 +1332,12 @@ function openProgramDetail(program, channel) {
   });
   card.append(header, body);
   if (meta.children.length) card.append(meta);
+  if (channel && catchupPrograms(channel).some(item => +item.start === +program.start)) {
+    const watch = document.createElement('button'); watch.type = 'button'; watch.className = 'program-detail-watch';
+    watch.textContent = +program.stop > Date.now() ? t('watchFromStart') : t('watchArchive');
+    watch.addEventListener('click', () => { closeProgramDetail(); playCatchupProgram(channel, program); });
+    card.append(watch);
+  }
   modal.replaceChildren(card);
   modal.hidden = false;
   document.querySelector('.content')?.classList.add('program-detail-active');
@@ -1365,19 +1367,6 @@ function destroyHls() {
 }
 function stopInternalPlayers() { window.TCLVNative?.stopExternal?.().catch(() => {}); globalThis.TCLVAndroidPlayer?.stop(); stopVideoJs(); stopArtPlayer(); stopJPlayer(); destroyHls(); dom.video.pause(); if (dom.qualityControl) dom.qualityControl.hidden = true; }
 function showHtmlVideo() { dom.video.style.display = 'block'; dom.artPlayerHost.style.display = 'none'; if (dom.jPlayerHost) dom.jPlayerHost.style.display = 'none'; }
-function getStreamType(url) {
-  var raw = String(url || '');
-  if (/^rtmps?:\/\//i.test(raw)) return 'rtmp';
-  if (/^rtsps?:/i.test(raw)) return 'rtsp';
-  var clean = raw.split('?')[0].toLowerCase();
-  if (clean.endsWith('.m3u8')) return 'hls';
-  if (clean.endsWith('.flv')) return 'flv';
-  if (clean.endsWith('.ts')) return 'ts';
-  if (clean.endsWith('.mp4') || clean.endsWith('.mpv')) return 'mp4';
-  if (clean.endsWith('.webm')) return 'webm';
-  return 'hls';
-}
-function guessMimeType(url) { var t = getStreamType(url); if (t === 'hls') return 'application/x-mpegURL'; if (t === 'mp4') return 'video/mp4'; if (t === 'webm') return 'video/webm'; if (t === 'flv') return 'video/x-flv'; return 'application/x-mpegURL'; }
 const assetLoads = new Map();
 function ensureAsset(id, sources, style) {
   if (assetLoads.has(id)) return assetLoads.get(id);
@@ -1401,7 +1390,7 @@ function ensureAsset(id, sources, style) {
 }
 function ensureScript(id, sources) { return ensureAsset(id, sources, false); }
 function ensureStyle(id, sources) { return ensureAsset(id, sources, true); }
-async function ensureVideoJs() { if (window.videojs) return; await ensureStyle('videojs-css', ['./vendor/video.js/video-js.min.css']); await ensureScript('videojs-js', ['./vendor/video.js/video.min.js']); }
+async function ensureVideoJs() { if (window.videojs) return; await ensureStyle('videojs-css', ['./vendor/video.js/video-js.min.css']); await ensureScript('videojs-js', ['./vendor/video.js/video.core.min.js']); }
 async function ensureArtPlayer() { if (window.Artplayer) return; await ensureScript('artplayer-js', ['./vendor/artplayer/artplayer.js']); }
 async function ensureHls() { if (window.Hls) return; await ensureScript('hls-js', ['./vendor/hls.js/hls.min.js']); }
 async function ensureMpegts() { if (window.mpegts) return; await ensureScript('mpegts-js', ['./vendor/mpegts.js/mpegts.js']); }
@@ -1420,6 +1409,17 @@ function showMessage(message, duration) {
   if (ms > 0) _messageTimer = setTimeout(hideMessage, ms);
 }
 function hideMessage() { clearTimeout(_messageTimer); dom.playerMessage.style.display = 'none'; dom.playerMessage.textContent = ''; }
+// A playback failure tells the user what they can do next instead of only text.
+function showPlaybackError(message, channel = stallRecovery.channel) {
+  showMessage(message, 0);
+  const actions = document.createElement('div'); actions.className = 'message-actions';
+  const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = t('retry');
+  // Retries the exact stream that failed (a catch-up URL stays a catch-up URL).
+  retry.addEventListener('click', () => { if (channel) { resetStallRecovery(); playChannel(channel); } });
+  const change = document.createElement('button'); change.type = 'button'; change.textContent = t('changePlayer');
+  change.addEventListener('click', () => openSettings(dom.playerSelect));
+  actions.append(retry, change); dom.playerMessage.append(actions);
+}
 function streamUrl(url) {
   if (needsProxy(url)) return proxyUrl(url);
   if (isBlockedWebStream(url)) throw new Error(t('webStreamHint'));
@@ -1428,7 +1428,9 @@ function streamUrl(url) {
 function hlsConfig(url, forceProxy) {
   var cfg = {
     enableWorker: true,
-    lowLatencyMode: true,
+    // IPTV restreams rarely use LL-HLS parts; the bookkeeping only costs CPU.
+    lowLatencyMode: false,
+    liveSyncDurationCount: 3,
     backBufferLength: 30,
     maxBufferLength: 30,
     maxMaxBufferLength: 120,
@@ -1469,11 +1471,21 @@ function tryHlsPlayback(url, forceProxy) {
   destroyHls();
   var hls = new window.Hls(hlsConfig(url, forceProxy));
   var reconnectTimer = null;
-  var reconnects = 0;
+  var reconnects = 0, mediaRecoveries = 0;
   state.hls = hls;
   hls.on(window.Hls.Events.ERROR, function(_e, data) {
     if (!data.fatal) return;
     if (state.hls !== hls) return;
+    // Decoder/buffer errors are often recoverable in place: first recover, then swap
+    // the audio codec (mis-signalled AAC/HE-AAC), before giving up.
+    if (data.type === 'mediaError' && mediaRecoveries < 2) {
+      if (mediaRecoveries++ === 1) { try { hls.swapAudioCodec(); } catch {} }
+      try { hls.recoverMediaError(); return; } catch {}
+    }
+    // Not a playlist after all (e.g. raw MPEG-TS without an extension): try mpegts.js once.
+    if (['manifestParsingError', 'levelEmptyError'].includes(data.details) && window.mpegts?.isSupported?.()) {
+      clearTimeout(reconnectTimer); destroyHls(); tryMpegtsPlayback(url); return;
+    }
     if (data.type === 'networkError' && canUseProxyFallback(url, forceProxy)) {
       clearTimeout(reconnectTimer);
       destroyHls();
@@ -1493,23 +1505,69 @@ function tryHlsPlayback(url, forceProxy) {
     destroyHls();
     dom.video.removeAttribute('src'); dom.video.load();
     setStreamStatus(state.selectedChannelId, 'error');
-    showMessage(data.type === 'networkError' ? streamErrorMsg() : t('html5Notice'), 0);
+    showPlaybackError(data.type === 'networkError' ? streamErrorMsg() : t('codecUnsupported'));
   });
   hls.loadSource(url);
   hls.attachMedia(dom.video);
+  hls.on(window.Hls.Events.AUDIO_TRACKS_UPDATED, function() { applyPreferredTracks(hls); buildQualityMenu(); });
+  hls.on(window.Hls.Events.SUBTITLE_TRACKS_UPDATED, function() { applyPreferredTracks(hls); buildQualityMenu(); });
   hls.on(window.Hls.Events.MANIFEST_PARSED, function() {
-    reconnects = 0;
+    reconnects = 0; mediaRecoveries = 0;
     safeAutoplay(dom.video);
     buildQualityMenu();
   });
 }
-function tryMpegtsPlayback(url) {
+function tryMpegtsPlayback(url, attempt = 0) {
   destroyHls();
   if (!window.mpegts?.isSupported()) { showMessage(t('html5Notice')); return; }
-  state.mpegtsPlayer = window.mpegts.createPlayer({ type: 'mpegts', isLive: true, url: streamUrl(url) });
-  state.mpegtsPlayer.attachMediaElement(dom.video);
-  state.mpegtsPlayer.load();
+  const player = window.mpegts.createPlayer({ type: 'mpegts', isLive: true, url: streamUrl(url) });
+  const channelId = state.selectedChannelId;
+  state.mpegtsPlayer = player;
+  // mpegts.js reports a dropped connection or a bad segment through ERROR; without a
+  // handler a live TS channel simply froze.
+  player.on?.(window.mpegts.Events?.ERROR || 'error', function(type) {
+    if (state.mpegtsPlayer !== player || state.selectedChannelId !== channelId) return;
+    if (attempt < 3) { showMessage(t('reconnecting')); setTimeout(() => { if (state.mpegtsPlayer === player) tryMpegtsPlayback(url, attempt + 1); }, 1500 * (attempt + 1)); return; }
+    destroyHls(); setStreamStatus(channelId, 'error');
+    showPlaybackError(type === window.mpegts.ErrorTypes?.MEDIA_ERROR ? t('codecUnsupported') : streamErrorMsg());
+  });
+  player.attachMediaElement(dom.video);
+  player.load();
   safeAutoplay(dom.video);
+}
+// One watchdog for the browser engines (hls.js, mpegts.js, plain <video>): a live
+// picture that stops moving while not paused is nudged to the live edge, then
+// restarted, a bounded number of times per channel.
+const stallRecovery = { channel: null, lastTime: -1, stillSince: 0, movingSince: 0, attempts: 0, timer: 0 };
+function resetStallRecovery() { stallRecovery.attempts = 0; stallRecovery.stillSince = 0; stallRecovery.movingSince = 0; stallRecovery.lastTime = -1; }
+function startStallWatchdog(channel) {
+  window.clearInterval(stallRecovery.timer);
+  stallRecovery.channel = channel; resetStallRecovery();
+  stallRecovery.timer = setInterval(checkStall, 2000);
+}
+function checkStall(now = Date.now()) {
+  const video = dom.video;
+  const channel = stallRecovery.channel;
+  if (!channel || state.selectedChannelId !== channel.id || document.hidden) return;
+  if (video.paused || video.ended || video.seeking || video.style.display === 'none' || !video.currentSrc && !video.srcObject && !state.hls && !state.mpegtsPlayer) { stallRecovery.stillSince = 0; return; }
+  if (video.currentTime !== stallRecovery.lastTime) {
+    stallRecovery.lastTime = video.currentTime; stallRecovery.stillSince = 0;
+    // A minute of steady playback earns a fresh recovery budget.
+    if (!stallRecovery.movingSince) stallRecovery.movingSince = now;
+    else if (now - stallRecovery.movingSince > 60000) stallRecovery.attempts = 0;
+    return;
+  }
+  stallRecovery.movingSince = 0;
+  if (!stallRecovery.stillSince) { stallRecovery.stillSince = now; return; }
+  if (now - stallRecovery.stillSince < 8000) return;
+  stallRecovery.stillSince = 0;
+  if (stallRecovery.attempts >= 3) return;
+  stallRecovery.attempts++;
+  showMessage(t('reconnecting'));
+  if (stallRecovery.attempts === 1 && state.hls && Number.isFinite(state.hls.liveSyncPosition)) {
+    try { video.currentTime = state.hls.liveSyncPosition; state.hls.startLoad(); return; } catch {}
+  }
+  playChannel(channel, { keepRecovery: true });
 }
 function tryFlvPlayback(url) {
   destroyHls();
@@ -1532,10 +1590,45 @@ function buildQualityMenu() {
   dom.qualityControl.dataset.label = t('labelQuality'); dom.qualitySelect.setAttribute('aria-label', t('labelQuality'));
   const levels = native ? (state.nativeQualities || []).map(height => ({ height })) : state.hls?.levels || [];
   dom.qualitySelect.replaceChildren();
-  if (!levels.length) { dom.qualityControl.hidden = true; return; }
+  const tracks = buildTrackMenus(native ? null : state.hls);
+  dom.qualitySelect.hidden = !levels.length;
+  if (!levels.length) { dom.qualityControl.hidden = !tracks; return; }
   const auto = document.createElement('option'); auto.value = '-1'; auto.textContent = t('qualityNative'); dom.qualitySelect.append(auto);
   levels.forEach((level, index) => { const option = document.createElement('option'); option.value = String(native ? level.height : index); option.textContent = level.height ? level.height + 'p' : Math.round(level.bitrate / 1000) + ' kbps'; dom.qualitySelect.append(option); });
   dom.qualitySelect.value = String(native ? state.nativeQuality || -1 : state.hls.currentLevel ?? -1); dom.qualityControl.hidden = false;
+}
+// Audio language and subtitles for hls.js streams (the native Android player offers
+// both in its own settings menu). The chosen languages are remembered.
+function trackSelect(id, label) {
+  let select = document.getElementById(id);
+  if (!select) { select = document.createElement('select'); select.id = id; dom.qualityControl.append(select); }
+  select.setAttribute('aria-label', t(label)); select.title = t(label);
+  return select;
+}
+function trackLabel(track, index) { return track.name || track.lang || '#' + (index + 1); }
+function buildTrackMenus(hls) {
+  const audio = trackSelect('audioTrackSelect', 'labelAudioTrack'), subs = trackSelect('subtitleTrackSelect', 'labelSubtitles');
+  const audioTracks = hls?.audioTracks || [], subtitleTracks = hls?.subtitleTracks || [];
+  audio.replaceChildren(...audioTracks.map((track, index) => new window.Option(trackLabel(track, index), String(index))));
+  audio.hidden = audioTracks.length < 2;
+  if (!audio.hidden) audio.value = String(hls.audioTrack);
+  subs.replaceChildren(new window.Option(t('subtitlesOff'), '-1'), ...subtitleTracks.map((track, index) => new window.Option(trackLabel(track, index), String(index))));
+  subs.hidden = !subtitleTracks.length;
+  if (!subs.hidden) subs.value = String(hls.subtitleDisplay ? hls.subtitleTrack : -1);
+  audio.onchange = () => { if (state.hls !== hls) return; hls.audioTrack = Number(audio.value); safeSet('tclv.audioLang', audioTracks[audio.value]?.lang || ''); };
+  subs.onchange = () => {
+    if (state.hls !== hls) return;
+    const index = Number(subs.value); hls.subtitleDisplay = index >= 0; hls.subtitleTrack = index;
+    safeSet('tclv.subtitleLang', index >= 0 ? subtitleTracks[index]?.lang || '' : '');
+  };
+  return !audio.hidden || !subs.hidden;
+}
+function applyPreferredTracks(hls) {
+  const audioLang = safeGet('tclv.audioLang', ''), subtitleLang = safeGet('tclv.subtitleLang', '');
+  const audio = audioLang ? (hls.audioTracks || []).findIndex(track => track.lang === audioLang) : -1;
+  if (audio >= 0 && hls.audioTrack !== audio) hls.audioTrack = audio;
+  const subtitle = subtitleLang ? (hls.subtitleTracks || []).findIndex(track => track.lang === subtitleLang) : -1;
+  hls.subtitleDisplay = subtitle >= 0; if (subtitle >= 0) hls.subtitleTrack = subtitle;
 }
 function safeAutoplay(videoEl) {
   videoEl.muted = true;
@@ -1566,9 +1659,10 @@ async function playNativeAndroid(channel) {
   stopVideoJs(); stopArtPlayer(); stopJPlayer(); destroyHls(); dom.video.pause(); dom.video.removeAttribute('src'); dom.video.load();
   dom.video.style.display = 'none';
   const isLiveChannel = state.channels.some(ch => ch.id === channel.id && ch.url === channel.url);
-  const queue = isLiveChannel ? state.channels : [channel];
+  // Locked channels stay out of the native queue so channel up/down cannot reach them.
+  const queue = isLiveChannel ? filteredChannels().filter(ch => ch.id === channel.id || !isParentalLocked(ch)) : [channel];
   try {
-    const version = isLiveChannel ? state.activePlaylistId + ':' + playlistGeneration : 'catchup:' + hashCode(channel.url);
+    const version = (isLiveChannel ? state.activePlaylistId + ':' + playlistGeneration + (state.favoritesFirst ? ':fav' + favoritesVersion : '') : 'catchup:' + hashCode(channel.url)) + (parentalConfig() && !parentalUnlocked ? ':locked' : '');
     if (nativeQueueVersion !== version) {
       // Bound background programme metadata even for unusually large playlists.
       let budget = 16000;
@@ -1576,7 +1670,7 @@ async function playNativeAndroid(channel) {
       nativeQueue = queue.map(ch => {
         const metadata = ch.id === channel.id ? selected : nativeChannelMetadata(ch, Math.max(0, Math.min(48, budget)));
         if (ch.id !== channel.id) budget -= metadata.programmes.length;
-        return { ...metadata, url: ch.url, type: getStreamType(ch.url) };
+        return { ...metadata, url: ch.url, type: nativeStreamType(ch.url) };
       }); nativeQueueVersion = version;
     }
     await globalThis.TCLVAndroidPlayer.start(channel, nativeQueue, version);
@@ -1626,7 +1720,7 @@ async function playHtml5(channel) {
     var finalUrl = streamUrl(channel.url);
     dom.video.src = finalUrl;
     dom.video.addEventListener('canplay', function() { safeAutoplay(dom.video); }, { once: true });
-    dom.video.addEventListener('error', function() { showMessage(streamErrorMsg()); }, { once: true });
+    dom.video.addEventListener('error', function() { showPlaybackError(dom.video.error?.code === 4 ? t('codecUnsupported') : streamErrorMsg()); }, { once: true });
     dom.video.load();
   } catch { showMessage(t('html5Notice')); }
 }
@@ -1781,8 +1875,95 @@ function setPlayerActive(active) {
   syncAndroidPlaybackActive(active);
 }
 let playbackGeneration = 0;
-async function playChannel(channel) {
+// ─── Parental lock ─────────────────────────────────────────────────────────
+// Channels whose name or group contains a configured word need the PIN once per
+// app session. Only a salted hash of the PIN is stored; this is a local deterrent,
+// not access control.
+let parentalUnlocked = false;
+function parentalConfig() { try { const value = JSON.parse(safeGet('tclv.parental', 'null')); return value?.hash && Array.isArray(value.words) ? value : null; } catch { return null; } }
+function isParentalLocked(channel) {
+  const config = parentalConfig();
+  if (!config || parentalUnlocked || !channel) return false;
+  const haystack = (channel.name + ' ' + (channel.group || '')).toLowerCase();
+  return config.words.some(word => word && haystack.includes(word));
+}
+async function hashPin(pin, salt) {
+  const data = new globalThis.TextEncoder().encode(salt + ':' + pin);
+  if (globalThis.crypto?.subtle) return [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', data))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return String(hashCode(salt + ':' + pin));
+}
+async function saveParentalLock() {
+  const pin = dom.parentalPin.value.trim();
+  const words = dom.parentalWords.value.split(',').map(word => word.trim().toLowerCase()).filter(Boolean).slice(0, 30);
+  if (!pin) { safeSet('tclv.parental', ''); parentalUnlocked = false; nativeQueueVersion = ''; showMessage(t('parentalOff')); return; }
+  if (!/^\d{4,8}$/.test(pin) || !words.length) { showMessage(t('parentalInvalid')); return; }
+  const salt = Math.random().toString(36).slice(2);
+  safeSet('tclv.parental', JSON.stringify({ salt, hash: await hashPin(pin, salt), words }));
+  dom.parentalPin.value = ''; parentalUnlocked = false; nativeQueueVersion = '';
+  showMessage(t('parentalOn'));
+}
+function askParentalPin() {
+  return new Promise(resolve => {
+    const previous = document.activeElement;
+    const dialog = document.createElement('div'); dialog.className = 'pin-dialog'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true');
+    const box = document.createElement('form'); box.className = 'pin-box';
+    const label = document.createElement('label'); label.textContent = t('parentalAsk');
+    const input = document.createElement('input'); input.type = 'password'; input.inputMode = 'numeric'; input.autocomplete = 'off'; input.maxLength = 8;
+    label.append(input);
+    const ok = document.createElement('button'); ok.type = 'submit'; ok.textContent = 'OK';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = t('cancel');
+    const buttons = document.createElement('div'); buttons.className = 'message-actions'; buttons.append(ok, cancel);
+    box.append(label, buttons); dialog.append(box); document.body.append(dialog);
+    const finish = result => { dialog.remove(); if (previous?.isConnected) previous.focus(); resolve(result); };
+    box.addEventListener('submit', async event => {
+      event.preventDefault();
+      const config = parentalConfig();
+      if (config && await hashPin(input.value.trim(), config.salt) === config.hash) { parentalUnlocked = true; nativeQueueVersion = ''; finish(true); }
+      else { input.value = ''; input.setAttribute('aria-invalid', 'true'); label.firstChild.textContent = t('parentalWrong'); input.focus(); }
+    });
+    cancel.addEventListener('click', () => finish(false));
+    // Keep remote keys inside the dialog: arrows move between the field and buttons, Back cancels.
+    dialog.addEventListener('keydown', event => {
+      event.stopPropagation();
+      const items = [input, ok, cancel], index = items.indexOf(document.activeElement);
+      if (['Escape', 'GoBack', 'BrowserBack'].includes(event.key)) { event.preventDefault(); finish(false); }
+      else if (['ArrowDown', 'ArrowRight'].includes(event.key) && !(event.target === input && event.key === 'ArrowRight' && event.isTrusted)) { event.preventDefault(); items[Math.min(items.length - 1, index + 1)].focus(); }
+      else if (['ArrowUp', 'ArrowLeft'].includes(event.key) && !(event.target === input && event.key === 'ArrowLeft' && event.isTrusted)) { event.preventDefault(); items[Math.max(0, index - 1)].focus(); }
+      else if (event.key === 'Enter' && event.target !== input && event.target !== ok) { event.preventDefault(); event.target.click(); }
+    });
+    input.focus();
+  });
+}
+// ─── Sleep timer ───────────────────────────────────────────────────────────
+let sleepTimer = 0, sleepWarning = 0;
+function setSleepTimer(minutes) {
+  clearTimeout(sleepTimer); clearTimeout(sleepWarning);
+  if (!minutes) return;
+  const ms = minutes * 60000;
+  sleepWarning = setTimeout(() => {
+    showMessage(t('sleepSoon'), 0);
+    const actions = document.createElement('div'); actions.className = 'message-actions';
+    const keep = document.createElement('button'); keep.type = 'button'; keep.textContent = t('keepWatching');
+    keep.addEventListener('click', () => { hideMessage(); setSleepTimer(minutes); });
+    actions.append(keep); dom.playerMessage.append(actions); keep.focus();
+  }, Math.max(0, ms - 60000));
+  sleepTimer = setTimeout(() => {
+    stopInternalPlayers(); setPlayerActive(false); showMessage(t('sleepDone'), 0);
+    if (dom.sleepTimerSelect) { dom.sleepTimerSelect.value = '0'; syncCustomSelects(); }
+  }, ms);
+}
+function applyTextSize(scale) {
+  const value = ['1', '1.2', '1.4'].includes(String(scale)) ? String(scale) : '1';
+  document.documentElement.style.setProperty('zoom', value === '1' ? '' : value);
+  safeSet('tclv.textSize', value);
+}
+async function playChannel(channel, options = {}) {
+  if (isParentalLocked(channel)) {
+    stopInternalPlayers(); setPlayerActive(false);
+    if (!await askParentalPin()) { showMessage(t('parentalLocked')); return; }
+  }
   const run = ++playbackGeneration;
+  if (!options.keepRecovery || stallRecovery.channel?.url !== channel.url) startStallWatchdog(channel);
   const player = state.player;
   if (!['native', 'vlc', 'mpv'].includes(player)) {
     try {
@@ -1804,7 +1985,7 @@ async function playChannel(channel) {
     showMessage(t('webStreamHint'), 0);
     return;
   }
-  hideMessage(); safeSet('tclv.lastChannel', channel.id); safeSet('tclv.lastChannel.' + state.activePlaylistId, channel.id); setPlayerActive(true);
+  hideMessage(); updateMediaSession(); safeSet('tclv.lastChannel', channel.id); safeSet('tclv.lastChannel.' + state.activePlaylistId, channel.id); setPlayerActive(true);
   delete state.streamStatus[channel.id]; updateChannelStatusDot(channel.id);
   var expectedId = channel.id;
   bindVideoStatusEvents(dom.video, expectedId);
@@ -1830,7 +2011,7 @@ function showSwitchOverlay(channel) {
   setLogoImage(img, channel);
   const details = document.createElement('div');
   const title = document.createElement('h2');
-  title.textContent = channel.name;
+  title.textContent = channelNumberOf(channel) + '  ' + channel.name;
   const nowLine = document.createElement('p');
   nowLine.innerHTML = `<strong>${t('now')}:</strong> ${escapeHtml(now?.title || t('noProgram'))}`;
   const nextLine = document.createElement('p');
@@ -1840,8 +2021,8 @@ function showSwitchOverlay(channel) {
   infoButton.className = 'program-info-button';
   infoButton.type = 'button';
   infoButton.textContent = 'i';
-  infoButton.title = 'Info';
-  infoButton.setAttribute('aria-label', 'Info');
+  infoButton.title = t('infoLabel');
+  infoButton.setAttribute('aria-label', t('infoLabel'));
   infoButton.addEventListener('click', function(event) {
     event.stopPropagation();
     openCurrentProgramDetail();
@@ -1851,7 +2032,7 @@ function showSwitchOverlay(channel) {
   clearTimeout(state.overlayTimer);
   state.overlayTimer = setTimeout(() => dom.switchOverlay.classList.remove('show'), 5200);
 }
-function selectChannel(id) { const channel = state.channels.find((item) => item.id === id); if (!channel) return; if (state.multiview && state.mvSlot === 1) { state.mvChannel1 = channel; playInSlot1(channel); updateChannelSelectionUi(); return; } state.selectedChannelId = id; playChannel(channel); showSwitchOverlay(channel); updateChannelSelectionUi(); requestAnimationFrame(() => { const active = dom.channelGrid.querySelector('.channel-card.active'); active?.scrollIntoView({ block: 'nearest', behavior: getPlatform() === 'android' ? 'instant' : 'smooth' }); }); }
+function selectChannel(id) { const channel = state.channels.find((item) => item.id === id); if (!channel) return; if (state.selectedChannelId && state.selectedChannelId !== id && !(state.multiview && state.mvSlot === 1)) state.previousChannelId = state.selectedChannelId; if (state.multiview && state.mvSlot === 1) { state.mvChannel1 = channel; playInSlot1(channel); updateChannelSelectionUi(); return; } state.selectedChannelId = id; playChannel(channel); showSwitchOverlay(channel); updateChannelSelectionUi(); requestAnimationFrame(() => { const active = dom.channelGrid.querySelector('.channel-card.active'); active?.scrollIntoView({ block: 'nearest', behavior: getPlatform() === 'android' ? 'instant' : 'smooth' }); }); }
 function isNativePlatform() { return !!(window.TCLVNative || window.Capacitor); }
 function getPlatform() {
   if (window.TCLVNative) return 'electron';
@@ -1864,6 +2045,13 @@ function needsProxy(url) {
   if (platform === 'electron' || platform === 'android' || platform === 'web-http') return false;
   return canProxyStreams() && isMixedContent(url);
 }
+// Thin wrappers keep the global names used by the web bridge and tests (lib/playback.js).
+function nativeStreamType(url) { return globalThis.TCLVPlayback.nativeStreamType(url); }
+function getStreamType(url) { return globalThis.TCLVPlayback.getStreamType(url); }
+function guessMimeType(url) { return globalThis.TCLVPlayback.guessMimeType(url); }
+function buildCatchupUrl(channel, start, duration, now) { return globalThis.TCLVPlayback.buildCatchupUrl(channel, start, duration, now); }
+function compareVersions(a, b) { return globalThis.TCLVPlayback.compareVersions(a, b); }
+function normalizeChannelName(value) { return globalThis.TCLVPlayback.normalizeChannelName(value); }
 function isMixedContent(url) { return location.protocol === 'https:' && String(url || '').startsWith('http://'); }
 function usingVercelProxy() {
   if (isNativePlatform() || !state.corsProxy) return false;
@@ -2076,7 +2264,7 @@ async function loadTextFromUrl(url, options = {}) {
   pendingWebSources.set(pendingKey, pending);
   try { return await pending; } finally { pendingWebSources.delete(pendingKey); }
 }
-async function loadPlaylistText(text, sourceName = '') { try { const channels = playlistChannels(text, sourceName); state.channels = channels; ++epgChannelsGeneration; const saved = safeGet('tclv.lastChannel.' + state.activePlaylistId, safeGet('tclv.lastChannel')); state.selectedChannelId = channels.some(ch => ch.id === saved) ? saved : channels[0]?.id || null; epgProgramCache.clear(); renderAll(); if (state.epgSources.length) await rebuildMergedEpg(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.refresh(); scheduleLogoIndex(); if (state.selectedChannelId) showSwitchOverlay(selectedChannel()); showMessage(`${t('playlistLoaded')}: ${channels.length}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
+async function loadPlaylistText(text, sourceName = '') { try { const channels = playlistChannels(text, sourceName); state.channels = channels; ++epgChannelsGeneration; const saved = safeGet('tclv.lastChannel.' + state.activePlaylistId, safeGet('tclv.lastChannel')); state.selectedChannelId = channels.some(ch => ch.id === saved) ? saved : channels[0]?.id || null; epgProgramCache.clear(); renderAll(); if (state.epgSources.length) await rebuildMergedEpg(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.refresh(); scheduleLogoIndex(); if (state.selectedChannelId) showSwitchOverlay(selectedChannel()); if (pendingChannelLink) openChannelLink(pendingChannelLink); syncWatchNext(); showMessage(`${t('playlistLoaded')}: ${channels.length}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
 async function loadEpgText(text) { try { state.epg = parseXmlTv(text); reindexEpg(); renderAll(); showMessage(`${t('epgLoaded')}: ${state.epg.size}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
 async function readFile(file) {
   const maximum = /\.json$/i.test(file.name) ? 256 * 1024 * 1024 : MAX_SOURCE_DOWNLOAD;
@@ -2198,7 +2386,10 @@ function parseEpgOffThread(text) {
       const job = epgJobs.get(event.data.id); if (!job) return;
       epgJobs.delete(event.data.id);
       if (event.data.error) job.reject(new Error(event.data.error));
-      else { const map = new Map(event.data.entries.map(([key, programs]) => [key, programs.map(p => ({ ...p, start: new Date(p.start), stop: new Date(p.stop) }))])); map.stats = event.data.stats; job.resolve(map); }
+      // Programme times stay epoch milliseconds: no per-programme copy and no two Date
+      // objects each (hundreds of thousands on a large guide). Formatting and arithmetic
+      // accept numbers; callers needing a Date wrap it themselves.
+      else { const map = new Map(event.data.entries); map.stats = event.data.stats; job.resolve(map); }
     };
     epgWorker.onerror = () => { for (const job of epgJobs.values()) job.reject(new Error('EPG worker failed')); epgJobs.clear(); epgWorker.terminate(); epgWorker = null; };
   }
@@ -2270,7 +2461,8 @@ async function rebuildMergedEpg() {
     await yieldToMain();
   }
   if (run !== epgGeneration || playlist !== epgChannelsGeneration) return;
-  state.epg = mergeEpgMaps(maps); reindexEpg(); renderAll(); refreshNativeMetadata();
+  // No translateUi(): a merge changes data, not labels.
+  state.epg = mergeEpgMaps(maps); reindexEpg(); renderSourceLists(); renderChannels(); if (state.epgVisible) renderGuide(); refreshNativeMetadata();
   epgMergedPlaylist = playlist;
 }
 async function autoLoadEpgFromPlaylist(text, generation = playlistGeneration) {
@@ -2386,9 +2578,10 @@ function isChannelDownKey(event) {
   return event.key === 'PageDown' || event.key === 'ChannelDown' || event.keyCode === 167;
 }
 function focusSelectedChannel() {
-  const index = state.channels.findIndex(ch => ch.id === state.selectedChannelId);
-  if (state.channels.length > 150) { focusChannelIndex(index < 0 ? 0 : index); return; }
-  const active = dom.channelGrid.querySelector('.channel-card.active') || dom.channelGrid.querySelector('.channel-card');
+  const ordered = filteredChannels();
+  const index = ordered.findIndex(ch => ch.id === state.selectedChannelId);
+  if (ordered.length > 150) { focusChannelIndex(index < 0 ? 0 : index); return; }
+  const active = dom.channelGrid.querySelector('.channel-card.active') || dom.channelGrid.querySelector('.channel-card') || dom.channelGrid.querySelector('.empty-action');
   active?.focus();
   active?.scrollIntoView({ block: 'nearest' });
 }
@@ -2398,6 +2591,30 @@ function focusGuideItem() {
     const current = dom.epgGuide?.querySelector('.program.current') || dom.epgGuide?.querySelector('.program');
     current?.focus();
   });
+}
+// Channel numbers come from tvg-chno, or the playlist position when absent.
+function channelNumberOf(channel) { return channel.number || state.channels.indexOf(channel) + 1; }
+function channelByNumber(number) {
+  return state.channels.find(ch => ch.number === number) || (state.channels.some(ch => ch.number) ? null : state.channels[number - 1]) || null;
+}
+let digitBuffer = '', digitTimer = 0;
+function enterChannelDigit(digit) {
+  clearTimeout(digitTimer);
+  digitBuffer = (digitBuffer + digit).slice(-5);
+  const preview = channelByNumber(Number(digitBuffer));
+  showMessage(digitBuffer + (preview ? ' · ' + preview.name : ''), 1800);
+  digitTimer = setTimeout(commitChannelDigits, 1500);
+}
+function commitChannelDigits() {
+  clearTimeout(digitTimer);
+  const number = Number(digitBuffer); digitBuffer = '';
+  const channel = number ? channelByNumber(number) : null;
+  if (channel) { selectChannel(channel.id); focusSelectedChannel(); }
+  else if (number) showMessage(t('channelNotFound') + ' ' + number, 2000);
+}
+function selectPreviousChannel() {
+  const previous = state.channels.find(ch => ch.id === state.previousChannelId);
+  if (previous) { selectChannel(previous.id); focusSelectedChannel(); }
 }
 function selectRelativeChannel(delta) {
   const channels = filteredChannels();
@@ -2485,14 +2702,17 @@ function focusTopbar(fromEnd) {
   var target = fromEnd ? list[list.length - 1] : list[0];
   target?.focus();
 }
-function openSettings() {
+function openSettings(focusTarget) {
   dom.settingsPanel.hidden = false; dom.settingsOverlay.hidden = false; dom.menuToggle?.setAttribute('aria-expanded', 'true');
   // Trap D-pad/Tab navigation inside the panel — otherwise focus stays on
   // whatever channel card was selected behind the overlay and arrow keys
   // keep scrolling the (invisible) channel grid instead of the settings UI.
   document.querySelector('.topbar')?.setAttribute('inert', '');
   document.querySelector('.workspace')?.setAttribute('inert', '');
-  requestAnimationFrame(function() { settingsFocusables()[0]?.focus(); });
+  requestAnimationFrame(function() {
+    if (focusTarget && !focusTarget.closest('[hidden]')) { focusTarget.scrollIntoView({ block: 'center' }); focusTarget.focus(); }
+    else settingsFocusables()[0]?.focus();
+  });
 }
 function closeSettings() {
   dom.settingsPanel.hidden = true; dom.settingsOverlay.hidden = true; dom.menuToggle?.setAttribute('aria-expanded', 'false');
@@ -2534,14 +2754,17 @@ function handleRemoteKey(event) {
     return;
   }
   if (isTextEntryTarget(target)) return;
+  if (/^[0-9]$/.test(key) && !event.ctrlKey && !event.altKey && !event.metaKey) { consume(); if (!event.repeat) enterChannelDigit(key); return; }
+  if (key === 'LastChannel' || (key === 'Enter' && digitBuffer)) { consume(); if (digitBuffer) commitChannelDigits(); else selectPreviousChannel(); return; }
   if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause') { consume(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.control(key === 'MediaPlayPause' ? 'toggle' : key === 'MediaPlay' ? 'play' : 'pause'); else if (dom.video.paused) dom.video.play().catch(() => {}); else dom.video.pause(); return; }
   if (isGuideKey(event)) { consume(); setEpgVisible(!state.epgVisible); if (state.epgVisible) focusGuideItem(); else focusSelectedChannel(); return; }
   if (['Info', 'MediaInfo', 'ContextMenu'].includes(key)) { consume(); openCurrentProgramDetail(); return; }
   if (isChannelUpKey(event) || isChannelDownKey(event)) { consume(); selectRelativeChannel(isChannelUpKey(event) ? -1 : 1); return; }
   const card = target.closest?.('.channel-card');
   if (card) {
-    const index = state.channels.findIndex(ch => ch.id === card.dataset.channelId);
-    if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) { consume(); focusChannelIndex(key === 'Home' ? 0 : key === 'End' ? state.channels.length - 1 : index + (key === 'ArrowDown' ? 1 : -1)); return; }
+    const ordered = filteredChannels();
+    const index = ordered.findIndex(ch => ch.id === card.dataset.channelId);
+    if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) { consume(); focusChannelIndex(key === 'Home' ? 0 : key === 'End' ? ordered.length - 1 : index + (key === 'ArrowDown' ? 1 : -1)); return; }
     if (key === 'ArrowRight') { consume(); focusTopbar(); return; }
     if (isSelectKey(event)) { consume(); if (!event.repeat) { if (target === card) selectChannel(card.dataset.channelId); else target.click(); } return; }
   }
@@ -2674,6 +2897,34 @@ function bindEvents() {
     }
   }
   dom.autostartToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleAutostart(); });
+  dom.sleepTimerSelect?.addEventListener('change', () => { setSleepTimer(Number(dom.sleepTimerSelect.value)); showMessage(Number(dom.sleepTimerSelect.value) ? t('sleepSet') + ' ' + dom.sleepTimerSelect.value + ' min' : t('sleepOff')); });
+  dom.textSizeSelect?.addEventListener('change', () => applyTextSize(dom.textSizeSelect.value));
+  if (dom.updateCheck) {
+    dom.updateCheck.closest('label').hidden = !(window.TCLVNative?.openReleasePage || window.Capacitor?.Plugins?.TCLVPlayer?.openReleasePage);
+    dom.updateCheck.checked = safeGet('tclv.updateCheck', 'true') === 'true';
+    dom.updateCheck.addEventListener('change', () => { safeSet('tclv.updateCheck', String(dom.updateCheck.checked)); if (dom.updateCheck.checked) void checkForUpdate({ force: true }); });
+  }
+  setTimeout(() => { void checkForUpdate(); }, 15000);
+  if (dom.favoritesFirst) {
+    dom.favoritesFirst.checked = state.favoritesFirst;
+    dom.favoritesFirst.addEventListener('change', () => {
+      state.favoritesFirst = dom.favoritesFirst.checked; safeSet('tclv.favoritesFirst', String(state.favoritesFirst));
+      channelWindow.start = 0; renderChannels(); if (state.epgVisible) renderGuide();
+    });
+  }
+  dom.parentalSave?.addEventListener('click', () => { void saveParentalLock(); });
+  // Version, commit and build date, stamped by scripts/copy-web.mjs, so a screenshot identifies the build.
+  const buildInfo = document.getElementById('buildInfo');
+  if (buildInfo) buildInfo.textContent = 'TCLVPlayer ' + (document.querySelector('meta[name="tclv-build"]')?.content || 'dev');
+  // Windows: keep the player above other windows (mini-player use).
+  if (dom.onTopToggle && window.TCLVNative?.setAlwaysOnTop) {
+    const showOnTop = on => { dom.onTopToggle.classList.toggle('active', on); dom.onTopToggle.setAttribute('aria-pressed', String(on)); };
+    dom.onTopToggle.hidden = false;
+    window.TCLVNative.getAlwaysOnTop?.().then(showOnTop).catch(() => {});
+    dom.onTopToggle.addEventListener('click', () => { window.TCLVNative.setAlwaysOnTop(dom.onTopToggle.getAttribute('aria-pressed') !== 'true').then(showOnTop).catch(() => {}); });
+  }
+  if (dom.textSizeSelect) { dom.textSizeSelect.value = safeGet('tclv.textSize', '1'); applyTextSize(dom.textSizeSelect.value); }
+  if (dom.parentalWords) dom.parentalWords.value = parentalConfig()?.words.join(', ') || '';
   dom.backgroundPlaybackToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleBackgroundPlayback(); });
   dom.exportSettings?.addEventListener('click', exportSettings);
   document.addEventListener('focusin', syncAndroidTextFocus);
@@ -2730,6 +2981,15 @@ async function reloadEpgSources(options = {}) {
             } catch (error) { if (attempt === addresses.length - 1) throw error; }
           }
           const parsedPlaylist = epgChannelsGeneration;
+          // Unchanged guide (HTTP 304 or identical text): keep the parsed result.
+          const unchanged = source.parsed && source.parsedPlaylist === parsedPlaylist &&
+            (download ? download.notModified && source.nativeCache === download.key : typeof text === 'string' && text === source.text);
+          if (unchanged) {
+            if (download) await plugin.commitEpgSource({ id: download.id });
+            source.fetchedAt = Date.now(); source.parsedText = epgSourceVersion(source);
+            source.failures = 0; delete source.retryAt; epgSourceStatus(source, source.parsed);
+            return;
+          }
           const parsed = await parseEpgOffThread(text);
           if (!state.epgSources.includes(source)) { if (download) await plugin.discardEpgSource({ id: download.id }); return; }
           if (download) { await plugin.commitEpgSource({ id: download.id }); source.nativeCache = download.key; delete source.text; }
@@ -2755,8 +3015,77 @@ async function reloadEpgSources(options = {}) {
   })();
   try { return await epgReloadPending; } finally { epgReloadPending = null; }
 }
+function searchChannel(query) {
+  // Spoken names arrive with spaces ("ct 24" for ČT24), so compare without them.
+  const wanted = normalizeChannelName(query).replace(/ /g, '');
+  if (!wanted) return selectedChannel();
+  if (/^\d+$/.test(wanted)) return channelByNumber(Number(wanted));
+  const scored = state.channels.map(channel => {
+    const name = normalizeChannelName(channel.name).replace(/ /g, '');
+    const score = name === wanted ? 3 : name.startsWith(wanted) ? 2 : name.includes(wanted) || (wanted.includes(name) && name.length > 2) ? 1 : 0;
+    return { channel, score };
+  }).filter(item => item.score).sort((a, b) => b.score - a.score || a.channel.name.length - b.channel.name.length);
+  return scored[0]?.channel || null;
+}
+// ─── Update notice (Windows/Android builds; the web is always current) ──────
+// Once a day the app asks GitHub for the latest release and offers its download
+// page. Nothing is installed automatically: the installers are not signed.
+const RELEASES_URL = 'https://github.com/bucala/TCLVPlayer/releases/';
+function installedVersion() { return (document.querySelector('meta[name="tclv-build"]')?.content || '').split(' ')[0]; }
+async function checkForUpdate({ force = false } = {}) {
+  const opener = window.TCLVNative?.openReleasePage || window.Capacitor?.Plugins?.TCLVPlayer?.openReleasePage;
+  const current = installedVersion();
+  if (!opener || !/^\d+\.\d+\.\d+$/.test(current) || safeGet('tclv.updateCheck', 'true') !== 'true') return;
+  if (!force && Date.now() - Number(safeGet('tclv.updateCheckedAt', '0')) < 86400000) return;
+  safeSet('tclv.updateCheckedAt', String(Date.now()));
+  let release;
+  try {
+    const response = await fetch('https://api.github.com/repos/bucala/TCLVPlayer/releases/latest', { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', referrerPolicy: 'no-referrer', signal: globalThis.AbortSignal?.timeout?.(15000) });
+    if (!response.ok) return;
+    release = await response.json();
+  } catch { return; }
+  const latest = String(release?.tag_name || '').replace(/^v/, '');
+  if (!/^\d+\.\d+\.\d+$/.test(latest) || compareVersions(latest, current) <= 0 || safeGet('tclv.updateDismissed', '') === latest) return;
+  const page = String(release.html_url || '').startsWith(RELEASES_URL) ? release.html_url : RELEASES_URL + 'latest';
+  showMessage(t('updateAvailable') + ' ' + latest, 0);
+  const actions = document.createElement('div'); actions.className = 'message-actions';
+  const open = document.createElement('button'); open.type = 'button'; open.textContent = t('updateDownload');
+  open.addEventListener('click', () => { hideMessage(); Promise.resolve(window.TCLVNative?.openReleasePage ? window.TCLVNative.openReleasePage(page) : window.Capacitor.Plugins.TCLVPlayer.openReleasePage({ url: page })).catch(() => {}); });
+  const later = document.createElement('button'); later.type = 'button'; later.textContent = t('updateLater');
+  later.addEventListener('click', () => { safeSet('tclv.updateDismissed', latest); hideMessage(); });
+  actions.append(open, later); dom.playerMessage.append(actions);
+}
+// Favourite channels in the Google TV Watch Next row (Android TV only; ignored elsewhere).
+let watchNextTimer = 0;
+function syncWatchNext() {
+  if (getPlatform() !== 'android' || !window.Capacitor?.Plugins?.TCLVPlayer?.syncWatchNext) return;
+  clearTimeout(watchNextTimer);
+  watchNextTimer = setTimeout(() => {
+    const channels = state.channels.filter(channel => state.favorites.has(channel.id)).slice(0, 10).map(channel => ({
+      id: channel.id, name: channel.name, logo: normalizeLogoUrl(sanitizeLogoUrl(state.logoResolved[channelLogoCacheKey(channel)] || channel.logo)) || '' }));
+    window.Capacitor.Plugins.TCLVPlayer.syncWatchNext({ channels }).catch(() => {});
+  }, 2000);
+}
+// tclvplayer://channel/<id or number> (Android intent, launcher shortcut, Assistant link).
+let pendingChannelLink = '';
+function openChannelLink(value) {
+  const key = decodeURIComponent(String(value || '')).trim();
+  if (!key) return;
+  if (!state.channels.length) { pendingChannelLink = key; return; }
+  pendingChannelLink = '';
+  if (key.startsWith('search:')) {
+    // Voice search: the closest channel name; an empty query resumes the current channel.
+    const found = searchChannel(key.slice(7));
+    if (found) { selectChannel(found.id); focusSelectedChannel(); } else showMessage(t('channelNotFound') + ' ' + key.slice(7), 3000);
+    return;
+  }
+  const channel = state.channels.find(ch => ch.id === key) || (/^\d+$/.test(key) ? channelByNumber(Number(key)) : null) ||
+    state.channels.find(ch => ch.name.toLowerCase() === key.toLowerCase());
+  if (channel) { selectChannel(channel.id); focusSelectedChannel(); } else showMessage(t('channelNotFound') + ' ' + key, 3000);
+}
 async function init() {
   if (getPlatform() === 'android') {
+    void window.Capacitor?.Plugins?.TCLVPlayer?.addListener?.('openChannel', event => openChannelLink(event?.channel))?.catch?.(() => {});
     await globalThis.TCLVAndroidPlayer.install({ slot: dom.mvSlot0, settings: dom.settingsPanel, detail: dom.programDetailModal,
       locked: () => state.locked, nativeChosen: () => state.player === 'native', onUnlock: () => unlockScreen(),
       onState: event => {
@@ -2830,9 +3159,32 @@ async function init() {
   setSidebarMode(state.sidebarMode);
   setInterval(function() { if (!document.hidden) refreshChannelProgress(); void reloadEpgSources({ showOnLoad: false }); }, 60 * 1000);
 }
+// Browser/Electron Media Session: channel and programme in the Windows media
+// overlay, Chrome's media hub and phone lock screens, with prev/next channel.
+// Android's native player has its own Media3 session.
+let mediaSessionBound = false;
+function updateMediaSession() {
+  const session = navigator.mediaSession;
+  if (!session || typeof window.MediaMetadata !== 'function' || globalThis.TCLVAndroidPlayer?.active) return;
+  const channel = selectedChannel();
+  if (!channel) { session.metadata = null; return; }
+  const programme = currentProgram(channel);
+  const logo = normalizeLogoUrl(sanitizeLogoUrl(state.logoResolved[channelLogoCacheKey(channel)] || channel.logo));
+  try {
+    session.metadata = new window.MediaMetadata({ title: programme?.title || channel.name, artist: channel.name, album: 'TCLVPlayer', artwork: logo && /^https?:/i.test(logo) ? [{ src: logo }] : [] });
+  } catch { /* an unsupported artwork URL must not break playback */ }
+  if (mediaSessionBound) return;
+  mediaSessionBound = true;
+  const handlers = {
+    previoustrack: () => selectRelativeChannel(-1), nexttrack: () => selectRelativeChannel(1),
+    play: () => dom.video.play()?.catch?.(() => {}), pause: () => dom.video.pause(),
+  };
+  for (const [action, handler] of Object.entries(handlers)) { try { session.setActionHandler(action, handler); } catch { /* action not supported here */ } }
+}
 function refreshChannelProgress() {
   epgProgramCache.clear();
   refreshNativeMetadata();
+  updateMediaSession();
   if (state.epgVisible && dom.programDetailModal.hidden && dom.settingsPanel.hidden) renderGuide();
   var byId = new Map();
   for (var i = 0; i < state.channels.length; i++) byId.set(state.channels[i].id, state.channels[i]);

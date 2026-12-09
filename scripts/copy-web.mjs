@@ -15,20 +15,33 @@ const files = [
 
 await rm(outDir, { recursive: true, force: true });
 
+// Build provenance shown in Settings: version · short commit · date.
+const { execFileSync } = await import("node:child_process");
+const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+let commit = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "").slice(0, 7);
+if (!commit) { try { commit = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim(); } catch { commit = ""; } }
+const buildStamp = [version, /^[0-9a-f]{7}$/.test(commit) ? commit : "", new Date().toISOString().slice(0, 10)].filter(Boolean).join(" · ");
+
 for (const [source, target] of files) {
   const destination = join(outDir, target);
   await mkdir(dirname(destination), { recursive: true });
   await copyFile(source, destination);
 }
+{
+  const indexPath = join(outDir, "index.html"), html = await readFile(indexPath, "utf8");
+  if (!html.includes('<meta name="tclv-build" content="dev" />')) throw new Error("Missing build stamp placeholder");
+  await writeFile(indexPath, html.replace('<meta name="tclv-build" content="dev" />', `<meta name="tclv-build" content="${buildStamp}" />`));
+}
 
 for (const name of ['LICENSE', 'THIRDPARTY.md']) await copyFile(new URL('../' + name, import.meta.url), join(outDir, name));
-for (const file of ['parsers.js', 'epg.js', 'storage.js', 'backup.js', 'epg-worker.js', 'android-player.js']) {
+for (const file of ['i18n.js', 'playback.js', 'parsers.js', 'epg.js', 'storage.js', 'backup.js', 'epg-worker.js', 'android-player.js']) {
   await mkdir(join(outDir, 'lib'), { recursive: true });
   await copyFile(new URL('../lib/' + file, import.meta.url), join(outDir, 'lib', file));
 }
 const vendorCopies = [
   ["node_modules/sax/lib/sax.js", "vendor/sax/sax.js"],
-  ["node_modules/video.js/dist/video.min.js", "vendor/video.js/video.min.js"],
+  // The core build: the app attaches hls.js itself, so Video.js's own HLS engine (VHS) is dead weight.
+  ["node_modules/video.js/dist/alt/video.core.min.js", "vendor/video.js/video.core.min.js"],
   ["node_modules/video.js/dist/video-js.min.css", "vendor/video.js/video-js.min.css"],
   ["node_modules/artplayer/dist/artplayer.js", "vendor/artplayer/artplayer.js"],
   ["node_modules/hls.js/dist/hls.min.js", "vendor/hls.js/hls.min.js"],
@@ -83,8 +96,20 @@ if (browserBuild) {
   const host = hostNames.map(name => `get ${name}() { return ${name}; }, set ${name}(value) { ${name} = value; }`).join(",\n");
   const app = await readFile("app.js", "utf8");
   if (!/init\(\);\s*$/.test(app)) throw new Error("Cannot attach browser-only bridge before init");
-  await writeFile(join(outDir, "app.js"), app.replace(/init\(\);\s*$/, `window.TCLVWebPlayer({\n${host}\n});\ninit();\n`));
-  const html = await readFile("index.html", "utf8");
+  // Versioned vendor URLs can be cached for a year (vercel.json); the version
+  // changes with each dependency update, so browsers never keep a stale copy.
+  const versions = {};
+  for (const name of ["video.js", "artplayer", "hls.js", "mpegts.js", "flv.js", "jquery", "jplayer"]) {
+    versions[name] = JSON.parse(await readFile(new URL("../node_modules/" + name + "/package.json", import.meta.url), "utf8")).version;
+  }
+  const versioned = app.replace(/'\.\/vendor\/([^/']+)\/([^']+)'/g, (match, folder, file) => versions[folder] ? `'./vendor/${folder}/${file}?v=${versions[folder]}'` : match);
+  const browserApp = versioned.replace(/init\(\);\s*$/, `window.TCLVWebPlayer({\n${host}\n});\ninit();\n`);
+  // Minified for the web only; top-level names stay global (the bridge and tests use them).
+  const { minifySync } = await import("rolldown/experimental");
+  const minified = process.argv.includes("--no-minify") ? { code: browserApp, errors: [] } : minifySync("app.js", browserApp, { module: false, compress: true, mangle: { toplevel: false } });
+  if (minified.errors?.length) throw new Error("Could not minify app.js: " + minified.errors.map(error => error.message).join("; "));
+  await writeFile(join(outDir, "app.js"), minified.code);
+  const html = (await readFile("index.html", "utf8")).replace('<meta name="tclv-build" content="dev" />', `<meta name="tclv-build" content="${buildStamp}" />`);
   // WebAssembly compilation needs its own grant; the native builds keep the stricter policy.
   if (!html.includes("script-src 'self';")) throw new Error("Cannot allow WebAssembly in the browser build policy");
   await writeFile(join(outDir, "index.html"), html

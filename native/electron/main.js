@@ -1,7 +1,7 @@
 "use strict";
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { app, BrowserWindow, session, Menu, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, session, Menu, ipcMain, dialog, screen, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const WEB_ROOT = path.resolve(__dirname, '../../dist/web');
@@ -36,12 +36,33 @@ function configureSession() {
     callback({ responseHeaders: headers });
   });
 }
+// Window size, position, maximized and always-on-top state survive restarts.
+function windowStateFile() { return path.join(app.getPath('userData'), 'window-state.json'); }
+function loadWindowState() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(windowStateFile(), 'utf8'));
+    const bounds = ['x', 'y', 'width', 'height'].every(key => Number.isFinite(saved[key])) ? { x: saved.x, y: saved.y, width: Math.max(800, saved.width), height: Math.max(520, saved.height) } : null;
+    // A monitor that is gone must not leave the window off-screen.
+    const visible = bounds && screen.getAllDisplays().some(({ workArea: area }) =>
+      bounds.x < area.x + area.width - 100 && bounds.x + bounds.width > area.x + 100 && bounds.y >= area.y - 20 && bounds.y < area.y + area.height - 100);
+    return { bounds: visible ? bounds : null, maximized: saved.maximized === true, alwaysOnTop: saved.alwaysOnTop === true };
+  } catch { return { bounds: null, maximized: false, alwaysOnTop: false }; }
+}
+function saveWindowState() {
+  if (!isWindowLive()) return;
+  try {
+    fs.writeFileSync(windowStateFile(), JSON.stringify({ ...mainWindow.getNormalBounds(), maximized: mainWindow.isMaximized(), alwaysOnTop: mainWindow.isAlwaysOnTop() }));
+  } catch { /* a read-only profile only loses the remembered size */ }
+}
 function createWindow() {
   Menu.setApplicationMenu(null);
-  mainWindow = new BrowserWindow({ width: 1360, height: 820, minWidth: 800, minHeight: 520,
+  const windowState = loadWindowState();
+  mainWindow = new BrowserWindow({ width: 1360, height: 820, ...windowState.bounds, minWidth: 800, minHeight: 520, alwaysOnTop: windowState.alwaysOnTop,
     backgroundColor: '#000000', title: 'TCLVPlayer', icon: path.resolve(__dirname, '../../assets/icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false,
       sandbox: true, backgroundThrottling: false, webSecurity: true, navigateOnDragDrop: false } });
+  if (windowState.maximized) mainWindow.maximize();
+  mainWindow.on('close', saveWindowState);
   mainWindow.on('closed', () => { mainWindow = null; });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', (event, url) => { if (url !== APP_URL) event.preventDefault(); });
@@ -65,6 +86,18 @@ function installedPlayer(player) {
   }
   return null;
 }
+ipcMain.handle('set-always-on-top', async (event, enabled) => {
+  if (!trusted(event)) throw new Error('Untrusted caller');
+  mainWindow.setAlwaysOnTop(enabled === true, 'floating');
+  return mainWindow.isAlwaysOnTop();
+});
+// Only this project's GitHub release pages may be opened (update notice).
+ipcMain.handle('open-release-page', async (event, url) => {
+  if (!trusted(event)) throw new Error('Untrusted caller');
+  if (typeof url !== 'string' || !url.startsWith('https://github.com/bucala/TCLVPlayer/releases/')) throw new Error('Unsupported URL');
+  await shell.openExternal(url);
+});
+ipcMain.handle('get-always-on-top', async event => { if (!trusted(event)) throw new Error('Untrusted caller'); return mainWindow.isAlwaysOnTop(); });
 ipcMain.handle('stop-external-player', async event => { if (!trusted(event)) throw new Error('Untrusted caller'); for (const child of players.values()) child.kill(); players.clear(); });
 ipcMain.handle('open-external-player', async (event, data) => {
   if (!trusted(event)) throw new Error('Untrusted caller');

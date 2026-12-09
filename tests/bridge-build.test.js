@@ -188,9 +188,13 @@ describe("web-only bridge delivery", () => {
       await cp(join(root, "web"), join(folder, "web"), { recursive: true });
       const script = join(root, "scripts/copy-web.mjs");
       execFileSync(process.execPath, [script], { cwd: folder });
-      for (const name of ["index.html", "app.js", "styles.css", "favicon.svg"]) {
+      for (const name of ["app.js", "styles.css", "favicon.svg"]) {
         expect(await readFile(join(folder, "dist/web", name))).toEqual(await readFile(join(root, name)));
       }
+      // index.html only gains the build stamp (version · commit · date) shown in Settings.
+      const stamped = await readFile(join(folder, "dist/web/index.html"), "utf8");
+      expect(stamped).toMatch(/<meta name="tclv-build" content="\d+\.\d+\.\d+( · [0-9a-f]{7})? · \d{4}-\d{2}-\d{2}" \/>/);
+      expect(stamped.replace(/<meta name="tclv-build" content="[^"]*" \/>/, '<meta name="tclv-build" content="dev" />')).toBe(await readFile(join(root, "index.html"), "utf8"));
       execFileSync(process.execPath, [script, "--vercel", "--source-bridge"], { cwd: folder });
       const app = await readFile(join(folder, "dist/vercel/app.js"), "utf8");
       expect(app).toContain("window.TCLVWebPlayer({");

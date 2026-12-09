@@ -74,6 +74,10 @@ describe("parseM3U", () => {
     "https://stream.example.com/dvojka.m3u8",
   ].join("\n");
 
+  it("reads tvg-chno as the channel number and ignores invalid values", () => {
+    const channels = parseM3U(['#EXTM3U', '#EXTINF:-1 tvg-chno="12",A', 'http://a.example/1', '#EXTINF:-1 tvg-chno="x",B', 'http://a.example/2'].join("\n"));
+    expect(channels.map(ch => ch.number)).toEqual([12, 0]);
+  });
   it("parses correct number of channels", () => {
     const channels = parseM3U(playlist);
     expect(channels).toHaveLength(2);

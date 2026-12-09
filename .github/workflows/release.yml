@@ -50,7 +50,7 @@ jobs:
           export TCLV_ANDROID_KEYSTORE="$RUNNER_TEMP/tclv-release.jks"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$TCLV_ANDROID_KEYSTORE"
           unset KEYSTORE_BASE64
-          cd android && ./gradlew assembleRelease
+          cd android && ./gradlew assembleRelease bundleRelease
 
       - name: Verify APK signature
         run: |
@@ -59,6 +59,7 @@ jobs:
       - name: Prepare APK artifacts
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk tclvplayer-android.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab tclvplayer-android.aab
           zip tclvplayer-android.apk.zip tclvplayer-android.apk
 
       - name: Delete temporary signing material
@@ -72,6 +73,7 @@ jobs:
           path: |
             tclvplayer-android.apk
             tclvplayer-android.apk.zip
+            tclvplayer-android.aab
 
   windows:
     name: Build Windows app
@@ -121,6 +123,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # The release text is the version's CHANGELOG section; GitHub appends the PR list.
+      - name: Release notes from CHANGELOG
+        run: node scripts/release.mjs --notes "${GITHUB_REF_NAME#v}" > release-notes.md
+
       - name: Download Android artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -137,8 +143,10 @@ jobs:
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: Release ${{ github.ref_name }}
+          body_path: release-notes.md
           generate_release_notes: true
           files: |
             release-assets/tclvplayer-android.apk
             release-assets/tclvplayer-android.apk.zip
+            release-assets/tclvplayer-android.aab
             release-assets/*.exe

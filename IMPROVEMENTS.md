@@ -11,6 +11,20 @@ Podklad: celý `CHANGELOG.md` od 0.1.0 po Unreleased, aktuálny kód aplikácie 
 | 5 | **Zotavenie pri výpadku siete a zamrznutom živom streame.** Rozlíšiť prehrávač v pauze od straty dát, obmedzene opakovať spojenie a dať možnosť manuálneho retry. | Retry/fallback sa menili vo verziách 0.5–1.0, 1.2.0 aj 1.3.0. Aktuálne riešenia sú rozdelené medzi HLS, natívny Media3 a bridge; okrajové stavy vyžadujú spoločné pravidlá. | Výpadok Wi-Fi, návrat zo spánku, zmena kanála počas retry a expirovaný token. Žiadna nekonečná slučka ani obnovenie starého kanála po novom výbere. |
 | 6 | **Pravidelné záťažové overenie na fyzických zariadeniach.** Redmi Pad 2/Android 16 a slabší Android TV, EPG rádovo desiatky MiB, dlhé prehrávanie a export pri prehrávaní. | Opakované opravy Java/Kotlin šablón, GPU, fokusu a pamäte ukazujú, že úspešný build nestačí. Nové testy pokrývajú prenos po častiach a gzip limit, nie správanie firmvéru či jeho file pickera. | Zaznamenať špičku pamäte, ANR/crash, čas obnovy, reakciu na ovládač, návrat z pozadia a úplnosť uloženého súboru. Používať syntetické dáta, výstupy uchovávať mimo repozitára. |
 
+**Stav k 2026-12-09:** bod 2 (verzia, commit a dátum v Nastaveniach) a bod 5 (automatické zotavenie prehrávania vo webových enginoch aj v Media3) sú implementované; manuálne opakovanie ponúka tlačidlo „Skúsiť znova“.
+
+## Ďalšie návrhy z analýzy (december 2026)
+
+Hotové: čísla kanálov a predchádzajúci kanál, Media Session, prvé spustenie, archív z EPG, rodičovský zámok, časovač vypnutia, veľkosť textu, zvukové stopy a titulky (hls.js), odkaz na kanál a PiP na Androide, stav okna vo Windows, podmienené sťahovanie EPG, rýchlejší web build, release skript.
+
+Doplnené v ďalšom kroku: obľúbené navrchu, Watch Next na Google TV, hlasové vyhľadanie kanála, upozornenie na novú verziu (Windows/Android), R8 a AAB, číselné časy EPG, `lib/i18n.js` a `lib/playback.js`.
+
+Zostáva:
+- **Automatická inštalácia aktualizácií vo Windows** (`electron-updater`) až po zavedení podpisovania kódu; dovtedy len upozornenie a stránka na stiahnutie.
+- **Ďalšie rozdelenie `app.js`:** úložisko a záloha, načítanie EPG/playlistov, prehrávače, navigácia; zvyšné testy cez `section()` presunúť na importy.
+- **Recyklovanie riadkov programu** namiesto prekreslenia celej mriežky.
+- **Overenie politiky Play Store** pre `SYSTEM_ALERT_WINDOW` a autoštart (prípadne samostatná varianta bez nich).
+
 Odporúčané poradie: identifikácia balíka → ručné EPG väzby → diagnostika → vyhľadávanie → zotavenie prehrávania. Overenie na reálnom zariadení má sprevádzať každú zmenu. Pri úpravách postupne oddeliť EPG, zálohy a navigáciu z veľkého `app.js`, aby ďalšia oprava jednej oblasti nepoškodila ostatné.
 
 ## Nadväzujúce overenie generátora

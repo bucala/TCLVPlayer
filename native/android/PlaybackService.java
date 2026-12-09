@@ -9,6 +9,7 @@ import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.Player;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -55,7 +56,7 @@ public class PlaybackService extends MediaSessionService {
         boolean lowRam = memory != null && memory.isLowRamDevice();
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
             .setUserAgent("TCLVPlayer/1.3 Android")
-            .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
+            .setConnectTimeoutMs(15000).setReadTimeoutMs(10000)
             .setAllowCrossProtocolRedirects(true);
         ExoPlayer player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
             .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
@@ -80,6 +81,22 @@ public class PlaybackService extends MediaSessionService {
             }).build();
         player.addListener(new Player.Listener() {
             private int channelIndex = C.INDEX_UNSET;
+            private int retries = 0;
+            private final Runnable retry = () -> { if (player.getPlayerError() != null) player.prepare(); };
+            // Live IPTV drops connections and falls behind the live window; recover in
+            // place instead of leaving a dead picture. BEHIND_LIVE_WINDOW rejoins at the
+            // live edge at once; other errors retry with 1, 2, 4, 8, 16 s backoff.
+            @Override public void onPlayerError(PlaybackException error) {
+                metadataHandler.removeCallbacks(retry);
+                if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    player.seekToDefaultPosition(); player.prepare(); return;
+                }
+                if (retries >= 5 || !isRecoverable(error.errorCode)) return;
+                metadataHandler.postDelayed(retry, 1000L << retries++);
+            }
+            @Override public void onPlaybackStateChanged(int playbackState) {
+                if (playbackState == Player.STATE_READY) retries = 0;
+            }
             @Override public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
                 // The queue is the channel list, kept on REPEAT_MODE_ALL only so channel up/down wraps.
                 // A live stream that ends must reconnect to the same channel, not zap to the next one.
@@ -89,12 +106,19 @@ public class PlaybackService extends MediaSessionService {
                     return;
                 }
                 channelIndex = player.getCurrentMediaItemIndex();
+                retries = 0; metadataHandler.removeCallbacks(retry);
                 refreshProgramme();
             }
         });
         metadataHandler.post(metadataTick);
         // MediaSessionService maintains the foreground notification (artwork, play/pause,
         // previous/next), lock-screen controls, Bluetooth and audio focus on all API levels.
+    }
+    static boolean isRecoverable(int code) {
+        // Network/IO problems and decoder hiccups; a malformed or unsupported stream is not.
+        return (code >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED && code < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED)
+            || code == PlaybackException.ERROR_CODE_TIMEOUT || code == PlaybackException.ERROR_CODE_DECODING_FAILED
+            || code == PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED;
     }
     @Nullable
     @Override

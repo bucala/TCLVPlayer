@@ -70,10 +70,27 @@ public class TCLVPlayerPlugin extends Plugin {
     public void load() {
         fileExports = new FileExports(getContext()); sourceCache = new SourceCache(getContext());
         getActivity().runOnUiThread(() -> {
-            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).setNativePlayer(this);
+            if (getActivity() instanceof MainActivity) {
+                MainActivity activity = (MainActivity) getActivity();
+                activity.setNativePlayer(this);
+                String link = activity.consumeChannelLink();
+                if (link != null) openChannelLink(link);
+            }
             connectController();
         });
     }
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    /** Kept until the web app attaches its listener, so a cold start still opens the channel. */
+    void openChannelLink(String channel) {
+        JSObject data = new JSObject(); data.put("channel", channel);
+        notifyListeners("openChannel", data, true);
+    }
+    private final Runnable reportFailure = () -> {
+        if (controller == null || controller.getPlayerError() == null) return;
+        visible = false; if (playerView != null) playerView.setVisibility(View.GONE);
+        JSObject data = new JSObject(); data.put("error", "Stream is unavailable");
+        notifyListeners("playbackState", data);
+    };
     private void connectController() {
         SessionToken token = new SessionToken(getContext(), new ComponentName(getContext(), PlaybackService.class));
         if (controllerFuture != null) MediaController.releaseFuture(controllerFuture);
@@ -85,9 +102,13 @@ public class TCLVPlayerPlugin extends Plugin {
                 controller.addListener(new Player.Listener() {
                     @Override public void onEvents(Player player, Player.Events events) { publishState(); }
                     @Override public void onPlayerError(PlaybackException error) {
-                        visible = false; if (playerView != null) playerView.setVisibility(View.GONE);
-                        JSObject data = new JSObject(); data.put("error", "Stream is unavailable");
-                        notifyListeners("playbackState", data);
+                        // PlaybackService retries recoverable errors for ~31 s; report only
+                        // when the player is still failed after that.
+                        mainHandler.removeCallbacks(reportFailure);
+                        mainHandler.postDelayed(reportFailure, PlaybackService.isRecoverable(error.errorCode) ? 32000 : 0);
+                    }
+                    @Override public void onPlaybackStateChanged(int playbackState) {
+                        if (playbackState == Player.STATE_READY) mainHandler.removeCallbacks(reportFailure);
                     }
                 });
                 ensureView(); playerView.setPlayer(controller); visible = controller.getMediaItemCount() > 0; publishState();
@@ -101,6 +122,8 @@ public class TCLVPlayerPlugin extends Plugin {
         playerView.setVisibility(View.GONE);
         playerView.setControllerAutoShow(false);
         playerView.setShowNextButton(true); playerView.setShowPreviousButton(true);
+        // Subtitle tracks (DVB/WebVTT/CEA-608); audio languages are in the settings menu.
+        playerView.setShowSubtitleButton(true);
         // Web controls keep D-pad focus unless the viewer explicitly clicks video.
         playerView.setFocusable(false);
         playerView.setOnTouchListener((view, event) -> {
@@ -153,7 +176,10 @@ public class TCLVPlayerPlugin extends Plugin {
                         if (!Arrays.asList("http", "https", "rtsp", "rtsps").contains(scheme)) continue;
                         String id = item.getString("id");
                         if (id.equals(selected)) selectedIndex = items.size();
-                        MediaItem.Builder media = new MediaItem.Builder().setMediaId(id).setUri(uri).setMediaMetadata(channelMetadata(item));
+                        MediaItem.Builder media = new MediaItem.Builder().setMediaId(id).setUri(uri).setMediaMetadata(channelMetadata(item))
+                            // Stay ~8 s behind live and adjust speed gently instead of stalling at the edge.
+                            .setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
+                                .setTargetOffsetMs(8000).setMinPlaybackSpeed(0.97f).setMaxPlaybackSpeed(1.03f).build());
                         String type = item.optString("type", "");
                         if (type.equals("hls")) media.setMimeType("application/x-mpegURL");
                         items.add(media.build());
@@ -344,7 +370,8 @@ public class TCLVPlayerPlugin extends Plugin {
             try {
                 SourceCache.Download item = sourceCache.fetch(call.getString("url", ""));
                 JSObject result = new JSObject(); result.put("id", item.id); result.put("key", item.key);
-                result.put("path", item.file.getAbsolutePath()); result.put("bytes", item.file.length()); call.resolve(result);
+                result.put("path", item.file.getAbsolutePath()); result.put("bytes", item.file.length());
+                result.put("notModified", item.notModified); call.resolve(result);
             } catch (Exception error) {
                 String message = String.valueOf(error.getMessage());
                 if (message.matches("HTTP \\d{3}") || message.contains("64 MiB") || message.contains("timed out")) call.reject(message);
@@ -498,6 +525,30 @@ public class TCLVPlayerPlugin extends Plugin {
             ((MainActivity) getActivity()).setBackgroundPlaybackEnabled(enabled);
         }
         call.resolve();
+    }
+
+    /** Update notice: opens only this project's GitHub release pages in the browser. */
+    @PluginMethod
+    public void openReleasePage(PluginCall call) {
+        String url = call.getString("url", "");
+        if (!url.startsWith("https://github.com/bucala/TCLVPlayer/releases/")) { call.reject("Unsupported URL"); return; }
+        try {
+            getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
+        } catch (Exception error) { call.reject("No browser available"); }
+    }
+
+    @PluginMethod
+    public void syncWatchNext(PluginCall call) {
+        JSArray channels = call.getArray("channels");
+        List<WatchNext.Item> items = new ArrayList<>();
+        try {
+            for (int i = 0; channels != null && i < Math.min(WatchNext.MAX, channels.length()); i++) {
+                JSONObject item = channels.getJSONObject(i);
+                items.add(new WatchNext.Item(item.getString("id"), item.optString("name", "TCLVPlayer"), item.optString("logo", "")));
+            }
+        } catch (Exception invalid) { call.reject("Invalid channels"); return; }
+        sourceIO.execute(() -> { WatchNext.sync(getContext(), items); call.resolve(); });
     }
 
     @PluginMethod

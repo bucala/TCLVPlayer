@@ -12,7 +12,7 @@
   <uses-feature android:name="android.software.leanback" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-  <application android:allowBackup="false" android:usesCleartextTraffic="true" android:banner="@mipmap/ic_launcher">
+  <application android:allowBackup="false" android:usesCleartextTraffic="true" android:banner="@drawable/tv_banner" android:enableOnBackInvokedCallback="true">
     <service android:name=".PlaybackService" android:exported="true" android:foregroundServiceType="mediaPlayback"><intent-filter><action android:name="androidx.media3.session.MediaSessionService" /></intent-filter></service>
     <!-- PiP support -->
     <activity
@@ -23,6 +23,18 @@
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+      </intent-filter>
+      <!-- "Play <channel> on TCLVPlayer" (Assistant / voice search) -->
+      <intent-filter>
+        <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <!-- tclvplayer://channel/<id or number> -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="tclvplayer" android:host="channel" />
       </intent-filter>
     </activity>
 

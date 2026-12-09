@@ -20,7 +20,11 @@ public final class SourceCache {
     private final Map<String, Download> pending = new HashMap<>();
     public static final class Download {
         public final String id, key; public final File file;
-        Download(String id, String key, File file) { this.id = id; this.key = key; this.file = file; }
+        /** True when the server answered 304: {@link #file} is the existing cache. */
+        public final boolean notModified; final String etag, lastModified;
+        Download(String id, String key, File file, boolean notModified, String etag, String lastModified) {
+            this.id = id; this.key = key; this.file = file; this.notModified = notModified; this.etag = etag; this.lastModified = lastModified;
+        }
     }
     public SourceCache(Context context) {
         directory = new File(context.getFilesDir(), "epg-cache"); directory.mkdirs();
@@ -36,6 +40,10 @@ public final class SourceCache {
     public Download fetch(String address) throws Exception {
         if (pending.size() >= 2) throw new IOException("EPG cache is busy");
         URL url = new URL(address); String key = hash(address);
+        // Revalidate an existing cache with the server's validators instead of
+        // downloading up to 64 MiB again when the guide has not changed.
+        File existing = new File(directory, key + ".xml"), meta = new File(directory, key + ".meta");
+        String[] validators = existing.isFile() && meta.isFile() ? readValidators(meta) : new String[] { null, null };
         long deadline = SystemClock.elapsedRealtime() + 60000;
         for (int redirect = 0; redirect <= 5; redirect++) {
             if (!url.getProtocol().equals("https") && !url.getProtocol().equals("http")) throw new IOException("Unsupported source protocol");
@@ -47,9 +55,15 @@ public final class SourceCache {
             connection.setRequestProperty("User-Agent", "TCLVPlayer/1.3 Android");
             connection.setRequestProperty("Accept-Encoding", "identity");
             connection.setRequestProperty("Cache-Control", "no-cache"); connection.setUseCaches(false);
+            if (validators[0] != null) connection.setRequestProperty("If-None-Match", validators[0]);
+            if (validators[1] != null) connection.setRequestProperty("If-Modified-Since", validators[1]);
             File temp = null;
             try {
                 int status = connection.getResponseCode();
+                if (status == 304 && existing.isFile()) {
+                    Download result = new Download(UUID.randomUUID().toString(), key, existing, true, validators[0], validators[1]);
+                    pending.put(result.id, result); return result;
+                }
                 if (status >= 300 && status < 400) {
                     String next = connection.getHeaderField("Location");
                     if (next == null) throw new IOException("HTTP " + status);
@@ -83,7 +97,9 @@ public final class SourceCache {
                         }
                     }
                 }
-                Download result = new Download(UUID.randomUUID().toString(), key, temp); pending.put(result.id, result); return result;
+                Download result = new Download(UUID.randomUUID().toString(), key, temp, false,
+                    connection.getHeaderField("ETag"), connection.getHeaderField("Last-Modified"));
+                pending.put(result.id, result); return result;
             } catch (Exception error) { if (temp != null) temp.delete(); throw error; }
             finally { connection.disconnect(); }
         }
@@ -92,15 +108,34 @@ public final class SourceCache {
     public void commit(String id) throws IOException {
         Download item = pending.remove(id); if (item == null) throw new IOException("Download has expired");
         File destination = new File(directory, item.key + ".xml");
+        if (item.notModified) { destination.setLastModified(System.currentTimeMillis()); return; }
         if (!item.file.renameTo(destination)) { item.file.delete(); throw new IOException("Could not save EPG cache"); }
+        writeValidators(new File(directory, item.key + ".meta"), item.etag, item.lastModified);
         File[] files = directory.listFiles((dir, name) -> name.endsWith(".xml"));
         if (files == null) return;
         Arrays.sort(files, Comparator.comparingLong(File::lastModified));
         long size = 0; for (File file : files) size += file.length();
-        for (File file : files) if (size > 256L * 1024 * 1024 && !file.equals(destination)) { long length = file.length(); if (file.delete()) size -= length; }
+        for (File file : files) if (size > 256L * 1024 * 1024 && !file.equals(destination)) {
+            long length = file.length();
+            if (file.delete()) { size -= length; new File(directory, file.getName().replace(".xml", ".meta")).delete(); }
+        }
     }
-    public void discard(String id) { Download item = pending.remove(id); if (item != null) item.file.delete(); }
-    public void close() { for (Download item : pending.values()) item.file.delete(); pending.clear(); }
+    public void discard(String id) { Download item = pending.remove(id); if (item != null && !item.notModified) item.file.delete(); }
+    public void close() { for (Download item : pending.values()) if (!item.notModified) item.file.delete(); pending.clear(); }
+    private static String[] readValidators(File meta) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(meta), StandardCharsets.UTF_8))) {
+            String etag = reader.readLine(), modified = reader.readLine();
+            return new String[] { etag == null || etag.isEmpty() ? null : etag, modified == null || modified.isEmpty() ? null : modified };
+        } catch (IOException ignored) { return new String[] { null, null }; }
+    }
+    private static void writeValidators(File meta, String etag, String lastModified) {
+        if (etag == null && lastModified == null) { meta.delete(); return; }
+        // Header values are single-line; anything else is not stored.
+        if ((etag != null && etag.contains("\n")) || (lastModified != null && lastModified.contains("\n"))) { meta.delete(); return; }
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(meta), StandardCharsets.UTF_8)) {
+            writer.write((etag == null ? "" : etag) + "\n" + (lastModified == null ? "" : lastModified) + "\n");
+        } catch (IOException ignored) { meta.delete(); }
+    }
     private static String hash(String text) throws Exception {
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
         StringBuilder key = new StringBuilder(); for (byte value : digest) key.append(String.format(Locale.ROOT, "%02x", value & 255)); return key.toString();

@@ -28,6 +28,7 @@
     "test:bridge-browser": "node tests/bridge-browser.cjs",
     "test:relay-browser": "node tests/relay-browser.cjs",
     "test:performance": "node tests/performance.cjs",
+    "release": "node scripts/release.mjs",
     "check": "node scripts/version-check.mjs && npm run privacy:check && npm run lint && npm test"
   },
   "build": {
