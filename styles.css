@@ -2447,3 +2447,203 @@ html[data-platform="android"] .program { transition: none; }
 .quality-control.settings-quality { position: static; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .quality-control.settings-quality::before { content: attr(data-label); font-size: 13px; }
 .quality-control.native-quality select { min-width: 112px; height: 40px; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Fluent 2 skin (Microsoft 365 UI kit patterns) — shared by Windows, web and
+   Android. Colours are unchanged (warm orange accent on the dark neutrals);
+   only typography, geometry, elevation, materials and control states follow
+   Fluent: Segoe UI, 4px controls / 8px surfaces, 1px strokes, layered
+   shadows, acrylic overlays, a neutral focus stroke and a pill selection
+   indicator. Row heights stay as before (channel/guide virtualisation).
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-xs: 4px;
+  --topbar-h: 48px;
+  --control-h: 32px;
+  --stroke: rgba(255, 255, 255, 0.0837);
+  --stroke-strong: rgba(255, 255, 255, 0.14);
+  --subtle-hover: rgba(255, 255, 255, 0.06);
+  --subtle-press: rgba(255, 255, 255, 0.04);
+  --layer: #1c1c20;
+  --layer-alt: #232328;
+  --acrylic: rgba(32, 32, 36, 0.86);
+  --shadow-2: 0 0 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-8: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28);
+  --shadow-16: 0 0 2px rgba(0, 0, 0, 0.24), 0 8px 16px rgba(0, 0, 0, 0.28);
+  --shadow-28: 0 0 8px rgba(0, 0, 0, 0.24), 0 14px 28px rgba(0, 0, 0, 0.28);
+  --shadow-64: 0 0 8px rgba(0, 0, 0, 0.24), 0 32px 64px rgba(0, 0, 0, 0.28);
+  --focus-stroke: #ffffff;
+  --fluent-ease: cubic-bezier(0.33, 0, 0.1, 1);
+}
+html, body { font-family: var(--font-ui); letter-spacing: 0; }
+h1, h2, h3, .switch-overlay h2, .program-detail-card h3 { font-family: var(--font-display); letter-spacing: 0; }
+
+/* Fluent focus: a neutral 2px stroke, visible on every background (TV, D-pad). */
+.icon-button:focus-visible, .epg-toggle:focus-visible, .epg-nav-btn:focus-visible, .program-info-button:focus-visible,
+.settings-toolbar-btn:focus-visible, .lock-unlock-btn:focus-visible, .fav-action:focus-visible, .field-row button:focus-visible,
+.file-button:focus-within, .empty-action:focus-visible, .message-actions button:focus-visible, .program-detail-watch:focus-visible,
+.stage-fullscreen:focus-visible, .custom-select-option:focus-visible, .catchup-hour:focus-visible {
+  outline: 2px solid var(--focus-stroke); outline-offset: 1px; box-shadow: none;
+}
+.channel-card:focus-visible { box-shadow: none; outline: 2px solid var(--focus-stroke); outline-offset: -2px; }
+.epg-guide .program:focus-visible { box-shadow: none; outline: 2px solid var(--focus-stroke); outline-offset: -2px; }
+
+/* ── Title bar ───────────────────────────────────────────────────────────── */
+.topbar {
+  height: var(--topbar-h); padding: 0 8px 0 12px; gap: 8px;
+  background: var(--md-surface-container); border-bottom: 1px solid var(--stroke); box-shadow: none;
+}
+.brand { gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 6px; font-size: 10px; letter-spacing: 0.02em;
+  background: var(--accent); box-shadow: none;
+}
+.brand > div:not(.brand-mark) { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand h1 { font-size: 14px; font-weight: 600; }
+.brand p { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { gap: 4px; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+button { border-radius: var(--radius-sm); transition: background-color 0.1s var(--fluent-ease), border-color 0.1s var(--fluent-ease), color 0.1s var(--fluent-ease); }
+.icon-button {
+  width: var(--control-h); height: var(--control-h); border-radius: var(--radius-sm);
+  background: transparent; border: 1px solid transparent; color: var(--text-secondary); box-shadow: none;
+}
+.icon-button:hover { background: var(--subtle-hover); color: var(--text); }
+.icon-button:active { background: var(--subtle-press); transform: none; }
+.icon-button svg { width: 18px; height: 18px; }
+.epg-toggle {
+  height: var(--control-h); padding: 0 12px; border-radius: var(--radius-sm);
+  background: var(--layer-alt); border: 1px solid var(--stroke); color: var(--text); font-weight: 600; font-size: 13px; letter-spacing: 0;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+.epg-toggle:hover { background: var(--md-surface-container-high); }
+.epg-toggle.active, .epg-toggle[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: #fff; }
+.btn-primary, .field-row button, .empty-action, .program-detail-watch, .message-actions button {
+  height: var(--control-h); padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid transparent;
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+.btn-primary:hover, .field-row button:hover, .empty-action:hover, .program-detail-watch:hover, .message-actions button:hover { background: var(--accent-hover); }
+.btn-primary:active, .field-row button:active, .empty-action:active, .program-detail-watch:active { background: #c45e30; transform: none; }
+.message-actions button + button, .file-button {
+  background: var(--layer-alt); border: 1px solid var(--stroke); color: var(--text); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+.message-actions button + button:hover, .file-button:hover { background: var(--md-surface-container-high); }
+.file-button { height: var(--control-h); border-radius: var(--radius-sm); font-weight: 600; }
+.empty-action { height: 36px; padding: 0 16px; }
+.program-detail-watch { height: 36px; }
+
+/* ── Inputs and dropdowns: 4px radius, accent underline on focus ────────── */
+input, select, .custom-select-button {
+  height: var(--control-h); border-radius: var(--radius-sm); font-size: 14px;
+  background: var(--layer-alt); border: 1px solid var(--stroke); border-bottom-color: rgba(255, 255, 255, 0.24);
+}
+input:hover, .custom-select-button:hover { background: var(--md-surface-container-high); }
+input:focus, select:focus, .custom-select-button:focus-visible, .custom-select.open .custom-select-button {
+  border-color: var(--stroke); border-bottom-color: var(--accent); box-shadow: inset 0 -1px 0 var(--accent); background: var(--md-surface-container-low); outline: none;
+}
+input[type="checkbox"] { height: 20px; border-radius: var(--radius-sm); }
+.custom-select-menu { border-radius: var(--radius); border: 1px solid var(--stroke); background: var(--acrylic); backdrop-filter: blur(30px) saturate(125%); -webkit-backdrop-filter: blur(30px) saturate(125%); box-shadow: var(--shadow-16); padding: 4px; }
+.custom-select-option { border-radius: var(--radius-sm); position: relative; }
+.custom-select-option[aria-selected="true"] { background: var(--subtle-hover); color: var(--text); }
+.custom-select-option[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--accent); }
+.epg-search { height: var(--control-h); border-radius: var(--radius-sm); }
+
+/* ── Channel list: Fluent navigation items with a pill indicator ─────────── */
+.sidebar { background: var(--md-surface-container-low); border-right: 1px solid var(--stroke); }
+.channel-card { border-radius: var(--radius-sm); }
+.channel-card:hover { background: var(--subtle-hover); }
+.channel-card.active { background: rgba(255, 255, 255, 0.07); box-shadow: none; }
+.channel-card.active::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 20px; margin-top: -14px;
+  border-radius: 2px; background: var(--accent);
+}
+.channel-logo { border-radius: var(--radius-sm); }
+.channel-text h3 { font-weight: 600; font-size: 14px; }
+.channel-text p { font-size: 12px; }
+.sidebar-toggle { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; border: 1px solid var(--stroke); border-left: 0; background: var(--layer-alt); }
+
+/* ── Settings: a Fluent drawer with card groups (Windows 11 Settings) ───── */
+.settings-panel { background: var(--md-surface-container-low); border-left: 1px solid var(--stroke); box-shadow: var(--shadow-64); }
+.settings-overlay { background: rgba(0, 0, 0, 0.4); }
+.settings-header { background: var(--md-surface-container-low); border-bottom: 0; padding: 12px 16px 8px; }
+.settings-header h2 { font-size: 20px; font-weight: 600; }
+.settings-section { border-bottom: 0; padding: 0 12px; }
+.settings-section h3 { padding: 16px 4px 6px; font-size: 14px; font-weight: 600; color: var(--text); text-transform: none; letter-spacing: 0; }
+.settings-body {
+  background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--radius);
+  padding: 12px 14px 14px; gap: 10px;
+}
+.field-label { font-size: 13px; color: var(--text-secondary); font-weight: 400; }
+.settings-hint { font-size: 12px; }
+.settings-toolbar-btn { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--layer-alt); border: 1px solid var(--stroke); }
+.settings-toolbar-btn:hover { background: var(--md-surface-container-high); }
+.source-item { background: var(--layer-alt); border: 1px solid var(--stroke); border-radius: var(--radius-sm); }
+.source-item.active { border-color: var(--stroke); background: var(--layer-alt); box-shadow: inset 3px 0 0 var(--accent); }
+.quality-control.settings-quality select { height: var(--control-h); border-radius: var(--radius-sm); }
+
+/* ── Flyouts and dialogs: acrylic surfaces with Fluent depth ─────────────── */
+.switch-overlay {
+  background: var(--acrylic); backdrop-filter: blur(30px) saturate(125%); -webkit-backdrop-filter: blur(30px) saturate(125%);
+  border: 1px solid var(--stroke-strong); border-radius: var(--radius); box-shadow: var(--shadow-28);
+  animation: fluentRise 0.25s var(--fluent-ease);
+}
+@keyframes fluentRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.switch-overlay h2 { font-size: 16px; font-weight: 600; }
+.switch-overlay p { font-size: 13px; }
+.program-info-button { border-radius: var(--radius-sm); width: var(--control-h); height: var(--control-h); background: var(--subtle-hover); border-color: var(--stroke); }
+.player-message { background: var(--acrylic); border: 1px solid var(--stroke-strong); border-radius: var(--radius); box-shadow: var(--shadow-16); font-size: 14px; }
+.program-detail-card, .catchup-modal, .pin-box {
+  border-radius: var(--radius); border: 1px solid var(--stroke-strong); box-shadow: var(--shadow-64);
+}
+.program-detail-modal, .pin-dialog { background: rgba(0, 0, 0, 0.4); }
+.catchup-hour { border-radius: var(--radius-sm); }
+
+/* ── EPG guide ───────────────────────────────────────────────────────────── */
+.guide-panel { border-top: 1px solid var(--stroke); }
+.epg-nav-btn { border-radius: var(--radius-sm); }
+.epg-guide .program { border-radius: var(--radius-sm); }
+.timeline-row { border-bottom-color: var(--stroke); }
+
+/* ── Player stage: full-screen button and stage fullscreen ──────────────── */
+.mv-slot { position: relative; }
+.stage-fullscreen {
+  position: absolute; top: 12px; right: 12px; z-index: 160;
+  width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+  border-radius: var(--radius-sm); border: 1px solid var(--stroke-strong);
+  background: var(--acrylic); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: var(--text);
+  opacity: 0; transition: opacity 0.2s var(--fluent-ease);
+}
+.stage-fullscreen svg { width: 18px; height: 18px; }
+.player-stage:hover .stage-fullscreen, .player-stage.show-chrome .stage-fullscreen, .stage-fullscreen:focus-visible { opacity: 1; }
+.player-stage:fullscreen { background: #000; width: 100vw; height: 100vh; }
+.player-stage:fullscreen .mv-slot { height: 100%; }
+.player-stage:fullscreen:not(.show-chrome) { cursor: none; }
+.player-stage:fullscreen .switch-overlay { left: 24px; right: 24px; bottom: 72px; }
+html[data-platform="android"] .stage-fullscreen { display: none; }
+
+/* ── Windows: the top bar is the title bar (Window Controls Overlay) ────── */
+html[data-platform="electron"] .topbar {
+  -webkit-app-region: drag; app-region: drag;
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px);
+}
+html[data-platform="electron"] .topbar button,
+html[data-platform="electron"] .topbar input,
+html[data-platform="electron"] .topbar select,
+html[data-platform="electron"] .topbar label { -webkit-app-region: no-drag; app-region: no-drag; }
+/* Surfaces that reach the top edge start below the caption buttons. */
+html[data-platform="electron"] .settings-panel { top: var(--topbar-h); }
+html[data-platform="electron"] .program-detail-modal { padding-top: calc(var(--topbar-h) + 12px); }
+
+/* Thin Fluent scrollbars (Windows/web). */
+* { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
+
+/* Touch and TV keep larger targets than the 32px desktop density. */
+@media (pointer: coarse) {
+  :root { --control-h: 40px; }
+  .icon-button { width: 40px; height: 40px; }
+}

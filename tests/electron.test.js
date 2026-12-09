@@ -71,6 +71,10 @@ describe('desktop boundary and external playback', () => {
     await expect(open(event, 'https://evil.example/releases/')).rejects.toThrow('Unsupported');
     await expect(open({ ...event, senderFrame: {} }, 'https://github.com/bucala/TCLVPlayer/releases/latest')).rejects.toThrow('Untrusted');
   });
+  it('hosts the window buttons in the app top bar on Windows', () => {
+    const { created } = desktop();
+    expect(created[0]).toMatchObject({ titleBarStyle: 'hidden', titleBarOverlay: { color: '#1f1f23', symbolColor: '#f5f5f7', height: 48 } });
+  });
   it('a second instance quits without opening a window', () => {
     const { electron, handlers } = desktop({ lock: false });
     expect(electron.app.quit).toHaveBeenCalled();
