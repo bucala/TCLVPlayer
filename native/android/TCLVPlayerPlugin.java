@@ -74,6 +74,13 @@ public class TCLVPlayerPlugin extends Plugin {
             connectController();
         });
     }
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable reportFailure = () -> {
+        if (controller == null || controller.getPlayerError() == null) return;
+        visible = false; if (playerView != null) playerView.setVisibility(View.GONE);
+        JSObject data = new JSObject(); data.put("error", "Stream is unavailable");
+        notifyListeners("playbackState", data);
+    };
     private void connectController() {
         SessionToken token = new SessionToken(getContext(), new ComponentName(getContext(), PlaybackService.class));
         if (controllerFuture != null) MediaController.releaseFuture(controllerFuture);
@@ -85,9 +92,13 @@ public class TCLVPlayerPlugin extends Plugin {
                 controller.addListener(new Player.Listener() {
                     @Override public void onEvents(Player player, Player.Events events) { publishState(); }
                     @Override public void onPlayerError(PlaybackException error) {
-                        visible = false; if (playerView != null) playerView.setVisibility(View.GONE);
-                        JSObject data = new JSObject(); data.put("error", "Stream is unavailable");
-                        notifyListeners("playbackState", data);
+                        // PlaybackService retries recoverable errors for ~31 s; report only
+                        // when the player is still failed after that.
+                        mainHandler.removeCallbacks(reportFailure);
+                        mainHandler.postDelayed(reportFailure, PlaybackService.isRecoverable(error.errorCode) ? 32000 : 0);
+                    }
+                    @Override public void onPlaybackStateChanged(int playbackState) {
+                        if (playbackState == Player.STATE_READY) mainHandler.removeCallbacks(reportFailure);
                     }
                 });
                 ensureView(); playerView.setPlayer(controller); visible = controller.getMediaItemCount() > 0; publishState();
@@ -153,7 +164,10 @@ public class TCLVPlayerPlugin extends Plugin {
                         if (!Arrays.asList("http", "https", "rtsp", "rtsps").contains(scheme)) continue;
                         String id = item.getString("id");
                         if (id.equals(selected)) selectedIndex = items.size();
-                        MediaItem.Builder media = new MediaItem.Builder().setMediaId(id).setUri(uri).setMediaMetadata(channelMetadata(item));
+                        MediaItem.Builder media = new MediaItem.Builder().setMediaId(id).setUri(uri).setMediaMetadata(channelMetadata(item))
+                            // Stay ~8 s behind live and adjust speed gently instead of stalling at the edge.
+                            .setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
+                                .setTargetOffsetMs(8000).setMinPlaybackSpeed(0.97f).setMaxPlaybackSpeed(1.03f).build());
                         String type = item.optString("type", "");
                         if (type.equals("hls")) media.setMimeType("application/x-mpegURL");
                         items.add(media.build());

@@ -23,7 +23,7 @@ const translations = {
     webNetworkHint: "Video ide priamo od poskytovateľa, nikdy cez Vercel. Proxy slúži len pre playlisty a EPG. Pre HTTP/CORS streamy použite lokálny proxy alebo Windows/Android aplikáciu.",
     webStreamHint: "Web neposiela video cez Vercel. Tento stream potrebuje HTTPS/CORS alebo lokálny proxy (npm run proxy). Použite prípadne Windows/Android aplikáciu.",
     sourceTooLarge: "Zdroj prekračuje 3 MiB limit Vercel proxy. Načítajte ho priamo, zo súboru, cez lokálny proxy alebo v natívnej aplikácii.",
-    tagline: "Jednoduchý IPTV prehrávač", openPlaylist: "Playlist", openEpg: "EPG", load: "Načítať", loadEpg: "Načítať EPG", guide: "Program", noChannels: "Načítajte M3U/M3U8 alebo XSPF playlist v Nastaveniach.", noEpg: "EPG ešte nie je načítané.", noProgram: "Program nie je dostupný", now: "Teraz", next: "Nasleduje", html5Notice: "HTML5 video prehrávač je aktívny. Niektoré HLS streamy (.m3u8) potrebujú natívnu podporu prehliadača.", optionalMissing: "Tento prehrávač nie je pribalený. Načítajte jeho knižnicu alebo použite HTML5.",  loadError: "Nepodarilo sa načítať zdroj.", playlistLoaded: "Playlist načítaný", epgLoaded: "EPG načítané", settingsPlayer: "Prehrávač & Jazyk", labelPlayer: "Prehrávač", labelLanguage: "Jazyk", settingsPlaylists: "Playlisty", addPlaylist: "Pridať URL", settingsEpg: "EPG zdroje", weakTvPlayerHint: "Na starších/pomalších Android TV odporúčame prehrávač \"Natívny\" — používa hardvérové dekódovanie Media3 priamo v aplikácii. Podporuje prehrávanie na pozadí a systémové ovládanie.", addEpg: "Pridať EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG zdroje importované", epgListExported: "Zoznam EPG exportovaný", epgListEmpty: "Súbor neobsahuje žiadne platné EPG riadky (Nazov = URL).", epgHint: "Všetky zdroje sa načítajú a zlúčia.", settingsNetwork: "Sieť", labelCorsProxy: "CORS proxy (len web)", corsHint: "Voliteľný vzdialený proxy prijíma URL zdroja. Predvolene sa používajú len priame spojenia a lokálny bridge.", searchEpg: "Hľadať v programe", corsNeeded: "CORS chyba — nastavte CORS proxy v Nastaveniach > Sieť.", proxyBlocked: "Proxy blokuje požiadavku. Skúste iný CORS proxy.", streamUnavailable: "Stream nie je dostupný — server odmietol pripojenie alebo je geo-blokovaný.", clickToPlay: "Kliknite na video pre spustenie prehrávania.", local: "lokálny", network: "sieťový", epgAutoDetected: "EPG zdroje automaticky detegované z playlistu", proxyChanged: "CORS proxy uložený. Znovu načítavam EPG…", qualityNative: "Natívna", labelQuality: "Kvalita videa", groupFavorites: "Obľúbené", settingsBackup: "Export / Import", backupHint: "Úplná lokálna záloha vrátane playlistov a prístupových údajov. Súbor uchovajte v súkromí.", exportSettings: "Exportovať", importSettings: "Importovať", settingsImported: "Nastavenia obnovené.", catchupAvailable: "Archív dostupný", catchupUnavailable: "Archív nie je dostupný pre tento kanál.", rtmpUnsupported: "RTMP/RTSP streamy nie sú podporované v prehliadači. Použite natívnu aplikáciu (Android/Electron).", reconnecting: "Opätovné pripájanie…", localProxyFound: "Lokálny proxy nájdený — streamy pôjdu priamo bez Vercel proxy.", locked: "Obrazovka zamknutá", unlocked: "Obrazovka odomknutá", autostartOn: "Automatický štart zapnutý", autostartOff: "Automatický štart vypnutý", channelNotFound: "Kanál neexistuje:", addFirstPlaylist: "Pridať playlist", lockControls: "Zamknúť ovládanie", channels: "Kanály", settingsLabel: "Nastavenia", closeLabel: "Zavrieť", pipLabel: "Obraz v obraze", multiviewLabel: "Viac obrazov", backgroundPlaybackLabel: "Prehrávanie na pozadí", backgroundPlaybackTitle: "Prehrávať na pozadí aj s vypnutým displejom", autostartLabel: "Automatický štart", autostartTitle: "Spustiť po štarte", toggleChannels: "Zobraziť alebo skryť kanály", guideBack: "Späť o 1,5 h", guideForward: "Dopredu o 1,5 h", zoomOut: "Oddialiť", zoomIn: "Priblížiť", unlockLabel: "Odomknúť", collapseNames: "Skryť názvy kanálov", hideChannels: "Skryť kanály", showChannels: "Zobraziť kanály", infoLabel: "Informácie", today: "Dnes", yesterday: "Včera", webHttpHint: "HTTP — priame prehrávanie bez proxy.", autostartOverlay: "Pre automatický štart povoľte TCLVPlayer v nastavení „Zobrazenie cez iné aplikácie“.", backgroundPlaybackOn: "Prehrávanie na pozadí zapnuté", backgroundPlaybackOff: "Prehrávanie na pozadí vypnuté", holdLockHint: "Podržte zámok 2 sekundy",   },
+    tagline: "Jednoduchý IPTV prehrávač", openPlaylist: "Playlist", openEpg: "EPG", load: "Načítať", loadEpg: "Načítať EPG", guide: "Program", noChannels: "Načítajte M3U/M3U8 alebo XSPF playlist v Nastaveniach.", noEpg: "EPG ešte nie je načítané.", noProgram: "Program nie je dostupný", now: "Teraz", next: "Nasleduje", html5Notice: "HTML5 video prehrávač je aktívny. Niektoré HLS streamy (.m3u8) potrebujú natívnu podporu prehliadača.", optionalMissing: "Tento prehrávač nie je pribalený. Načítajte jeho knižnicu alebo použite HTML5.",  loadError: "Nepodarilo sa načítať zdroj.", playlistLoaded: "Playlist načítaný", epgLoaded: "EPG načítané", settingsPlayer: "Prehrávač & Jazyk", labelPlayer: "Prehrávač", labelLanguage: "Jazyk", settingsPlaylists: "Playlisty", addPlaylist: "Pridať URL", settingsEpg: "EPG zdroje", weakTvPlayerHint: "Na starších/pomalších Android TV odporúčame prehrávač \"Natívny\" — používa hardvérové dekódovanie Media3 priamo v aplikácii. Podporuje prehrávanie na pozadí a systémové ovládanie.", addEpg: "Pridať EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG zdroje importované", epgListExported: "Zoznam EPG exportovaný", epgListEmpty: "Súbor neobsahuje žiadne platné EPG riadky (Nazov = URL).", epgHint: "Všetky zdroje sa načítajú a zlúčia.", settingsNetwork: "Sieť", labelCorsProxy: "CORS proxy (len web)", corsHint: "Voliteľný vzdialený proxy prijíma URL zdroja. Predvolene sa používajú len priame spojenia a lokálny bridge.", searchEpg: "Hľadať v programe", corsNeeded: "CORS chyba — nastavte CORS proxy v Nastaveniach > Sieť.", proxyBlocked: "Proxy blokuje požiadavku. Skúste iný CORS proxy.", streamUnavailable: "Stream nie je dostupný — server odmietol pripojenie alebo je geo-blokovaný.", clickToPlay: "Kliknite na video pre spustenie prehrávania.", local: "lokálny", network: "sieťový", epgAutoDetected: "EPG zdroje automaticky detegované z playlistu", proxyChanged: "CORS proxy uložený. Znovu načítavam EPG…", qualityNative: "Natívna", labelQuality: "Kvalita videa", groupFavorites: "Obľúbené", settingsBackup: "Export / Import", backupHint: "Úplná lokálna záloha vrátane playlistov a prístupových údajov. Súbor uchovajte v súkromí.", exportSettings: "Exportovať", importSettings: "Importovať", settingsImported: "Nastavenia obnovené.", catchupAvailable: "Archív dostupný", catchupUnavailable: "Archív nie je dostupný pre tento kanál.", rtmpUnsupported: "RTMP/RTSP streamy nie sú podporované v prehliadači. Použite natívnu aplikáciu (Android/Electron).", reconnecting: "Opätovné pripájanie…", localProxyFound: "Lokálny proxy nájdený — streamy pôjdu priamo bez Vercel proxy.", locked: "Obrazovka zamknutá", unlocked: "Obrazovka odomknutá", autostartOn: "Automatický štart zapnutý", autostartOff: "Automatický štart vypnutý", channelNotFound: "Kanál neexistuje:", retry: "Skúsiť znova", changePlayer: "Zmeniť prehrávač", codecUnsupported: "Tento prehliadač nevie dekódovať formát streamu (často H.265/HEVC alebo AC-3 zvuk). Skúste iný prehrávač, natívny prehrávač v aplikácii alebo VLC/mpv.", addFirstPlaylist: "Pridať playlist", lockControls: "Zamknúť ovládanie", channels: "Kanály", settingsLabel: "Nastavenia", closeLabel: "Zavrieť", pipLabel: "Obraz v obraze", multiviewLabel: "Viac obrazov", backgroundPlaybackLabel: "Prehrávanie na pozadí", backgroundPlaybackTitle: "Prehrávať na pozadí aj s vypnutým displejom", autostartLabel: "Automatický štart", autostartTitle: "Spustiť po štarte", toggleChannels: "Zobraziť alebo skryť kanály", guideBack: "Späť o 1,5 h", guideForward: "Dopredu o 1,5 h", zoomOut: "Oddialiť", zoomIn: "Priblížiť", unlockLabel: "Odomknúť", collapseNames: "Skryť názvy kanálov", hideChannels: "Skryť kanály", showChannels: "Zobraziť kanály", infoLabel: "Informácie", today: "Dnes", yesterday: "Včera", webHttpHint: "HTTP — priame prehrávanie bez proxy.", autostartOverlay: "Pre automatický štart povoľte TCLVPlayer v nastavení „Zobrazenie cez iné aplikácie“.", backgroundPlaybackOn: "Prehrávanie na pozadí zapnuté", backgroundPlaybackOff: "Prehrávanie na pozadí vypnuté", holdLockHint: "Podržte zámok 2 sekundy",   },
   en: {
     playlistInvalid: "No valid M3U/XSPF stations. Check that the link returns a playlist rather than an HTML login page.",
     epgSourceLoading: "Loading…", epgSourceReady: "Loaded", epgSourceUnmatched: "EPG loaded, but channels do not match the playlist", epgSourceOutdated: "Only old programmes — check the source and device clock", epgSourceFuture: "Only future programmes — check the device clock", epgSourceNoCurrent: "Channels matched, but no current programme — check the source and device clock", epgSourceEmpty: "XMLTV contains no programmes", epgSourceError: "Error", epgRefreshNeedsAttention: "EPG loaded; some sources have no matching current programmes. See source details.",
@@ -32,7 +32,7 @@ const translations = {
     webNetworkHint: "Video comes directly from the provider, never through Vercel. The proxy is only for playlists and EPG. For HTTP/CORS streams use the local proxy or Windows/Android app.",
     webStreamHint: "The web player never sends video through Vercel. This stream needs HTTPS/CORS or the local proxy (npm run proxy). Alternatively use the Windows/Android app.",
     sourceTooLarge: "The source exceeds the 3 MiB Vercel proxy limit. Load it directly, from a file, through the local proxy, or in the native app.",
-    tagline: "Simple IPTV player", openPlaylist: "Playlist", openEpg: "EPG", load: "Load", loadEpg: "Load EPG", guide: "Guide", noChannels: "Load an M3U/M3U8 or XSPF playlist in Settings.", noEpg: "EPG is not loaded yet.", noProgram: "Program is not available", now: "Now", next: "Next", html5Notice: "HTML5 video player is active. Some HLS streams (.m3u8) need native browser support.", optionalMissing: "This player is not bundled. Load its library or use HTML5.",  loadError: "Could not load the source.", playlistLoaded: "Playlist loaded", epgLoaded: "EPG loaded", settingsPlayer: "Player & Language", labelPlayer: "Player", labelLanguage: "Language", settingsPlaylists: "Playlists", addPlaylist: "Add URL", settingsEpg: "EPG sources", weakTvPlayerHint: "On older/slower Android TVs we recommend the \"Native\" player — it uses Media3 hardware decoding inside the app, with background playback and system media controls.", addEpg: "Add EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG sources imported", epgListExported: "EPG list exported", epgListEmpty: "The file has no valid EPG lines (Name = URL).", epgHint: "All sources are loaded and merged.", settingsNetwork: "Network", labelCorsProxy: "CORS proxy (web only)", corsHint: "An optional remote proxy receives the source URL. Direct connections and the local bridge are used by default.", searchEpg: "Search programs", corsNeeded: "CORS error — set a CORS proxy in Settings > Network.", proxyBlocked: "Proxy is blocking the request. Try a different CORS proxy.", streamUnavailable: "Stream is unavailable — server refused or geo-blocked.", clickToPlay: "Click the video to start playback.", local: "local", network: "network", epgAutoDetected: "EPG sources auto-detected from playlist", proxyChanged: "CORS proxy saved. Reloading EPG…", qualityNative: "Native", labelQuality: "Video quality", groupFavorites: "Favorites", settingsBackup: "Export / Import", backupHint: "Full local backup including playlists and access credentials. Keep the file private.", exportSettings: "Export", importSettings: "Import", settingsImported: "Settings restored.", catchupAvailable: "Archive available", catchupUnavailable: "Archive not available for this channel.", rtmpUnsupported: "RTMP/RTSP streams are not supported in the browser. Use the native app (Android/Electron).", reconnecting: "Reconnecting…", localProxyFound: "Local proxy found — streams will bypass Vercel proxy.", locked: "Screen locked", unlocked: "Screen unlocked", autostartOn: "Autostart enabled", autostartOff: "Autostart disabled", channelNotFound: "No channel number", addFirstPlaylist: "Add a playlist", lockControls: "Lock controls", channels: "Channels", settingsLabel: "Settings", closeLabel: "Close", pipLabel: "Picture-in-Picture", multiviewLabel: "Multi-view", backgroundPlaybackLabel: "Background playback", backgroundPlaybackTitle: "Keep playing in the background with the screen off", autostartLabel: "Autostart", autostartTitle: "Start on boot", toggleChannels: "Show or hide channels", guideBack: "Back 1.5 h", guideForward: "Forward 1.5 h", zoomOut: "Zoom out", zoomIn: "Zoom in", unlockLabel: "Unlock", collapseNames: "Collapse channel names", hideChannels: "Hide channels", showChannels: "Show channels", infoLabel: "Info", today: "Today", yesterday: "Yesterday", webHttpHint: "HTTP — direct playback without a proxy.", autostartOverlay: "To start on boot, allow TCLVPlayer under \"Display over other apps\".", backgroundPlaybackOn: "Background playback enabled", backgroundPlaybackOff: "Background playback disabled", holdLockHint: "Hold lock for 2 seconds",   }
+    tagline: "Simple IPTV player", openPlaylist: "Playlist", openEpg: "EPG", load: "Load", loadEpg: "Load EPG", guide: "Guide", noChannels: "Load an M3U/M3U8 or XSPF playlist in Settings.", noEpg: "EPG is not loaded yet.", noProgram: "Program is not available", now: "Now", next: "Next", html5Notice: "HTML5 video player is active. Some HLS streams (.m3u8) need native browser support.", optionalMissing: "This player is not bundled. Load its library or use HTML5.",  loadError: "Could not load the source.", playlistLoaded: "Playlist loaded", epgLoaded: "EPG loaded", settingsPlayer: "Player & Language", labelPlayer: "Player", labelLanguage: "Language", settingsPlaylists: "Playlists", addPlaylist: "Add URL", settingsEpg: "EPG sources", weakTvPlayerHint: "On older/slower Android TVs we recommend the \"Native\" player — it uses Media3 hardware decoding inside the app, with background playback and system media controls.", addEpg: "Add EPG", importEpgList: "Import EPG", exportEpgList: "Export EPG", epgListImported: "EPG sources imported", epgListExported: "EPG list exported", epgListEmpty: "The file has no valid EPG lines (Name = URL).", epgHint: "All sources are loaded and merged.", settingsNetwork: "Network", labelCorsProxy: "CORS proxy (web only)", corsHint: "An optional remote proxy receives the source URL. Direct connections and the local bridge are used by default.", searchEpg: "Search programs", corsNeeded: "CORS error — set a CORS proxy in Settings > Network.", proxyBlocked: "Proxy is blocking the request. Try a different CORS proxy.", streamUnavailable: "Stream is unavailable — server refused or geo-blocked.", clickToPlay: "Click the video to start playback.", local: "local", network: "network", epgAutoDetected: "EPG sources auto-detected from playlist", proxyChanged: "CORS proxy saved. Reloading EPG…", qualityNative: "Native", labelQuality: "Video quality", groupFavorites: "Favorites", settingsBackup: "Export / Import", backupHint: "Full local backup including playlists and access credentials. Keep the file private.", exportSettings: "Export", importSettings: "Import", settingsImported: "Settings restored.", catchupAvailable: "Archive available", catchupUnavailable: "Archive not available for this channel.", rtmpUnsupported: "RTMP/RTSP streams are not supported in the browser. Use the native app (Android/Electron).", reconnecting: "Reconnecting…", localProxyFound: "Local proxy found — streams will bypass Vercel proxy.", locked: "Screen locked", unlocked: "Screen unlocked", autostartOn: "Autostart enabled", autostartOff: "Autostart disabled", channelNotFound: "No channel number", retry: "Try again", changePlayer: "Change player", codecUnsupported: "This browser cannot decode the stream format (often H.265/HEVC or AC-3 audio). Try another player, the app's native player or VLC/mpv.", addFirstPlaylist: "Add a playlist", lockControls: "Lock controls", channels: "Channels", settingsLabel: "Settings", closeLabel: "Close", pipLabel: "Picture-in-Picture", multiviewLabel: "Multi-view", backgroundPlaybackLabel: "Background playback", backgroundPlaybackTitle: "Keep playing in the background with the screen off", autostartLabel: "Autostart", autostartTitle: "Start on boot", toggleChannels: "Show or hide channels", guideBack: "Back 1.5 h", guideForward: "Forward 1.5 h", zoomOut: "Zoom out", zoomIn: "Zoom in", unlockLabel: "Unlock", collapseNames: "Collapse channel names", hideChannels: "Hide channels", showChannels: "Show channels", infoLabel: "Info", today: "Today", yesterday: "Yesterday", webHttpHint: "HTTP — direct playback without a proxy.", autostartOverlay: "To start on boot, allow TCLVPlayer under \"Display over other apps\".", backgroundPlaybackOn: "Background playback enabled", backgroundPlaybackOff: "Background playback disabled", holdLockHint: "Hold lock for 2 seconds",   }
 };
 
 function migrateStoredSources(key, fallback) {
@@ -1438,6 +1438,17 @@ function showMessage(message, duration) {
   if (ms > 0) _messageTimer = setTimeout(hideMessage, ms);
 }
 function hideMessage() { clearTimeout(_messageTimer); dom.playerMessage.style.display = 'none'; dom.playerMessage.textContent = ''; }
+// A playback failure tells the user what they can do next instead of only text.
+function showPlaybackError(message, channel = stallRecovery.channel) {
+  showMessage(message, 0);
+  const actions = document.createElement('div'); actions.className = 'message-actions';
+  const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = t('retry');
+  // Retries the exact stream that failed (a catch-up URL stays a catch-up URL).
+  retry.addEventListener('click', () => { if (channel) { resetStallRecovery(); playChannel(channel); } });
+  const change = document.createElement('button'); change.type = 'button'; change.textContent = t('changePlayer');
+  change.addEventListener('click', () => openSettings(dom.playerSelect));
+  actions.append(retry, change); dom.playerMessage.append(actions);
+}
 function streamUrl(url) {
   if (needsProxy(url)) return proxyUrl(url);
   if (isBlockedWebStream(url)) throw new Error(t('webStreamHint'));
@@ -1446,7 +1457,9 @@ function streamUrl(url) {
 function hlsConfig(url, forceProxy) {
   var cfg = {
     enableWorker: true,
-    lowLatencyMode: true,
+    // IPTV restreams rarely use LL-HLS parts; the bookkeeping only costs CPU.
+    lowLatencyMode: false,
+    liveSyncDurationCount: 3,
     backBufferLength: 30,
     maxBufferLength: 30,
     maxMaxBufferLength: 120,
@@ -1487,11 +1500,21 @@ function tryHlsPlayback(url, forceProxy) {
   destroyHls();
   var hls = new window.Hls(hlsConfig(url, forceProxy));
   var reconnectTimer = null;
-  var reconnects = 0;
+  var reconnects = 0, mediaRecoveries = 0;
   state.hls = hls;
   hls.on(window.Hls.Events.ERROR, function(_e, data) {
     if (!data.fatal) return;
     if (state.hls !== hls) return;
+    // Decoder/buffer errors are often recoverable in place: first recover, then swap
+    // the audio codec (mis-signalled AAC/HE-AAC), before giving up.
+    if (data.type === 'mediaError' && mediaRecoveries < 2) {
+      if (mediaRecoveries++ === 1) { try { hls.swapAudioCodec(); } catch {} }
+      try { hls.recoverMediaError(); return; } catch {}
+    }
+    // Not a playlist after all (e.g. raw MPEG-TS without an extension): try mpegts.js once.
+    if (['manifestParsingError', 'levelEmptyError'].includes(data.details) && window.mpegts?.isSupported?.()) {
+      clearTimeout(reconnectTimer); destroyHls(); tryMpegtsPlayback(url); return;
+    }
     if (data.type === 'networkError' && canUseProxyFallback(url, forceProxy)) {
       clearTimeout(reconnectTimer);
       destroyHls();
@@ -1511,23 +1534,67 @@ function tryHlsPlayback(url, forceProxy) {
     destroyHls();
     dom.video.removeAttribute('src'); dom.video.load();
     setStreamStatus(state.selectedChannelId, 'error');
-    showMessage(data.type === 'networkError' ? streamErrorMsg() : t('html5Notice'), 0);
+    showPlaybackError(data.type === 'networkError' ? streamErrorMsg() : t('codecUnsupported'));
   });
   hls.loadSource(url);
   hls.attachMedia(dom.video);
   hls.on(window.Hls.Events.MANIFEST_PARSED, function() {
-    reconnects = 0;
+    reconnects = 0; mediaRecoveries = 0;
     safeAutoplay(dom.video);
     buildQualityMenu();
   });
 }
-function tryMpegtsPlayback(url) {
+function tryMpegtsPlayback(url, attempt = 0) {
   destroyHls();
   if (!window.mpegts?.isSupported()) { showMessage(t('html5Notice')); return; }
-  state.mpegtsPlayer = window.mpegts.createPlayer({ type: 'mpegts', isLive: true, url: streamUrl(url) });
-  state.mpegtsPlayer.attachMediaElement(dom.video);
-  state.mpegtsPlayer.load();
+  const player = window.mpegts.createPlayer({ type: 'mpegts', isLive: true, url: streamUrl(url) });
+  const channelId = state.selectedChannelId;
+  state.mpegtsPlayer = player;
+  // mpegts.js reports a dropped connection or a bad segment through ERROR; without a
+  // handler a live TS channel simply froze.
+  player.on?.(window.mpegts.Events?.ERROR || 'error', function(type) {
+    if (state.mpegtsPlayer !== player || state.selectedChannelId !== channelId) return;
+    if (attempt < 3) { showMessage(t('reconnecting')); setTimeout(() => { if (state.mpegtsPlayer === player) tryMpegtsPlayback(url, attempt + 1); }, 1500 * (attempt + 1)); return; }
+    destroyHls(); setStreamStatus(channelId, 'error');
+    showPlaybackError(type === window.mpegts.ErrorTypes?.MEDIA_ERROR ? t('codecUnsupported') : streamErrorMsg());
+  });
+  player.attachMediaElement(dom.video);
+  player.load();
   safeAutoplay(dom.video);
+}
+// One watchdog for the browser engines (hls.js, mpegts.js, plain <video>): a live
+// picture that stops moving while not paused is nudged to the live edge, then
+// restarted, a bounded number of times per channel.
+const stallRecovery = { channel: null, lastTime: -1, stillSince: 0, movingSince: 0, attempts: 0, timer: 0 };
+function resetStallRecovery() { stallRecovery.attempts = 0; stallRecovery.stillSince = 0; stallRecovery.movingSince = 0; stallRecovery.lastTime = -1; }
+function startStallWatchdog(channel) {
+  window.clearInterval(stallRecovery.timer);
+  stallRecovery.channel = channel; resetStallRecovery();
+  stallRecovery.timer = setInterval(checkStall, 2000);
+}
+function checkStall(now = Date.now()) {
+  const video = dom.video;
+  const channel = stallRecovery.channel;
+  if (!channel || state.selectedChannelId !== channel.id || document.hidden) return;
+  if (video.paused || video.ended || video.seeking || video.style.display === 'none' || !video.currentSrc && !video.srcObject && !state.hls && !state.mpegtsPlayer) { stallRecovery.stillSince = 0; return; }
+  if (video.currentTime !== stallRecovery.lastTime) {
+    stallRecovery.lastTime = video.currentTime; stallRecovery.stillSince = 0;
+    // A minute of steady playback earns a fresh recovery budget.
+    if (!stallRecovery.movingSince) stallRecovery.movingSince = now;
+    else if (now - stallRecovery.movingSince > 60000) stallRecovery.attempts = 0;
+    return;
+  }
+  stallRecovery.movingSince = 0;
+  if (!stallRecovery.stillSince) { stallRecovery.stillSince = now; return; }
+  if (now - stallRecovery.stillSince < 8000) return;
+  stallRecovery.stillSince = 0;
+  if (stallRecovery.attempts >= 3) return;
+  stallRecovery.attempts++;
+  showMessage(t('reconnecting'));
+  if (stallRecovery.attempts === 1 && state.hls && Number.isFinite(state.hls.liveSyncPosition)) {
+    try { video.currentTime = state.hls.liveSyncPosition; state.hls.startLoad(); return; } catch {}
+  }
+  playChannel(channel, { keepRecovery: true });
 }
 function tryFlvPlayback(url) {
   destroyHls();
@@ -1644,7 +1711,7 @@ async function playHtml5(channel) {
     var finalUrl = streamUrl(channel.url);
     dom.video.src = finalUrl;
     dom.video.addEventListener('canplay', function() { safeAutoplay(dom.video); }, { once: true });
-    dom.video.addEventListener('error', function() { showMessage(streamErrorMsg()); }, { once: true });
+    dom.video.addEventListener('error', function() { showPlaybackError(dom.video.error?.code === 4 ? t('codecUnsupported') : streamErrorMsg()); }, { once: true });
     dom.video.load();
   } catch { showMessage(t('html5Notice')); }
 }
@@ -1799,8 +1866,9 @@ function setPlayerActive(active) {
   syncAndroidPlaybackActive(active);
 }
 let playbackGeneration = 0;
-async function playChannel(channel) {
+async function playChannel(channel, options = {}) {
   const run = ++playbackGeneration;
+  if (!options.keepRecovery || stallRecovery.channel?.url !== channel.url) startStallWatchdog(channel);
   const player = state.player;
   if (!['native', 'vlc', 'mpv'].includes(player)) {
     try {

@@ -1129,6 +1129,14 @@ input[type=search] { -webkit-appearance: none; }
   z-index: 150;
 }
 
+.message-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.message-actions button {
+  font: inherit; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  background: var(--accent); color: #fff; border: 0;
+}
+.message-actions button + button { background: transparent; color: var(--text); border: 1px solid var(--muted); }
+.message-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
 /* ─── Switch Overlay — Compact bottom toast ────────────────────────────────── */
 
 .switch-overlay {

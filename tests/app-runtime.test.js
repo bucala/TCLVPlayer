@@ -192,3 +192,36 @@ describe("channel numbers", () => {
     expect(c.channelNumberOf(c.state.channels[1])).toBe(2);
   });
 });
+
+describe("stall watchdog", () => {
+  function runtime() {
+    const video = { paused: false, ended: false, seeking: false, currentTime: 10, currentSrc: "blob:x", style: {} };
+    const channel = { id: "one", url: "http://tv.example/1.m3u8" };
+    const context = vm.createContext({
+      dom: { video }, document: { hidden: false }, state: { selectedChannelId: "one", hls: null, mpegtsPlayer: null },
+      window: { clearInterval: () => {} }, setInterval: () => 1, showMessage: vi.fn(), t: key => key, playChannel: vi.fn(),
+    });
+    vm.runInContext(section("const stallRecovery =", "async function playChannel("), context);
+    context.startStallWatchdog(channel);
+    return { context, video, channel };
+  }
+  it("restarts a frozen live picture after 8 s, at most three times", () => {
+    const { context, video, channel } = runtime();
+    let now = 0;
+    const tick = () => { now += 2000; context.checkStall(now); };
+    tick(); // records the position
+    for (let i = 0; i < 40; i++) tick();
+    expect(context.playChannel).toHaveBeenCalledTimes(3);
+    expect(context.playChannel).toHaveBeenCalledWith(channel, { keepRecovery: true });
+    video.paused = true; context.playChannel.mockClear();
+    for (let i = 0; i < 10; i++) tick();
+    expect(context.playChannel).not.toHaveBeenCalled();
+  });
+  it("does nothing while the picture moves or after another channel is selected", () => {
+    const { context, video } = runtime();
+    for (let now = 2000; now < 30000; now += 2000) { video.currentTime += 2; context.checkStall(now); }
+    context.state.selectedChannelId = "two";
+    for (let now = 30000; now < 60000; now += 2000) context.checkStall(now);
+    expect(context.playChannel).not.toHaveBeenCalled();
+  });
+});
