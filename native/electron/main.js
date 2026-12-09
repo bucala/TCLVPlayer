@@ -1,7 +1,7 @@
 "use strict";
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { app, BrowserWindow, session, Menu, ipcMain, dialog, screen } = require('electron');
+const { app, BrowserWindow, session, Menu, ipcMain, dialog, screen, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const WEB_ROOT = path.resolve(__dirname, '../../dist/web');
@@ -90,6 +90,12 @@ ipcMain.handle('set-always-on-top', async (event, enabled) => {
   if (!trusted(event)) throw new Error('Untrusted caller');
   mainWindow.setAlwaysOnTop(enabled === true, 'floating');
   return mainWindow.isAlwaysOnTop();
+});
+// Only this project's GitHub release pages may be opened (update notice).
+ipcMain.handle('open-release-page', async (event, url) => {
+  if (!trusted(event)) throw new Error('Untrusted caller');
+  if (typeof url !== 'string' || !url.startsWith('https://github.com/bucala/TCLVPlayer/releases/')) throw new Error('Unsupported URL');
+  await shell.openExternal(url);
 });
 ipcMain.handle('get-always-on-top', async event => { if (!trusted(event)) throw new Error('Untrusted caller'); return mainWindow.isAlwaysOnTop(); });
 ipcMain.handle('stop-external-player', async event => { if (!trusted(event)) throw new Error('Untrusted caller'); for (const child of players.values()) child.kill(); players.clear(); });

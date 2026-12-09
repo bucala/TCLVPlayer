@@ -17,7 +17,7 @@ function desktop({ env = { TCLV_VLC_PATH: 'C:/Players/vlc.exe' }, fs = { statSyn
   const spawn = vi.fn().mockImplementation(() => child);
   const session = { setPermissionRequestHandler: vi.fn(), setPermissionCheckHandler: vi.fn(), webRequest: { onBeforeSendHeaders: vi.fn(), onHeadersReceived: vi.fn() } };
   const electron = { app: { commandLine: { appendSwitch: vi.fn() }, requestSingleInstanceLock: () => lock, getPath: () => 'C:/Users/fixture/AppData/TCLVPlayer', whenReady: () => ({ then: fn => fn() }), on: vi.fn(), quit: vi.fn() },
-    BrowserWindow: function(options) { created.push(options); return window; }, screen: { getAllDisplays: () => displays }, session: { defaultSession: session }, Menu: { setApplicationMenu: vi.fn() }, ipcMain: { handle: (name, handler) => handlers.set(name, handler) }, dialog: {} };
+    BrowserWindow: function(options) { created.push(options); return window; }, screen: { getAllDisplays: () => displays }, shell: { openExternal: vi.fn() }, session: { defaultSession: session }, Menu: { setApplicationMenu: vi.fn() }, ipcMain: { handle: (name, handler) => handlers.set(name, handler) }, dialog: {} };
   vm.runInNewContext(source, { __dirname: fileURLToPath(new URL('../native/electron/', import.meta.url)), process: { platform: 'win32', env }, URL, require: name => name === 'electron' ? electron : name === 'node:child_process' ? { spawn } : name === 'node:fs' ? fs : require(name) });
   const event = { sender: web, senderFrame: web.mainFrame };
   return { handlers, event, web, window, child, spawn, session, electron, created, fs };
@@ -62,6 +62,14 @@ describe('desktop boundary and external playback', () => {
     expect(JSON.parse(fs.writeFileSync.mock.calls[0][1])).toEqual({ x: 10, y: 20, width: 1000, height: 700, maximized: false, alwaysOnTop: false });
     await expect(handlers.get('set-always-on-top')({ ...event, senderFrame: {} }, true)).rejects.toThrow('Untrusted');
     await expect(handlers.get('set-always-on-top')(event, true)).resolves.toBe(true);
+  });
+  it('opens only this project\'s release pages', async () => {
+    const { handlers, event, electron } = desktop();
+    const open = handlers.get('open-release-page');
+    await open(event, 'https://github.com/bucala/TCLVPlayer/releases/tag/v1.5.0');
+    expect(electron.shell.openExternal).toHaveBeenCalledWith('https://github.com/bucala/TCLVPlayer/releases/tag/v1.5.0');
+    await expect(open(event, 'https://evil.example/releases/')).rejects.toThrow('Unsupported');
+    await expect(open({ ...event, senderFrame: {} }, 'https://github.com/bucala/TCLVPlayer/releases/latest')).rejects.toThrow('Untrusted');
   });
   it('a second instance quits without opening a window', () => {
     const { electron, handlers } = desktop({ lock: false });

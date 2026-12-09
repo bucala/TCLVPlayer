@@ -527,6 +527,17 @@ public class TCLVPlayerPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Update notice: opens only this project's GitHub release pages in the browser. */
+    @PluginMethod
+    public void openReleasePage(PluginCall call) {
+        String url = call.getString("url", "");
+        if (!url.startsWith("https://github.com/bucala/TCLVPlayer/releases/")) { call.reject("Unsupported URL"); return; }
+        try {
+            getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
+        } catch (Exception error) { call.reject("No browser available"); }
+    }
+
     @PluginMethod
     public void syncWatchNext(PluginCall call) {
         JSArray channels = call.getArray("channels");

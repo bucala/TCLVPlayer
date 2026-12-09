@@ -241,3 +241,43 @@ describe("voice channel search", () => {
     expect(context.searchChannel("").id).toBe("ct24");
   });
 });
+
+describe("update notice", () => {
+  function runtime({ installed = "1.4.0", latest = "v1.5.0", url = "https://github.com/bucala/TCLVPlayer/releases/tag/v1.5.0", store = {} } = {}) {
+    const opened = [], messages = [];
+    const appended = [];
+    const element = () => ({ append: (...nodes) => appended.push(...nodes), addEventListener(type, fn) { this.click = fn; } });
+    const context = vm.createContext({
+      document: { querySelector: () => ({ content: installed + " · abc1234 · 2026-12-09" }), createElement: element },
+      window: { TCLVNative: { openReleasePage: async page => opened.push(page) } },
+      safeGet: (key, fallback) => key in store ? store[key] : fallback, safeSet: (key, value) => { store[key] = value; },
+      fetch: vi.fn(async () => ({ ok: true, json: async () => ({ tag_name: latest, html_url: url }) })),
+      showMessage: text => messages.push(text), hideMessage: vi.fn(), t: key => key, dom: { playerMessage: element() },
+      Promise, globalThis: {},
+    });
+    vm.runInContext(section("const RELEASES_URL =", "// Favourite channels in the Google TV"), context);
+    return { context, opened, messages, appended, store };
+  }
+  it("compares semantic versions", () => {
+    const { context } = runtime();
+    expect(context.compareVersions("1.10.0", "1.9.9")).toBe(1);
+    expect(context.compareVersions("v1.4.0", "1.4.0")).toBe(0);
+    expect(context.compareVersions("1.4.0", "2.0.0")).toBe(-1);
+  });
+  it("offers a newer release once a day and opens only the project's release page", async () => {
+    const { context, opened, messages, appended, store } = runtime();
+    await context.checkForUpdate();
+    expect(messages).toEqual(["updateAvailable 1.5.0"]);
+    await appended[0].click();
+    expect(opened).toEqual(["https://github.com/bucala/TCLVPlayer/releases/tag/v1.5.0"]);
+    await context.checkForUpdate();
+    expect(context.fetch).toHaveBeenCalledTimes(1);
+    expect(Number(store["tclv.updateCheckedAt"])).toBeGreaterThan(0);
+  });
+  it("stays silent when current, disabled, or the link points elsewhere", async () => {
+    const same = runtime({ latest: "v1.4.0" }); await same.context.checkForUpdate(); expect(same.messages).toEqual([]);
+    const off = runtime({ store: { "tclv.updateCheck": "false" } }); await off.context.checkForUpdate(); expect(off.context.fetch).not.toHaveBeenCalled();
+    const odd = runtime({ url: "https://evil.example/x" }); await odd.context.checkForUpdate(); await odd.appended[0].click();
+    expect(odd.opened).toEqual(["https://github.com/bucala/TCLVPlayer/releases/latest"]);
+  });
+});
