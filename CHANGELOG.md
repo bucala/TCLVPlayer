@@ -8,6 +8,15 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ## [Unreleased]
 
+### Zmenené (vzhľad)
+
+- Nový vzhľad podľa Microsoft 365 / Fluent 2 pre Windows, web aj Android so zachovanými farbami: písmo Segoe UI, ovládacie prvky so zaoblením 4 px a plochy s 8 px, jemné 1px okraje, vrstvené tiene, akrylové panely (infopanel kanála, hlásenia, menu), neutrálny 2px rámik zamerania a zvýraznenie vybraného kanála zvislým pásikom. Nastavenia sú zoskupené do kariet ako v nastaveniach Windows 11. Dotykové a TV zariadenia si ponechávajú väčšie ovládacie prvky.
+- Windows: aplikácia nemá samostatnú systémovú titulkovú lištu; tlačidlá minimalizovať/maximalizovať/zavrieť sú priamo v hornej lište aplikácie a lišta slúži na presúvanie okna.
+
+### Opravené (vzhľad)
+
+- Celá obrazovka sa týka celej plochy prehrávača, nie samotného videa: prepnutie kanála (PgUp/PgDn, Channel ±, číslice) ju už nezruší a zobrazí infopanel s EPG. Prepína sa tlačidlom v rohu videa, dvojklikom alebo klávesom F; Esc alebo Back ju ukončí.
+
 ### Pridané
 
 - Čísla kanálov z `tvg-chno` (inak poradie v playliste): číslice na ovládači prepnú na kanál s náhľadom názvu, Enter potvrdí, tlačidlo Last a Enter bez čísla vrátia predchádzajúci kanál. Číslo je aj v prekryve pri prepnutí.

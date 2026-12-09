@@ -100,6 +100,7 @@ Výber kvality je na všetkých platformách v Nastavenia → Prehrávač & Jazy
 | Back / Escape | Zavrie otvorený výber, dialóg alebo nastavenia, potom ďalšia úroveň UI |
 | Media Play/Pause | Pozastavenie/pokračovanie |
 | Home / End v kanáloch | Prvý/posledný kanál vrátane virtualizovaného zoznamu |
+| F / dvojklik na video | Celá obrazovka prehrávača (prepínanie kanálov ju zachová) |
 | 0–9 | Číslo kanála (z `tvg-chno`, inak poradie v playliste); po 1,5 s alebo OK prepne |
 | Last / Enter bez čísla | Predchádzajúci kanál |
 

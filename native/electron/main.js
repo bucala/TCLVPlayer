@@ -7,6 +7,9 @@ const fs = require('node:fs');
 const WEB_ROOT = path.resolve(__dirname, '../../dist/web');
 const APP_URL = pathToFileURL(path.join(WEB_ROOT, 'index.html')).href;
 const players = new Map();
+// Must match --topbar-h and the top bar background in styles.css.
+const TITLE_BAR_HEIGHT = 48;
+const TITLE_BAR_COLOR = '#1f1f23';
 const browserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36';
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // A second instance only hands focus to the first one; it must not open a window.
@@ -58,6 +61,9 @@ function createWindow() {
   Menu.setApplicationMenu(null);
   const windowState = loadWindowState();
   mainWindow = new BrowserWindow({ width: 1360, height: 820, ...windowState.bounds, minWidth: 800, minHeight: 520, alwaysOnTop: windowState.alwaysOnTop,
+    // Windows: no separate system title bar; the app's own top bar hosts the
+    // minimise/maximise/close buttons (Window Controls Overlay) and drags the window.
+    ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: { color: TITLE_BAR_COLOR, symbolColor: '#f5f5f7', height: TITLE_BAR_HEIGHT } } : {}),
     backgroundColor: '#000000', title: 'TCLVPlayer', icon: path.resolve(__dirname, '../../assets/icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false,
       sandbox: true, backgroundThrottling: false, webSecurity: true, navigateOnDragDrop: false } });

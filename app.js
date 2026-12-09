@@ -1934,6 +1934,36 @@ function askParentalPin() {
     input.focus();
   });
 }
+// ─── Fullscreen ──────────────────────────────────────────────────────────────
+// The whole player stage goes fullscreen, not the <video> element: switching
+// channels replaces the video source (which used to drop a video-element
+// fullscreen) and the channel/EPG info panel lives next to the video.
+function stageElement() { return document.querySelector('.player-stage'); }
+function isStageFullscreen() { const stage = stageElement(); return !!stage && document.fullscreenElement === stage; }
+function toggleStageFullscreen() {
+  const stage = stageElement();
+  if (!stage) return;
+  if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); return; }
+  stage.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => {});
+}
+let stageChromeTimer = 0;
+function revealStageChrome() {
+  const stage = stageElement(); if (!stage) return;
+  stage.classList.add('show-chrome'); clearTimeout(stageChromeTimer);
+  stageChromeTimer = setTimeout(() => stage.classList.remove('show-chrome'), 2500);
+}
+function initStageFullscreen() {
+  const stage = stageElement(); if (!stage) return;
+  document.getElementById('stageFullscreen')?.addEventListener('click', toggleStageFullscreen);
+  dom.video.addEventListener('dblclick', event => { event.preventDefault(); toggleStageFullscreen(); });
+  stage.addEventListener('mousemove', revealStageChrome);
+  document.addEventListener('fullscreenchange', () => {
+    // A platform that still fullscreens the bare <video> (its own control) is moved to the stage.
+    if (document.fullscreenElement === dom.video) { document.exitFullscreen().then(() => stage.requestFullscreen()).catch(() => {}); return; }
+    document.documentElement.classList.toggle('stage-fullscreen', isStageFullscreen());
+    revealStageChrome();
+  });
+}
 // ─── Sleep timer ───────────────────────────────────────────────────────────
 let sleepTimer = 0, sleepWarning = 0;
 function setSleepTimer(minutes) {
@@ -2630,6 +2660,7 @@ function handleBackStep() {
     revealLockUnlock();
     return true;
   }
+  if (isStageFullscreen()) { document.exitFullscreen().catch(() => {}); return true; }
   if (dom.catchupModal && !dom.catchupModal.hidden) { closeCatchupModal(); return true; }
   if (dom.programDetailModal && !dom.programDetailModal.hidden) {
     closeProgramDetail();
@@ -2754,6 +2785,7 @@ function handleRemoteKey(event) {
     return;
   }
   if (isTextEntryTarget(target)) return;
+  if ((key === 'f' || key === 'F') && !event.ctrlKey && !event.altKey && !event.metaKey) { consume(); toggleStageFullscreen(); return; }
   if (/^[0-9]$/.test(key) && !event.ctrlKey && !event.altKey && !event.metaKey) { consume(); if (!event.repeat) enterChannelDigit(key); return; }
   if (key === 'LastChannel' || (key === 'Enter' && digitBuffer)) { consume(); if (digitBuffer) commitChannelDigits(); else selectPreviousChannel(); return; }
   if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause') { consume(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.control(key === 'MediaPlayPause' ? 'toggle' : key === 'MediaPlay' ? 'play' : 'pause'); else if (dom.video.paused) dom.video.play().catch(() => {}); else dom.video.pause(); return; }
@@ -2897,6 +2929,7 @@ function bindEvents() {
     }
   }
   dom.autostartToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleAutostart(); });
+  initStageFullscreen();
   dom.sleepTimerSelect?.addEventListener('change', () => { setSleepTimer(Number(dom.sleepTimerSelect.value)); showMessage(Number(dom.sleepTimerSelect.value) ? t('sleepSet') + ' ' + dom.sleepTimerSelect.value + ' min' : t('sleepOff')); });
   dom.textSizeSelect?.addEventListener('change', () => applyTextSize(dom.textSizeSelect.value));
   if (dom.updateCheck) {
