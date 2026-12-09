@@ -70,11 +70,21 @@ public class TCLVPlayerPlugin extends Plugin {
     public void load() {
         fileExports = new FileExports(getContext()); sourceCache = new SourceCache(getContext());
         getActivity().runOnUiThread(() -> {
-            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).setNativePlayer(this);
+            if (getActivity() instanceof MainActivity) {
+                MainActivity activity = (MainActivity) getActivity();
+                activity.setNativePlayer(this);
+                String link = activity.consumeChannelLink();
+                if (link != null) openChannelLink(link);
+            }
             connectController();
         });
     }
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    /** Kept until the web app attaches its listener, so a cold start still opens the channel. */
+    void openChannelLink(String channel) {
+        JSObject data = new JSObject(); data.put("channel", channel);
+        notifyListeners("openChannel", data, true);
+    }
     private final Runnable reportFailure = () -> {
         if (controller == null || controller.getPlayerError() == null) return;
         visible = false; if (playerView != null) playerView.setVisibility(View.GONE);

@@ -69,6 +69,10 @@ manifest = manifest.replace(
     if (!(/android:banner=/.test(attrs))) {
       attrs += ' android:banner="@drawable/tv_banner"';
     }
+    if (!(/android:enableOnBackInvokedCallback=/.test(attrs))) {
+      // Predictive back (Android 14+); MainActivity already uses OnBackPressedDispatcher.
+      attrs += ' android:enableOnBackInvokedCallback="true"';
+    }
     if (!(/android:theme=/.test(attrs))) {
       attrs += ' android:theme="@style/AppTheme"';
     }
@@ -83,6 +87,15 @@ if (!manifest.includes("android.intent.category.LEANBACK_LAUNCHER")) {
     /(<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?)(\s*<\/activity>)/,
     (match, activityBody, closeTag) =>
       `${activityBody}\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />\n            </intent-filter>\n${closeTag}`,
+  );
+}
+
+if (!manifest.includes('android:scheme="tclvplayer"')) {
+  // tclvplayer://channel/<id or number> opens a channel (shortcuts, Assistant, Watch Next).
+  manifest = manifest.replace(
+    /(<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?)(\s*<\/activity>)/,
+    (match, activityBody, closeTag) =>
+      `${activityBody}\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="tclvplayer" android:host="channel" />\n            </intent-filter>\n${closeTag}`,
   );
 }
 

@@ -2,6 +2,11 @@ package sk.tclv.player;
 
 import android.app.UiModeManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.app.PictureInPictureParams;
+import android.net.Uri;
+import android.util.Rational;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
@@ -53,6 +58,44 @@ public class MainActivity extends BridgeActivity {
             ignored -> safeEnableImmersiveFullscreen()
         );
         getWindow().getDecorView().post(this::safeEnableImmersiveFullscreen);
+        handleChannelLink(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleChannelLink(intent);
+    }
+
+    /** tclvplayer://channel/<id or number>: opens that channel once the playlist is loaded. */
+    private void handleChannelLink(Intent intent) {
+        Uri data = intent == null ? null : intent.getData();
+        if (data == null || !"tclvplayer".equals(data.getScheme()) || !"channel".equals(data.getHost())) return;
+        String channel = data.getLastPathSegment();
+        if (channel == null || channel.length() > 200) return;
+        pendingChannelLink = channel;
+        if (nativePlayer != null) nativePlayer.openChannelLink(channel);
+    }
+    private String pendingChannelLink;
+    String consumeChannelLink() { String value = pendingChannelLink; pendingChannelLink = null; return value; }
+
+    private boolean pictureInPictureAvailable() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isTelevision()
+            && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+    }
+
+    // Phones and tablets: leaving the app with Home during playback continues in PiP.
+    // TVs keep the existing behaviour (background audio or stop).
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S || !playbackActive || !pictureInPictureAvailable()) return;
+        try { enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).build()); } catch (Exception ignored) { }
+    }
+
+    private void updateAutoPictureInPicture() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !pictureInPictureAvailable()) return;
+        try { setPictureInPictureParams(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).setAutoEnterEnabled(playbackActive).build()); } catch (Exception ignored) { }
     }
 
     private void safeConfigureWebView() {
@@ -224,6 +267,7 @@ public class MainActivity extends BridgeActivity {
     public void setPlaybackActive(boolean active) {
         playbackActive = active;
         applyBackgroundPlaybackMode();
+        runOnUiThread(this::updateAutoPictureInPicture);
     }
 
     private void applyBackgroundPlaybackMode() {
