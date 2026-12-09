@@ -15,10 +15,22 @@ const files = [
 
 await rm(outDir, { recursive: true, force: true });
 
+// Build provenance shown in Settings: version · short commit · date.
+const { execFileSync } = await import("node:child_process");
+const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+let commit = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "").slice(0, 7);
+if (!commit) { try { commit = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim(); } catch { commit = ""; } }
+const buildStamp = [version, /^[0-9a-f]{7}$/.test(commit) ? commit : "", new Date().toISOString().slice(0, 10)].filter(Boolean).join(" · ");
+
 for (const [source, target] of files) {
   const destination = join(outDir, target);
   await mkdir(dirname(destination), { recursive: true });
   await copyFile(source, destination);
+}
+{
+  const indexPath = join(outDir, "index.html"), html = await readFile(indexPath, "utf8");
+  if (!html.includes('<meta name="tclv-build" content="dev" />')) throw new Error("Missing build stamp placeholder");
+  await writeFile(indexPath, html.replace('<meta name="tclv-build" content="dev" />', `<meta name="tclv-build" content="${buildStamp}" />`));
 }
 
 for (const name of ['LICENSE', 'THIRDPARTY.md']) await copyFile(new URL('../' + name, import.meta.url), join(outDir, name));
@@ -97,7 +109,7 @@ if (browserBuild) {
   const minified = process.argv.includes("--no-minify") ? { code: browserApp, errors: [] } : minifySync("app.js", browserApp, { module: false, compress: true, mangle: { toplevel: false } });
   if (minified.errors?.length) throw new Error("Could not minify app.js: " + minified.errors.map(error => error.message).join("; "));
   await writeFile(join(outDir, "app.js"), minified.code);
-  const html = await readFile("index.html", "utf8");
+  const html = (await readFile("index.html", "utf8")).replace('<meta name="tclv-build" content="dev" />', `<meta name="tclv-build" content="${buildStamp}" />`);
   // WebAssembly compilation needs its own grant; the native builds keep the stricter policy.
   if (!html.includes("script-src 'self';")) throw new Error("Cannot allow WebAssembly in the browser build policy");
   await writeFile(join(outDir, "index.html"), html

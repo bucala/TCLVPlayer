@@ -8,6 +8,18 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ## [Unreleased]
 
+### Pridané
+
+- Čísla kanálov z `tvg-chno` (inak poradie v playliste): číslice na ovládači prepnú na kanál s náhľadom názvu, Enter potvrdí, tlačidlo Last a Enter bez čísla vrátia predchádzajúci kanál. Číslo je aj v prekryve pri prepnutí.
+- Media Session v prehliadači a vo Windows: názov kanála, relácia a logo v systémovom prehľade médií, tlačidlá ďalší/predchádzajúci kanál.
+- Prvé spustenie ponúkne zaostrené tlačidlo „Pridať playlist“, ktoré otvorí nastavenia priamo na poli adresy.
+- Archív z EPG: detail relácie ponúka „Pozerať od začiatku“ / „Prehrať z archívu“ a archív zobrazuje odvysielané relácie v skutočných časoch.
+- Rodičovský zámok s PIN pre kanály a skupiny podľa slov v názve; zamknuté kanály nie sú v natívnom fronte Androidu.
+- Časovač vypnutia, nastavenie veľkosti textu pre TV a výber zvukovej stopy a titulkov pri hls.js.
+- Android: odkaz `tclvplayer://channel/<id alebo číslo>`, automatické PiP po tlačidle Home na telefóne a tablete, predictive back a nový TV banner s názvom aplikácie.
+- Windows: zapamätaná veľkosť, poloha a maximalizácia okna a prepínač „Vždy navrchu“.
+- Verzia, commit a dátum buildu v Nastaveniach; `npm run release` pripraví vydanie a release workflow berie text z CHANGELOGu.
+
 ### Bezpečnosť
 
 - Bridge akceptuje vývojové originy `localhost:3000`/`127.0.0.1:3000` iba so `TCLV_BRIDGE_DEV=1`; v produkcii ich mohol zneužiť ľubovoľný lokálny program.
@@ -21,6 +33,13 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 - Dependabot ignoruje major verzie video.js, jQuery a jPlayer, ktoré rozbíjajú build (video.js 10 nemá `dist/video.min.js`, jPlayer 2.9 volá `$.isFunction` odstránené v jQuery 4).
 
 ### Opravené
+
+- Natívny Android prehrávač už nevnucuje HLS adresám bez prípony (typické Xtream `…/user/pass/1234`), ktoré sú zvyčajne priamy MPEG-TS a predtým nehrali.
+- Prehrávanie sa samo zotaví: zamrznutý obraz po 8 s skočí na živý okraj a potom sa stream reštartuje (najviac 3× do minúty plynulého prehrávania). hls.js obnoví chyby dekódera na mieste a pri adrese, ktorá nie je playlist, skúsi mpegts.js; mpegts.js opakuje prerušené spojenie. Media3 sa po vypadnutí zo živého okna vráti na okraj a sieťové chyby opakuje s narastajúcim odstupom; chyba sa ukáže až po vyčerpaní pokusov.
+- Chyby prehrávania ponúkajú „Skúsiť znova“ a „Zmeniť prehrávač“ a pri nepodporovanom kodeku to povedia namiesto obviňovania poskytovateľa.
+- Android EPG sa pri zmene overuje cez `ETag`/`Last-Modified`; odpoveď 304 nestiahne ani nespracuje súbor znova a nezmenený program sa ani na webe znova neparsuje.
+- Web štartuje rýchlejšie: `app.js` je minifikovaný, knižnice majú verziu v adrese a ročnú cache a Video.js používa core build bez nepoužívaného HLS enginu.
+- Preklady: `aria-label` a `title` sa prekladajú, slovenské texty majú diakritiku, nepoužité kľúče sú odstránené a test stráži zhodu kľúčov.
 
 - HLS manifest s kľúčom `data:` alebo `skd:` sa v bridge aj relay už neodmieta celý; tieto URI zostávajú nezmenené.
 - Bridge aj relay rozpoznajú playlist aj vtedy, keď ho poskytovateľ označí ako video alebo HTML, a prepíšu ho.

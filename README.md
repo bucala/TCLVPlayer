@@ -100,6 +100,12 @@ Výber kvality je na všetkých platformách v Nastavenia → Prehrávač & Jazy
 | Back / Escape | Zavrie otvorený výber, dialóg alebo nastavenia, potom ďalšia úroveň UI |
 | Media Play/Pause | Pozastavenie/pokračovanie |
 | Home / End v kanáloch | Prvý/posledný kanál vrátane virtualizovaného zoznamu |
+| 0–9 | Číslo kanála (z `tvg-chno`, inak poradie v playliste); po 1,5 s alebo OK prepne |
+| Last / Enter bez čísla | Predchádzajúci kanál |
+
+Na Androide otvorí odkaz `tclvplayer://channel/<id alebo číslo>` konkrétny kanál, aj pri studenom štarte (skratky, Asistent, iné aplikácie).
+
+**Ďalšie nastavenia:** časovač vypnutia (30–120 min, minútu vopred sa pýta „Pozerať ďalej“), veľkosť textu pre TV a rodičovský zámok. Zámok žiada PIN pre kanály a skupiny, ktorých názov obsahuje zadané slová; ukladá sa len soľou hashovaný PIN, platí do reštartu aplikácie a nie je súčasťou zálohy. Je to lokálna ochrana, nie bezpečnostná hranica. Detail relácie v EPG ponúka pri kanáloch s archívom „Pozerať od začiatku“ a archív zobrazuje odvysielané relácie. Pri hls.js streamoch sa dá vybrať zvuková stopa a titulky; natívny prehrávač ich má vo vlastnom menu. Windows si pamätá veľkosť a polohu okna a v nastaveniach má prepínač „Vždy navrchu“.
 
 Nastavenia a dialógy zachytávajú fokus a zabraňujú prepínaniu kanálov v pozadí. Android posiela smerové tlačidlá jedinou cestou a neaplikuje ďalší systémový posun. Skutočné potvrdenie OK ostáva hardvérovou browser udalosťou, aby fungovali vstupné polia a výber súborov.
 
@@ -140,6 +146,8 @@ VLC a mpv sa spúšťajú cez oddelené argumenty, bez shellu. Aplikácia overuj
 Desktop má sandbox, context isolation, zakázané nové okná a cudziu navigáciu, kontrolu pôvodu IPC a obmedzené permissions. CORS úprava je obmedzená na media/XHR požiadavky okna aplikácie.
 
 ## Vydávanie Androidu
+
+Vydanie pripraví `npm run release -- patch|minor|major` (alebo `x.y.z`): zvýši verziu v `package.json` a lockfile a z `[Unreleased]` v CHANGELOGu spraví datovanú sekciu. Nič necommituje ani netaguje; po kontrole commitnite a pushnite tag `vX.Y.Z`. Release workflow použije túto sekciu ako text vydania. Verzia, commit a dátum buildu sú v spodnej časti Nastavení.
 
 `android/` je generovaný projekt. Šablóny natívneho kódu upravujte v `native/android/`. Verzia sa prenáša z `package.json`; versionCode je `major * 1000000 + minor * 1000 + patch` a rastie s vydaniami.
 

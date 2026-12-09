@@ -2946,6 +2946,9 @@ function bindEvents() {
   dom.sleepTimerSelect?.addEventListener('change', () => { setSleepTimer(Number(dom.sleepTimerSelect.value)); showMessage(Number(dom.sleepTimerSelect.value) ? t('sleepSet') + ' ' + dom.sleepTimerSelect.value + ' min' : t('sleepOff')); });
   dom.textSizeSelect?.addEventListener('change', () => applyTextSize(dom.textSizeSelect.value));
   dom.parentalSave?.addEventListener('click', () => { void saveParentalLock(); });
+  // Version, commit and build date, stamped by scripts/copy-web.mjs, so a screenshot identifies the build.
+  const buildInfo = document.getElementById('buildInfo');
+  if (buildInfo) buildInfo.textContent = 'TCLVPlayer ' + (document.querySelector('meta[name="tclv-build"]')?.content || 'dev');
   // Windows: keep the player above other windows (mini-player use).
   if (dom.onTopToggle && window.TCLVNative?.setAlwaysOnTop) {
     const showOnTop = on => { dom.onTopToggle.classList.toggle('active', on); dom.onTopToggle.setAttribute('aria-pressed', String(on)); };
