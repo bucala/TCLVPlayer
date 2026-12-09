@@ -112,6 +112,8 @@ public class TCLVPlayerPlugin extends Plugin {
         playerView.setVisibility(View.GONE);
         playerView.setControllerAutoShow(false);
         playerView.setShowNextButton(true); playerView.setShowPreviousButton(true);
+        // Subtitle tracks (DVB/WebVTT/CEA-608); audio languages are in the settings menu.
+        playerView.setShowSubtitleButton(true);
         // Web controls keep D-pad focus unless the viewer explicitly clicks video.
         playerView.setFocusable(false);
         playerView.setOnTouchListener((view, event) -> {
