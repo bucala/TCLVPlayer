@@ -528,6 +528,19 @@ public class TCLVPlayerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void syncWatchNext(PluginCall call) {
+        JSArray channels = call.getArray("channels");
+        List<WatchNext.Item> items = new ArrayList<>();
+        try {
+            for (int i = 0; channels != null && i < Math.min(WatchNext.MAX, channels.length()); i++) {
+                JSONObject item = channels.getJSONObject(i);
+                items.add(new WatchNext.Item(item.getString("id"), item.optString("name", "TCLVPlayer"), item.optString("logo", "")));
+            }
+        } catch (Exception invalid) { call.reject("Invalid channels"); return; }
+        sourceIO.execute(() -> { WatchNext.sync(getContext(), items); call.resolve(); });
+    }
+
+    @PluginMethod
     public void setTextInputFocus(PluginCall call) {
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).setTextInputFocused(Boolean.TRUE.equals(call.getBoolean("focused")));

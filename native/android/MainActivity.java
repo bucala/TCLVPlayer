@@ -69,6 +69,15 @@ public class MainActivity extends BridgeActivity {
 
     /** tclvplayer://channel/<id or number>: opens that channel once the playlist is loaded. */
     private void handleChannelLink(Intent intent) {
+        if (intent != null && "android.media.action.MEDIA_PLAY_FROM_SEARCH".equals(intent.getAction())) {
+            // Voice: "Play <channel> on TCLVPlayer". An empty query resumes the last channel.
+            String query = intent.getStringExtra(android.app.SearchManager.QUERY);
+            String link = query == null || query.trim().isEmpty() ? "search:" : "search:" + query.trim();
+            if (link.length() > 200) return;
+            pendingChannelLink = link;
+            if (nativePlayer != null) nativePlayer.openChannelLink(link);
+            return;
+        }
         Uri data = intent == null ? null : intent.getData();
         if (data == null || !"tclvplayer".equals(data.getScheme()) || !"channel".equals(data.getHost())) return;
         String channel = data.getLastPathSegment();

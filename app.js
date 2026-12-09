@@ -620,7 +620,7 @@ function filteredChannels() {
 function isFavorite(id) { return state.favorites.has(id); }
 function toggleFavorite(id) {
   if (state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
-  favoritesVersion++;
+  favoritesVersion++; syncWatchNext();
   safeSet('tclv.favorites', JSON.stringify([...state.favorites]));
   renderChannels();
 }
@@ -2331,7 +2331,7 @@ async function loadTextFromUrl(url, options = {}) {
   pendingWebSources.set(pendingKey, pending);
   try { return await pending; } finally { pendingWebSources.delete(pendingKey); }
 }
-async function loadPlaylistText(text, sourceName = '') { try { const channels = playlistChannels(text, sourceName); state.channels = channels; ++epgChannelsGeneration; const saved = safeGet('tclv.lastChannel.' + state.activePlaylistId, safeGet('tclv.lastChannel')); state.selectedChannelId = channels.some(ch => ch.id === saved) ? saved : channels[0]?.id || null; epgProgramCache.clear(); renderAll(); if (state.epgSources.length) await rebuildMergedEpg(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.refresh(); scheduleLogoIndex(); if (state.selectedChannelId) showSwitchOverlay(selectedChannel()); if (pendingChannelLink) openChannelLink(pendingChannelLink); showMessage(`${t('playlistLoaded')}: ${channels.length}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
+async function loadPlaylistText(text, sourceName = '') { try { const channels = playlistChannels(text, sourceName); state.channels = channels; ++epgChannelsGeneration; const saved = safeGet('tclv.lastChannel.' + state.activePlaylistId, safeGet('tclv.lastChannel')); state.selectedChannelId = channels.some(ch => ch.id === saved) ? saved : channels[0]?.id || null; epgProgramCache.clear(); renderAll(); if (state.epgSources.length) await rebuildMergedEpg(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.refresh(); scheduleLogoIndex(); if (state.selectedChannelId) showSwitchOverlay(selectedChannel()); if (pendingChannelLink) openChannelLink(pendingChannelLink); syncWatchNext(); showMessage(`${t('playlistLoaded')}: ${channels.length}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
 async function loadEpgText(text) { try { state.epg = parseXmlTv(text); reindexEpg(); renderAll(); showMessage(`${t('epgLoaded')}: ${state.epg.size}`); } catch (error) { showMessage(`${t('loadError')} ${error.message || ''}`); } }
 async function readFile(file) {
   const maximum = /\.json$/i.test(file.name) ? 256 * 1024 * 1024 : MAX_SOURCE_DOWNLOAD;
@@ -3076,6 +3076,32 @@ async function reloadEpgSources(options = {}) {
   })();
   try { return await epgReloadPending; } finally { epgReloadPending = null; }
 }
+function normalizeChannelName(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\b(hd|fhd|uhd|4k|sd|tv)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function searchChannel(query) {
+  // Spoken names arrive with spaces ("ct 24" for ČT24), so compare without them.
+  const wanted = normalizeChannelName(query).replace(/ /g, '');
+  if (!wanted) return selectedChannel();
+  if (/^\d+$/.test(wanted)) return channelByNumber(Number(wanted));
+  const scored = state.channels.map(channel => {
+    const name = normalizeChannelName(channel.name).replace(/ /g, '');
+    const score = name === wanted ? 3 : name.startsWith(wanted) ? 2 : name.includes(wanted) || (wanted.includes(name) && name.length > 2) ? 1 : 0;
+    return { channel, score };
+  }).filter(item => item.score).sort((a, b) => b.score - a.score || a.channel.name.length - b.channel.name.length);
+  return scored[0]?.channel || null;
+}
+// Favourite channels in the Google TV Watch Next row (Android TV only; ignored elsewhere).
+let watchNextTimer = 0;
+function syncWatchNext() {
+  if (getPlatform() !== 'android' || !window.Capacitor?.Plugins?.TCLVPlayer?.syncWatchNext) return;
+  clearTimeout(watchNextTimer);
+  watchNextTimer = setTimeout(() => {
+    const channels = state.channels.filter(channel => state.favorites.has(channel.id)).slice(0, 10).map(channel => ({
+      id: channel.id, name: channel.name, logo: normalizeLogoUrl(sanitizeLogoUrl(state.logoResolved[channelLogoCacheKey(channel)] || channel.logo)) || '' }));
+    window.Capacitor.Plugins.TCLVPlayer.syncWatchNext({ channels }).catch(() => {});
+  }, 2000);
+}
 // tclvplayer://channel/<id or number> (Android intent, launcher shortcut, Assistant link).
 let pendingChannelLink = '';
 function openChannelLink(value) {
@@ -3083,6 +3109,12 @@ function openChannelLink(value) {
   if (!key) return;
   if (!state.channels.length) { pendingChannelLink = key; return; }
   pendingChannelLink = '';
+  if (key.startsWith('search:')) {
+    // Voice search: the closest channel name; an empty query resumes the current channel.
+    const found = searchChannel(key.slice(7));
+    if (found) { selectChannel(found.id); focusSelectedChannel(); } else showMessage(t('channelNotFound') + ' ' + key.slice(7), 3000);
+    return;
+  }
   const channel = state.channels.find(ch => ch.id === key) || (/^\d+$/.test(key) ? channelByNumber(Number(key)) : null) ||
     state.channels.find(ch => ch.name.toLowerCase() === key.toLowerCase());
   if (channel) { selectChannel(channel.id); focusSelectedChannel(); } else showMessage(t('channelNotFound') + ' ' + key, 3000);

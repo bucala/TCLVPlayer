@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 const packagePath = join("android", "app", "src", "main", "java", "sk", "tclv", "player");
 const manifestPath = join("android", "app", "src", "main", "AndroidManifest.xml");
 
-const classes = ["TCLVPlayerPlugin", "MainActivity", "BootReceiver", "PlaybackService", "ChannelArtworkLoader", "FileExports", "SourceCache"];
+const classes = ["TCLVPlayerPlugin", "MainActivity", "BootReceiver", "PlaybackService", "ChannelArtworkLoader", "FileExports", "SourceCache", "WatchNext"];
 
 try {
   await access(manifestPath);
@@ -95,7 +95,7 @@ if (!manifest.includes('android:scheme="tclvplayer"')) {
   manifest = manifest.replace(
     /(<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?)(\s*<\/activity>)/,
     (match, activityBody, closeTag) =>
-      `${activityBody}\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="tclvplayer" android:host="channel" />\n            </intent-filter>\n${closeTag}`,
+      `${activityBody}\n            <intent-filter>\n                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />\n                <category android:name="android.intent.category.DEFAULT" />\n            </intent-filter>\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="tclvplayer" android:host="channel" />\n            </intent-filter>\n${closeTag}`,
   );
 }
 
@@ -156,6 +156,12 @@ if (tclvKey) {
         keyPassword System.getenv('TCLV_ANDROID_KEY_PASSWORD')
     }
     android.buildTypes.release.signingConfig = android.signingConfigs.tclvRelease
+}
+`;
+if (!gradle.includes('tclv-tvprovider')) gradle += `
+// tclv-tvprovider: favourite channels in the Google TV "Watch Next" row.
+dependencies {
+    implementation "androidx.tvprovider:tvprovider:1.0.0"
 }
 `;
 await writeFile(gradlePath, gradle);

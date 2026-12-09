@@ -225,3 +225,19 @@ describe("stall watchdog", () => {
     expect(context.playChannel).not.toHaveBeenCalled();
   });
 });
+
+describe("voice channel search", () => {
+  const channels = [{ id: "jojo", name: "JOJ HD", number: 0 }, { id: "markiza", name: "Markíza", number: 0 }, { id: "markiza-krimi", name: "Markíza Krimi", number: 0 }, { id: "ct24", name: "ČT24", number: 0 }];
+  const context = vm.createContext({ state: { channels, selectedChannelId: "ct24" } });
+  vm.runInContext(section("function channelNumberOf(", "let digitBuffer") + section("function normalizeChannelName(", "// Favourite channels in the Google TV"), context);
+  context.selectedChannel = () => channels[3];
+  it("finds a channel by spoken name, ignoring accents and HD suffixes", () => {
+    expect(context.searchChannel("markiza").id).toBe("markiza");
+    expect(context.searchChannel("Markíza krimi").id).toBe("markiza-krimi");
+    expect(context.searchChannel("joj").id).toBe("jojo");
+    expect(context.searchChannel("ct 24").id).toBe("ct24");
+    expect(context.searchChannel("discovery")).toBeNull();
+    expect(context.searchChannel("2").id).toBe("markiza");
+    expect(context.searchChannel("").id).toBe("ct24");
+  });
+});
