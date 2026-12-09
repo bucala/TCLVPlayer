@@ -358,7 +358,8 @@ public class TCLVPlayerPlugin extends Plugin {
             try {
                 SourceCache.Download item = sourceCache.fetch(call.getString("url", ""));
                 JSObject result = new JSObject(); result.put("id", item.id); result.put("key", item.key);
-                result.put("path", item.file.getAbsolutePath()); result.put("bytes", item.file.length()); call.resolve(result);
+                result.put("path", item.file.getAbsolutePath()); result.put("bytes", item.file.length());
+                result.put("notModified", item.notModified); call.resolve(result);
             } catch (Exception error) {
                 String message = String.valueOf(error.getMessage());
                 if (message.matches("HTTP \\d{3}") || message.contains("64 MiB") || message.contains("timed out")) call.reject(message);

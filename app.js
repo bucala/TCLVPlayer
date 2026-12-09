@@ -1419,7 +1419,7 @@ function ensureAsset(id, sources, style) {
 }
 function ensureScript(id, sources) { return ensureAsset(id, sources, false); }
 function ensureStyle(id, sources) { return ensureAsset(id, sources, true); }
-async function ensureVideoJs() { if (window.videojs) return; await ensureStyle('videojs-css', ['./vendor/video.js/video-js.min.css']); await ensureScript('videojs-js', ['./vendor/video.js/video.min.js']); }
+async function ensureVideoJs() { if (window.videojs) return; await ensureStyle('videojs-css', ['./vendor/video.js/video-js.min.css']); await ensureScript('videojs-js', ['./vendor/video.js/video.core.min.js']); }
 async function ensureArtPlayer() { if (window.Artplayer) return; await ensureScript('artplayer-js', ['./vendor/artplayer/artplayer.js']); }
 async function ensureHls() { if (window.Hls) return; await ensureScript('hls-js', ['./vendor/hls.js/hls.min.js']); }
 async function ensureMpegts() { if (window.mpegts) return; await ensureScript('mpegts-js', ['./vendor/mpegts.js/mpegts.js']); }
@@ -2845,6 +2845,15 @@ async function reloadEpgSources(options = {}) {
             } catch (error) { if (attempt === addresses.length - 1) throw error; }
           }
           const parsedPlaylist = epgChannelsGeneration;
+          // Unchanged guide (HTTP 304 or identical text): keep the parsed result.
+          const unchanged = source.parsed && source.parsedPlaylist === parsedPlaylist &&
+            (download ? download.notModified && source.nativeCache === download.key : typeof text === 'string' && text === source.text);
+          if (unchanged) {
+            if (download) await plugin.commitEpgSource({ id: download.id });
+            source.fetchedAt = Date.now(); source.parsedText = epgSourceVersion(source);
+            source.failures = 0; delete source.retryAt; epgSourceStatus(source, source.parsed);
+            return;
+          }
           const parsed = await parseEpgOffThread(text);
           if (!state.epgSources.includes(source)) { if (download) await plugin.discardEpgSource({ id: download.id }); return; }
           if (download) { await plugin.commitEpgSource({ id: download.id }); source.nativeCache = download.key; delete source.text; }

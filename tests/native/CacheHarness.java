@@ -59,6 +59,9 @@ public final class CacheHarness {
                     exchange.sendResponseHeaders(200, bomb.length());
                     try (OutputStream out = exchange.getResponseBody()) { Files.copy(bomb.toPath(), out); } catch (IOException ignored) {}
                     return;
+                case "/etag":
+                    if ("\"v1\"".equals(exchange.getRequestHeaders().getFirst("If-None-Match"))) { exchange.sendResponseHeaders(304, -1); exchange.close(); return; }
+                    exchange.getResponseHeaders().set("ETag", "\"v1\""); body = xml.getBytes(StandardCharsets.UTF_8); break;
                 case "/compressed": body = gzipBytes.toByteArray(); break;
                 case "/legacy": body = xml.replace("UTF-8", "windows-1250").getBytes(Charset.forName("windows-1250")); break;
                 case "/utf16": body = xml.replace("UTF-8", "UTF-16").getBytes(StandardCharsets.UTF_16); break;
@@ -77,6 +80,13 @@ public final class CacheHarness {
                 rejects(() -> cache.cached(item.key), "unavailable");
                 cache.commit(item.id); check(cache.cached(item.key).isFile(), "Commit " + path); key = item.key;
             }
+            SourceCache.Download fresh = cache.fetch(base + "/etag");
+            check(!fresh.notModified, "First download is full"); cache.commit(fresh.id);
+            SourceCache.Download revalidated = cache.fetch(base + "/etag");
+            check(revalidated.notModified && revalidated.file.equals(cache.cached(fresh.key)), "Second download revalidates with ETag");
+            cache.discard(revalidated.id); check(cache.cached(fresh.key).isFile(), "Discarding a 304 keeps the cache");
+            SourceCache.Download again = cache.fetch(base + "/etag"); cache.commit(again.id);
+            check(Files.readString(cache.cached(fresh.key).toPath()).contains("Čas"), "304 commit keeps content");
             File good = cache.cached(key); String before = Files.readString(good.toPath());
             SourceCache.Download discarded = cache.fetch(base + "/plain"); cache.discard(discarded.id);
             check(!discarded.file.exists(), "Discard unvalidated candidate");
