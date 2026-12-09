@@ -108,7 +108,7 @@ describe("ArtPlayer formats that need MSE", () => {
       state, window: { Artplayer, mpegts, Hls: { isSupported: () => true } },
       dom: { video: { pause: vi.fn(), removeAttribute: vi.fn(), load: vi.fn(), style: {} }, artPlayerHost: { style: {} } },
       getStreamType: () => type, streamUrl: url => url, showMessage: vi.fn(), t: key => key,
-      stopVideoJs: vi.fn(), stopInternalPlayers, ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
+      stopVideoJs: vi.fn(), stopInternalPlayers, toggleStageFullscreen: vi.fn(), STAGE_FULLSCREEN_ICON: '<svg></svg>', ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
     });
     vm.runInContext(section("async function playArtPlayer(", "function setPlayerActive("), context);
     return { context, created, players, mpegts, state, status, destroyHls, ensureMpegts, stopInternalPlayers };
@@ -136,7 +136,20 @@ describe("ArtPlayer formats that need MSE", () => {
     await context.playArtPlayer({ id: "one", url: "https://provider.example/movie.mp4" });
     expect(ensureMpegts).not.toHaveBeenCalled();
     expect(created[0].options.type).toBe("");
-    expect(created[0].options.customType).toBeUndefined();
+    // ArtPlayer 5.4 rejects an undefined customType; plain formats get an empty object.
+    expect(created[0].options.customType).toEqual({});
+  });
+  it("routes ArtPlayer's fullscreen to the player stage so channel changes keep it", async () => {
+    const { context, created } = runtime("hls");
+    await context.playArtPlayer({ id: "one", url: "https://provider.example/live.m3u8" });
+    const options = created[0].options;
+    expect(options.fullscreen).toBe(false);
+    expect(options.fullscreenWeb).toBe(false);
+    const control = options.controls.find(item => item.name === "stage-fullscreen");
+    control.click();
+    expect(context.toggleStageFullscreen).toHaveBeenCalledOnce();
+    created[0].handlers.get("dblclick")();
+    expect(context.toggleStageFullscreen).toHaveBeenCalledTimes(2);
   });
 });
 
