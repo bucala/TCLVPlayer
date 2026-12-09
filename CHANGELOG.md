@@ -10,6 +10,7 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ### Zmenené (vzhľad)
 
+- Nové rozloženie podľa Fluent 2 Web: vľavo navigačný panel (Kanály, Program, Obľúbené, Archív, Nastavenia), ktorý sa dá zbaliť na ikony; v hlavičke vyhľadávanie kanálov; video hore a pod ním záložky Kanály / Program. Kanály pod videom sú v mriežke (D-pad: ↑/↓ o riadok, ←/→ o kartu, ← z prvého stĺpca do navigácie). Na telefóne je navigácia pásom ikon medzi videom a zoznamom; TV a užšie okná majú navigáciu len s ikonami.
 - Nový vzhľad podľa Microsoft 365 / Fluent 2 pre Windows, web aj Android so zachovanými farbami: písmo Segoe UI, ovládacie prvky so zaoblením 4 px a plochy s 8 px, jemné 1px okraje, vrstvené tiene, akrylové panely (infopanel kanála, hlásenia, menu), neutrálny 2px rámik zamerania a zvýraznenie vybraného kanála zvislým pásikom. Nastavenia sú zoskupené do kariet ako v nastaveniach Windows 11. Dotykové a TV zariadenia si ponechávajú väčšie ovládacie prvky.
 - Windows: aplikácia nemá samostatnú systémovú titulkovú lištu; tlačidlá minimalizovať/maximalizovať/zavrieť sú priamo v hornej lište aplikácie a lišta slúži na presúvanie okna.
 

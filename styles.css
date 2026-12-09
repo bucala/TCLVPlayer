@@ -2647,3 +2647,114 @@ html[data-platform="electron"] .program-detail-modal { padding-top: calc(var(--t
   :root { --control-h: 40px; }
   .icon-button { width: 40px; height: 40px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Fluent 2 Web layout: navigation drawer │ video on top, view tabs, and the
+   channel list or the guide below. Phones keep the stacked layout.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root { --nav-w: 216px; --nav-rail-w: 56px; --lower-h: minmax(180px, 40%); }
+
+/* Header search box (Fluent SearchBox). */
+.header-search {
+  position: relative; flex: 0 1 360px; min-width: 120px; margin: 0 auto;
+}
+.header-search svg { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--text-secondary); pointer-events: none; }
+.header-search input { padding-left: 34px; height: var(--control-h); }
+
+/* Navigation drawer items (Fluent NavDrawer). */
+.nav-drawer { display: none; }
+.panel-tabs { display: none; }
+
+@media (min-width: 701px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: var(--nav-w) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto var(--lower-h);
+    grid-template-areas: "nav player" "nav tabs" "nav lower";
+  }
+  .workspace.nav-collapsed { grid-template-columns: var(--nav-rail-w) minmax(0, 1fr); }
+  .workspace > .content { display: contents; }
+  .workspace .player-stage { grid-area: player; min-height: 0; }
+  .workspace .sidebar { grid-area: lower; width: auto !important; max-height: none; border-right: 0; border-top: 1px solid var(--stroke); padding: 4px 8px 8px; }
+  .workspace .guide-panel { grid-area: lower; min-height: 0; }
+  .workspace.epg-active .sidebar { display: none; }
+  .workspace .sidebar-toggle { display: none !important; }
+  /* "CH" hides the lower panel for a larger picture. */
+  .workspace.sidebar-hidden:not(.epg-active) { grid-template-rows: minmax(0, 1fr) auto 0; }
+  .workspace.sidebar-hidden:not(.epg-active) .sidebar { display: none; }
+  .workspace.sidebar-rail .sidebar { width: auto !important; }
+  .workspace.sidebar-rail .channel-card { width: auto; min-height: 0; }
+  .workspace.sidebar-rail .channel-text, .workspace.sidebar-rail .progress-track, .workspace.sidebar-rail .fav-action { display: revert !important; }
+
+  .nav-drawer {
+    grid-area: nav; display: flex; flex-direction: column; gap: 2px; padding: 8px 6px;
+    background: var(--md-surface-container-low); border-right: 1px solid var(--stroke); overflow-y: auto; min-height: 0;
+  }
+  .nav-item {
+    position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px;
+    border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary);
+    font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; overflow: hidden;
+  }
+  .nav-item svg { width: 20px; height: 20px; flex: 0 0 20px; }
+  .nav-item:hover { background: var(--subtle-hover); color: var(--text); }
+  .nav-item[aria-current] { background: rgba(255, 255, 255, 0.07); color: var(--text); font-weight: 600; }
+  .nav-item[aria-current]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 2px; background: var(--accent); }
+  .nav-item[aria-current] svg { color: var(--accent); }
+  .nav-item:focus-visible { outline: 2px solid var(--focus-stroke); outline-offset: -2px; }
+  .nav-collapse { margin-bottom: 6px; }
+  .nav-spacer { flex: 1; }
+  .workspace.nav-collapsed .nav-item { justify-content: center; padding: 0; }
+  .workspace.nav-collapsed .nav-item span { display: none; }
+
+  /* View tabs (Fluent TabList, subtle). */
+  .panel-tabs {
+    grid-area: tabs; display: flex; gap: 4px; padding: 6px 12px 0; align-items: flex-end;
+    background: var(--md-surface-container-low); border-top: 1px solid var(--stroke);
+  }
+  .panel-tab {
+    position: relative; height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--text-secondary);
+    font-size: 14px; font-weight: 400; border-radius: var(--radius-sm);
+  }
+  .panel-tab:hover { background: var(--subtle-hover); color: var(--text); }
+  .panel-tab[aria-selected="true"] { color: var(--text); font-weight: 600; }
+  .panel-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent); }
+  .panel-tab:focus-visible { outline: 2px solid var(--focus-stroke); outline-offset: -2px; }
+  .workspace .sidebar, .workspace .guide-panel { border-top: 0; }
+
+  /* The lower channel list uses the width: logo, name, programme, progress in a row. */
+  .workspace .channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 4px; align-content: start; }
+  .workspace .channel-spacer-top, .workspace .channel-spacer-bottom, .workspace .channel-grid .empty-state { grid-column: 1 / -1; }
+}
+/* Large lists are virtualised by row; keep them to one column. */
+@media (min-width: 701px) { .workspace .channel-grid.virtual-list { grid-template-columns: 1fr; } }
+
+@media (max-width: 900px) and (min-width: 701px) {
+  .workspace { grid-template-columns: var(--nav-rail-w) minmax(0, 1fr); }
+  .nav-item { justify-content: center; padding: 0; }
+  .nav-item span { display: none; }
+}
+@media (max-width: 700px) {
+  .header-search { flex-basis: 140px; }
+}
+@media (min-width: 701px) { .workspace .guide-panel .section-title > h2 { display: none; } }
+/* Keep a focused card fully inside the lower panel (fractional grid positions). */
+@media (min-width: 701px) { .workspace .channel-grid { scroll-padding: 8px 0; } }
+/* Phones: the navigation becomes a compact icon bar between the video and the list. */
+@media (max-width: 700px) {
+  .brand h1 { display: none; }
+  .header-search { flex: 1 1 auto; margin: 0; }
+  .nav-drawer {
+    display: flex; order: 2; flex: 0 0 auto; justify-content: space-around; gap: 0; padding: 4px 4px;
+    background: var(--md-surface-container-low); border-top: 1px solid var(--stroke);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 56px; height: 48px; padding: 0 4px; border: 0; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-secondary); font-size: 11px;
+  }
+  .nav-item svg { width: 20px; height: 20px; }
+  .nav-item[aria-current] { color: var(--accent); background: rgba(255, 255, 255, 0.06); }
+  .nav-item:focus-visible { outline: 2px solid var(--focus-stroke); outline-offset: -2px; }
+  .nav-collapse, .nav-spacer { display: none; }
+  .workspace .sidebar { order: 3; }
+}

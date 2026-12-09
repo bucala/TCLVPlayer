@@ -134,7 +134,9 @@ const state = {
   lockButtonHoldTimer: 0,
   autostart: safeGet('tclv.autostart', 'false') === 'true',
   backgroundPlayback: safeGet('tclv.backgroundPlayback', 'true') === 'true',
-  favoritesFirst: safeGet('tclv.favoritesFirst', 'false') === 'true'
+  favoritesFirst: safeGet('tclv.favoritesFirst', 'false') === 'true',
+  favoritesOnly: false,
+  searchQuery: ''
 };
 
 const dom = {
@@ -586,16 +588,25 @@ function progress(program, now = new Date()) { if (!program) return 0; const tot
 function selectedChannel() { return state.channels.find((channel) => channel.id === state.selectedChannelId) || state.channels[0] || null; }
 // Display/navigation order: the playlist order, or favourites first when enabled.
 // Channel numbers and stable ids are unaffected.
-const channelOrderCache = { channels: null, version: -1, enabled: false, result: [] };
+// The navigation can also narrow the list: favourites only, or a name search.
+const channelOrderCache = { channels: null, version: -1, key: '', result: [] };
 let favoritesVersion = 0;
 function filteredChannels() {
-  const enabled = state.favoritesFirst && state.favorites.size > 0;
-  if (!enabled) return state.channels;
+  const favoritesFirst = state.favoritesFirst && state.favorites.size > 0;
+  const query = normalizeChannelName(state.searchQuery || '').replace(/ /g, '');
+  const key = [favoritesFirst, state.favoritesOnly, query].join('|');
+  if (!favoritesFirst && !state.favoritesOnly && !query) return state.channels;
   const cache = channelOrderCache;
-  if (cache.channels !== state.channels || cache.version !== favoritesVersion || !cache.enabled) {
-    const favorites = [], others = [];
-    for (const channel of state.channels) (state.favorites.has(channel.id) ? favorites : others).push(channel);
-    Object.assign(cache, { channels: state.channels, version: favoritesVersion, enabled: true, result: favorites.concat(others) });
+  if (cache.channels !== state.channels || cache.version !== favoritesVersion || cache.key !== key) {
+    let list = state.channels;
+    if (state.favoritesOnly) list = list.filter(channel => state.favorites.has(channel.id));
+    if (query) list = list.filter(channel => normalizeChannelName(channel.name).replace(/ /g, '').includes(query) || String(channelNumberOf(channel)) === query);
+    if (favoritesFirst && !state.favoritesOnly) {
+      const favorites = [], others = [];
+      for (const channel of list) (state.favorites.has(channel.id) ? favorites : others).push(channel);
+      list = favorites.concat(others);
+    }
+    Object.assign(cache, { channels: state.channels, version: favoritesVersion, key, result: list });
   }
   return cache.result;
 }
@@ -1088,6 +1099,7 @@ function renderChannels() {
   const focusClass = document.activeElement?.className;
   if (channelWindow.source !== allChannels) { channelWindow.source = allChannels; channelWindow.start = 0; dom.channelGrid.replaceChildren(); dom.channelGrid.scrollTop = 0; }
   const virtual = allChannels.length > 150;
+  dom.channelGrid.classList.toggle('virtual-list', virtual);
   const start = virtual ? Math.max(0, Math.min(channelWindow.start, allChannels.length - CHANNEL_WINDOW_SIZE)) : 0;
   channelWindow.start = start;
   const channels = virtual ? allChannels.slice(start, start + CHANNEL_WINDOW_SIZE) : allChannels;
@@ -1105,7 +1117,13 @@ function renderChannels() {
     // First run: a focusable action instead of a hint, so a TV remote can start setup.
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    const text = document.createElement('p'); text.textContent = t('noChannels');
+    const text = document.createElement('p');
+    if (state.channels.length) {
+      // Channels exist but the search or the favourites filter hides them all.
+      text.textContent = t(state.searchQuery ? 'noSearchResults' : 'favoritesEmpty');
+      empty.append(text); dom.channelGrid.append(empty); return;
+    }
+    text.textContent = t('noChannels');
     const add = document.createElement('button'); add.type = 'button'; add.className = 'empty-action'; add.textContent = t('addFirstPlaylist');
     add.addEventListener('click', () => openSettings(dom.playlistUrl));
     empty.append(text, add);
@@ -1216,10 +1234,62 @@ function toggleEpg() {
   }
   var panel = dom.guidePanel;
   if (panel) panel.hidden = !state.epgVisible;
+  syncNavigation();
   if (state.epgVisible) {
     renderGuide();
     if (getPlatform() === 'android') ensureEpgLoadedForActivePlaylist();
   }
+}
+// ─── Navigation drawer, view tabs and channel search (Fluent 2 layout) ─────
+function syncNavigation() {
+  const guide = !!state.epgVisible, favorites = !!state.favoritesOnly;
+  const mark = (id, current) => { const node = document.getElementById(id); if (!node) return; if (current) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current'); };
+  mark('navChannels', !guide && !favorites); mark('navFavorites', !guide && favorites); mark('navGuide', guide);
+  document.getElementById('navFavorites')?.setAttribute('aria-pressed', String(favorites));
+  document.getElementById('tabChannels')?.setAttribute('aria-selected', String(!guide));
+  document.getElementById('tabGuide')?.setAttribute('aria-selected', String(guide));
+}
+function showChannelList({ favoritesOnly = false } = {}) {
+  setEpgVisible(false);
+  if (!!state.favoritesOnly !== favoritesOnly) { state.favoritesOnly = favoritesOnly; channelWindow.start = 0; renderChannels(); }
+  syncNavigation();
+}
+function setNavCollapsed(collapsed) {
+  document.querySelector('.workspace')?.classList.toggle('nav-collapsed', collapsed);
+  document.getElementById('navCollapse')?.setAttribute('aria-expanded', String(!collapsed));
+  safeSet('tclv.navCollapsed', String(collapsed));
+}
+function channelGridColumns() {
+  const cards = dom.channelGrid.querySelectorAll('.channel-card');
+  if (cards.length < 2) return 1;
+  const top = cards[0].offsetTop; let columns = 0;
+  for (const card of cards) { if (card.offsetTop !== top) break; columns++; }
+  return Math.max(1, columns);
+}
+function navItems() { return [...document.querySelectorAll('.nav-drawer .nav-item')].filter(item => item.offsetParent !== null); }
+function focusNavigation() { const items = navItems(); (items.find(item => item.hasAttribute('aria-current')) || items[1] || items[0])?.focus(); }
+function initNavigation() {
+  const on = (id, handler) => document.getElementById(id)?.addEventListener('click', handler);
+  on('navCollapse', () => setNavCollapsed(!document.querySelector('.workspace')?.classList.contains('nav-collapsed')));
+  on('navChannels', () => { showChannelList(); focusSelectedChannel(); });
+  on('navFavorites', () => { showChannelList({ favoritesOnly: !state.favoritesOnly }); focusSelectedChannel(); });
+  on('navGuide', () => { setEpgVisible(true); focusGuideItem(); });
+  on('navArchive', () => {
+    const channel = selectedChannel();
+    if (channel?.catchupDays > 0) openCatchup(channel); else showMessage(t('catchupUnavailable'));
+  });
+  on('navSettings', () => openSettings());
+  on('tabChannels', () => showChannelList({ favoritesOnly: !!state.favoritesOnly }));
+  on('tabGuide', () => setEpgVisible(true));
+  const search = document.getElementById('channelSearch');
+  search?.addEventListener('input', () => { state.searchQuery = search.value.trim(); channelWindow.start = 0; if (state.epgVisible) setEpgVisible(false); renderChannels(); });
+  search?.addEventListener('keydown', event => {
+    // Enter/Down jump into the filtered list; Escape clears the search.
+    if (event.key === 'Escape' && search.value) { event.preventDefault(); event.stopPropagation(); search.value = ''; state.searchQuery = ''; renderChannels(); }
+    else if (event.key === 'Enter' || event.key === 'ArrowDown') { event.preventDefault(); event.stopPropagation(); dom.channelGrid.querySelector('.channel-card')?.focus(); }
+  });
+  setNavCollapsed(safeGet('tclv.navCollapsed', 'false') === 'true');
+  syncNavigation();
 }
 function setEpgVisible(visible) {
   if (state.epgVisible !== !!visible) toggleEpg();
@@ -2792,10 +2862,25 @@ function handleRemoteKey(event) {
   if (isGuideKey(event)) { consume(); setEpgVisible(!state.epgVisible); if (state.epgVisible) focusGuideItem(); else focusSelectedChannel(); return; }
   if (['Info', 'MediaInfo', 'ContextMenu'].includes(key)) { consume(); openCurrentProgramDetail(); return; }
   if (isChannelUpKey(event) || isChannelDownKey(event)) { consume(); selectRelativeChannel(isChannelUpKey(event) ? -1 : 1); return; }
+  if (target.closest?.('.nav-drawer')) {
+    const items = navItems(), index = items.indexOf(target);
+    if (key === 'ArrowUp' || key === 'ArrowDown') { consume(); items[Math.max(0, Math.min(items.length - 1, index + (key === 'ArrowDown' ? 1 : -1)))]?.focus(); return; }
+    if (key === 'ArrowRight') { consume(); if (state.epgVisible) focusGuideItem(); else focusSelectedChannel(); return; }
+    if (key === 'ArrowLeft') { consume(); return; }
+  }
   const card = target.closest?.('.channel-card');
   if (card) {
     const ordered = filteredChannels();
     const index = ordered.findIndex(ch => ch.id === card.dataset.channelId);
+    // In the wide multi-column list, Up/Down move by a row and Left/Right by a card.
+    const columns = channelGridColumns();
+    if (columns > 1) {
+      const column = index % columns;
+      if (key === 'ArrowDown' || key === 'ArrowUp') { consume(); const next = index + (key === 'ArrowDown' ? columns : -columns); if (next >= 0 && next < ordered.length) focusChannelIndex(next); else if (key === 'ArrowDown' && index < ordered.length - 1) focusChannelIndex(ordered.length - 1); return; }
+      if (key === 'ArrowLeft' && column > 0) { consume(); focusChannelIndex(index - 1); return; }
+      if (key === 'ArrowRight' && column < columns - 1 && index < ordered.length - 1) { consume(); focusChannelIndex(index + 1); return; }
+    }
+    if (key === 'ArrowLeft' && navItems().length) { consume(); focusNavigation(); return; }
     if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) { consume(); focusChannelIndex(key === 'Home' ? 0 : key === 'End' ? ordered.length - 1 : index + (key === 'ArrowDown' ? 1 : -1)); return; }
     if (key === 'ArrowRight') { consume(); focusTopbar(); return; }
     if (isSelectKey(event)) { consume(); if (!event.repeat) { if (target === card) selectChannel(card.dataset.channelId); else target.click(); } return; }
@@ -2930,6 +3015,7 @@ function bindEvents() {
   }
   dom.autostartToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleAutostart(); });
   initStageFullscreen();
+  initNavigation();
   dom.sleepTimerSelect?.addEventListener('change', () => { setSleepTimer(Number(dom.sleepTimerSelect.value)); showMessage(Number(dom.sleepTimerSelect.value) ? t('sleepSet') + ' ' + dom.sleepTimerSelect.value + ' min' : t('sleepOff')); });
   dom.textSizeSelect?.addEventListener('change', () => applyTextSize(dom.textSizeSelect.value));
   if (dom.updateCheck) {
