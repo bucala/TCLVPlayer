@@ -146,6 +146,7 @@ public class MainActivity extends BridgeActivity {
             case KeyEvent.KEYCODE_DPAD_LEFT: key = "ArrowLeft"; break;
             case KeyEvent.KEYCODE_DPAD_RIGHT: key = "ArrowRight"; break;
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: key = "MediaPlayPause"; break;
+            case KeyEvent.KEYCODE_LAST_CHANNEL: key = "LastChannel"; break;
             default: return super.dispatchKeyEvent(event);
         }
         WebView web = getBridge() == null ? null : getBridge().getWebView();

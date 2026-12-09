@@ -1011,6 +1011,13 @@ input[type=search] { -webkit-appearance: none; }
   text-align: center;
   line-height: 1.7;
 }
+.empty-state p { margin: 0 0 14px; }
+.empty-action {
+  font: inherit; font-weight: 600; font-size: 14px;
+  padding: 10px 18px; border-radius: 10px; cursor: pointer;
+  background: var(--accent); color: #fff; border: 0;
+}
+.empty-action:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* ─── Content Area ─────────────────────────────────────────────────────────── */
 

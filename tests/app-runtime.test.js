@@ -172,3 +172,23 @@ describe("native Android stream type", () => {
     expect(context.nativeStreamType("not a url")).toBe("unknown");
   });
 });
+
+describe("channel numbers", () => {
+  const run = channels => {
+    const context = vm.createContext({ state: { channels } });
+    vm.runInContext(section("function channelNumberOf(", "let digitBuffer"), context);
+    return context;
+  };
+  it("uses tvg-chno when the playlist provides numbers", () => {
+    const c = run([{ id: "a", number: 101 }, { id: "b", number: 7 }]);
+    expect(c.channelByNumber(7).id).toBe("b");
+    expect(c.channelByNumber(1)).toBeNull();
+    expect(c.channelNumberOf(c.state.channels[0])).toBe(101);
+  });
+  it("falls back to the playlist position", () => {
+    const c = run([{ id: "a", number: 0 }, { id: "b", number: 0 }]);
+    expect(c.channelByNumber(2).id).toBe("b");
+    expect(c.channelByNumber(3)).toBeNull();
+    expect(c.channelNumberOf(c.state.channels[1])).toBe(2);
+  });
+});
