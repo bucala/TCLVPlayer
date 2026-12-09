@@ -103,7 +103,7 @@ Výber kvality je na všetkých platformách v Nastavenia → Prehrávač & Jazy
 | 0–9 | Číslo kanála (z `tvg-chno`, inak poradie v playliste); po 1,5 s alebo OK prepne |
 | Last / Enter bez čísla | Predchádzajúci kanál |
 
-Na Androide otvorí odkaz `tclvplayer://channel/<id alebo číslo>` konkrétny kanál, aj pri studenom štarte (skratky, Asistent, iné aplikácie).
+Na Google TV / Android TV sa obľúbené kanály zobrazia v rade Watch Next a hlasový príkaz „Pusti <kanál> v TCLVPlayer“ vyberie najbližší názov. Windows a Android aplikácia raz denne pozrú najnovšie vydanie na GitHube a ponúknu stránku na stiahnutie; v nastaveniach sa to dá vypnúť. Na Androide otvorí odkaz `tclvplayer://channel/<id alebo číslo>` konkrétny kanál, aj pri studenom štarte (skratky, Asistent, iné aplikácie).
 
 **Ďalšie nastavenia:** časovač vypnutia (30–120 min, minútu vopred sa pýta „Pozerať ďalej“), veľkosť textu pre TV a rodičovský zámok. Zámok žiada PIN pre kanály a skupiny, ktorých názov obsahuje zadané slová; ukladá sa len soľou hashovaný PIN, platí do reštartu aplikácie a nie je súčasťou zálohy. Je to lokálna ochrana, nie bezpečnostná hranica. Detail relácie v EPG ponúka pri kanáloch s archívom „Pozerať od začiatku“ a archív zobrazuje odvysielané relácie. Pri hls.js streamoch sa dá vybrať zvuková stopa a titulky; natívny prehrávač ich má vo vlastnom menu. Windows si pamätá veľkosť a polohu okna a v nastaveniach má prepínač „Vždy navrchu“.
 

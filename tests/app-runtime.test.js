@@ -1,7 +1,9 @@
 /* global Event, EventTarget */
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
+const playback = createRequire(import.meta.url)("../lib/playback.js");
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 function section(first, last) {
@@ -139,8 +141,7 @@ describe("ArtPlayer formats that need MSE", () => {
 });
 
 describe("catch-up URLs", () => {
-  const context = vm.createContext({});
-  vm.runInContext(section("function buildCatchupUrl(", "function openCatchup("), context);
+  const context = playback;
   const start = new Date(2026, 11, 8, 20, 5, 0);
   const now = start.getTime() + 3600 * 1000;
   const utc = Math.floor(start.getTime() / 1000);
@@ -162,8 +163,7 @@ describe("catch-up URLs", () => {
 });
 
 describe("native Android stream type", () => {
-  const context = vm.createContext({ URL });
-  vm.runInContext(section("function nativeStreamType(", "function guessMimeType("), context);
+  const context = playback;
   it("forces HLS only for real playlists and lets Media3 sniff extensionless URLs", () => {
     expect(context.nativeStreamType("http://xt.example:8080/user/pass/1234")).toBe("unknown");
     expect(context.nativeStreamType("http://xt.example/live/user/pass/1234.m3u8")).toBe("hls");
@@ -229,7 +229,8 @@ describe("stall watchdog", () => {
 describe("voice channel search", () => {
   const channels = [{ id: "jojo", name: "JOJ HD", number: 0 }, { id: "markiza", name: "Markíza", number: 0 }, { id: "markiza-krimi", name: "Markíza Krimi", number: 0 }, { id: "ct24", name: "ČT24", number: 0 }];
   const context = vm.createContext({ state: { channels, selectedChannelId: "ct24" } });
-  vm.runInContext(section("function channelNumberOf(", "let digitBuffer") + section("function normalizeChannelName(", "// Favourite channels in the Google TV"), context);
+  context.normalizeChannelName = playback.normalizeChannelName;
+  vm.runInContext(section("function channelNumberOf(", "let digitBuffer") + section("function searchChannel(", "// Favourite channels in the Google TV"), context);
   context.selectedChannel = () => channels[3];
   it("finds a channel by spoken name, ignoring accents and HD suffixes", () => {
     expect(context.searchChannel("markiza").id).toBe("markiza");
@@ -253,7 +254,7 @@ describe("update notice", () => {
       safeGet: (key, fallback) => key in store ? store[key] : fallback, safeSet: (key, value) => { store[key] = value; },
       fetch: vi.fn(async () => ({ ok: true, json: async () => ({ tag_name: latest, html_url: url }) })),
       showMessage: text => messages.push(text), hideMessage: vi.fn(), t: key => key, dom: { playerMessage: element() },
-      Promise, globalThis: {},
+      Promise, globalThis: {}, compareVersions: playback.compareVersions,
     });
     vm.runInContext(section("const RELEASES_URL =", "// Favourite channels in the Google TV"), context);
     return { context, opened, messages, appended, store };

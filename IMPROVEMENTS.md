@@ -17,14 +17,13 @@ Podklad: celý `CHANGELOG.md` od 0.1.0 po Unreleased, aktuálny kód aplikácie 
 
 Hotové: čísla kanálov a predchádzajúci kanál, Media Session, prvé spustenie, archív z EPG, rodičovský zámok, časovač vypnutia, veľkosť textu, zvukové stopy a titulky (hls.js), odkaz na kanál a PiP na Androide, stav okna vo Windows, podmienené sťahovanie EPG, rýchlejší web build, release skript.
 
+Doplnené v ďalšom kroku: obľúbené navrchu, Watch Next na Google TV, hlasové vyhľadanie kanála, upozornenie na novú verziu (Windows/Android), R8 a AAB, číselné časy EPG, `lib/i18n.js` a `lib/playback.js`.
+
 Zostáva:
-- **Google TV Watch Next / preview kanál** (`androidx.tvprovider`) s odkazom `tclvplayer://channel/…`, ktorý už existuje.
-- **Hlasové „pusti kanál X“** cez `MEDIA_PLAY_FROM_SEARCH` v Media3 session.
-- **Automatické aktualizácie vo Windows** (`electron-updater`) — vyžadujú podpísaný build a `publish` konfiguráciu.
-- **Android release:** R8/minifikácia, AAB pre Play Store, overenie politiky pre `SYSTEM_ALERT_WINDOW`.
-- **EPG v pamäti:** časy ako čísla namiesto `Date`, uvoľnenie surového XML po uložení, recyklovanie riadkov programu namiesto prekreslenia.
-- **Rozdelenie `app.js` na moduly** (rolldown už je v projekte): preklady do JSON, úložisko a záloha, EPG, prehrávače, navigácia; testy cez importy namiesto vyrezávania textu.
-- **Obľúbené** sa ukladajú, ale zoznam ich zatiaľ nepoužíva (bod 4 vyššie).
+- **Automatická inštalácia aktualizácií vo Windows** (`electron-updater`) až po zavedení podpisovania kódu; dovtedy len upozornenie a stránka na stiahnutie.
+- **Ďalšie rozdelenie `app.js`:** úložisko a záloha, načítanie EPG/playlistov, prehrávače, navigácia; zvyšné testy cez `section()` presunúť na importy.
+- **Recyklovanie riadkov programu** namiesto prekreslenia celej mriežky.
+- **Overenie politiky Play Store** pre `SYSTEM_ALERT_WINDOW` a autoštart (prípadne samostatná varianta bez nich).
 
 Odporúčané poradie: identifikácia balíka → ručné EPG väzby → diagnostika → vyhľadávanie → zotavenie prehrávania. Overenie na reálnom zariadení má sprevádzať každú zmenu. Pri úpravách postupne oddeliť EPG, zálohy a navigáciu z veľkého `app.js`, aby ďalšia oprava jednej oblasti nepoškodila ostatné.
 

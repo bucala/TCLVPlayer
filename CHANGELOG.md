@@ -18,6 +18,10 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 - Časovač vypnutia, nastavenie veľkosti textu pre TV a výber zvukovej stopy a titulkov pri hls.js.
 - Android: odkaz `tclvplayer://channel/<id alebo číslo>`, automatické PiP po tlačidle Home na telefóne a tablete, predictive back a nový TV banner s názvom aplikácie.
 - Windows: zapamätaná veľkosť, poloha a maximalizácia okna a prepínač „Vždy navrchu“.
+- Voliteľne obľúbené kanály navrchu zoznamu (aj v programe, pri prepínaní kanálov a v natívnom fronte); čísla kanálov ostávajú podľa playlistu.
+- Google TV / Android TV: obľúbené kanály v rade Watch Next na domovskej obrazovke; hlasové „Pusti <kanál> v TCLVPlayer“ nájde najbližší názov kanála.
+- Windows a Android raz denne skontrolujú nové vydanie na GitHube a ponúknu stránku na stiahnutie (dá sa vypnúť; nič sa neinštaluje automaticky, inštalátory nie sú podpísané).
+- Android release build používa R8 a zmenšenie zdrojov; vydanie obsahuje aj Android App Bundle (`.aab`) pre Play Store.
 - Verzia, commit a dátum buildu v Nastaveniach; `npm run release` pripraví vydanie a release workflow berie text z CHANGELOGu.
 
 ### Bezpečnosť
@@ -38,6 +42,7 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 - Prehrávanie sa samo zotaví: zamrznutý obraz po 8 s skočí na živý okraj a potom sa stream reštartuje (najviac 3× do minúty plynulého prehrávania). hls.js obnoví chyby dekódera na mieste a pri adrese, ktorá nie je playlist, skúsi mpegts.js; mpegts.js opakuje prerušené spojenie. Media3 sa po vypadnutí zo živého okna vráti na okraj a sieťové chyby opakuje s narastajúcim odstupom; chyba sa ukáže až po vyčerpaní pokusov.
 - Chyby prehrávania ponúkajú „Skúsiť znova“ a „Zmeniť prehrávač“ a pri nepodporovanom kodeku to povedia namiesto obviňovania poskytovateľa.
 - Android EPG sa pri zmene overuje cez `ETag`/`Last-Modified`; odpoveď 304 nestiahne ani nespracuje súbor znova a nezmenený program sa ani na webe znova neparsuje.
+- Program (EPG) zaberá menej pamäte: časy relácií ostávajú číslami namiesto kópie s dvoma `Date` objektmi na reláciu (pri 240 000 reláciách približne 66 MB menej).
 - Web štartuje rýchlejšie: `app.js` je minifikovaný, knižnice majú verziu v adrese a ročnú cache a Video.js používa core build bez nepoužívaného HLS enginu.
 - Preklady: `aria-label` a `title` sa prekladajú, slovenské texty majú diakritiku, nepoužité kľúče sú odstránené a test stráži zhodu kľúčov.
 
@@ -53,6 +58,7 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ### Zmenené
 
+- Preklady sú v `lib/i18n.js` a čisté funkcie prehrávania (typ streamu, archív, verzie, názvy kanálov) v `lib/playback.js`; testy ich importujú priamo. Prvý krok rozdelenia `app.js`.
 - Závislosti: undici 8.14, jQuery 3.8, playwright 1.65, eslint 10.16 (Dependabot #140–#143).
 - Závislosti: hls.js 1.7.5, @hevcjs/hlsjs-plugin 0.1.15, vitest 5.1, rolldown 1.4, actions/setup-node 7.2, action-gh-release 3.0.5 (Dependabot #132–#137).
 - Závislosti: Capacitor 8.6, Electron 45, electron-builder 26.18, rolldown 1.3, actions/setup-node 7.1, actions/setup-java 6.3, action-gh-release 3.0.4 (Dependabot #121, #122, #125, #127–#129).

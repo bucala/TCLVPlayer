@@ -1,12 +1,11 @@
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 import { describe, expect, it } from "vitest";
 
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const start = app.indexOf("const translations = {");
-const end = app.indexOf("\n};", start) + 2;
-const translations = vm.runInNewContext(app.slice(start, end).replace("const translations =", "(") + ")");
+const { translations } = require("../lib/i18n.js");
 
 describe("translations", () => {
   it("has the same keys in Slovak and English", () => {
