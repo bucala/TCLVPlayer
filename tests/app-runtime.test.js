@@ -160,3 +160,15 @@ describe("catch-up URLs", () => {
     expect(build({ url: "http://tv.example/1.ts", catchupSource: "/relative?utc={utc}" })).toBeNull();
   });
 });
+
+describe("native Android stream type", () => {
+  const context = vm.createContext({ URL });
+  vm.runInContext(section("function nativeStreamType(", "function guessMimeType("), context);
+  it("forces HLS only for real playlists and lets Media3 sniff extensionless URLs", () => {
+    expect(context.nativeStreamType("http://xt.example:8080/user/pass/1234")).toBe("unknown");
+    expect(context.nativeStreamType("http://xt.example/live/user/pass/1234.m3u8")).toBe("hls");
+    expect(context.nativeStreamType("http://cdn.example/play?id=4&output=m3u8")).toBe("hls");
+    expect(context.nativeStreamType("http://cdn.example/live.ts")).toBe("ts");
+    expect(context.nativeStreamType("not a url")).toBe("unknown");
+  });
+});

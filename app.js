@@ -1365,6 +1365,18 @@ function destroyHls() {
 }
 function stopInternalPlayers() { window.TCLVNative?.stopExternal?.().catch(() => {}); globalThis.TCLVAndroidPlayer?.stop(); stopVideoJs(); stopArtPlayer(); stopJPlayer(); destroyHls(); dom.video.pause(); if (dom.qualityControl) dom.qualityControl.hidden = true; }
 function showHtmlVideo() { dom.video.style.display = 'block'; dom.artPlayerHost.style.display = 'none'; if (dom.jPlayerHost) dom.jPlayerHost.style.display = 'none'; }
+// Media3 needs an explicit HLS MIME type only for playlists it cannot recognise by
+// extension. Forcing it on extensionless Xtream URLs (http://host/user/pass/1234),
+// which are usually raw MPEG-TS, made them fail; unknown URLs are left to Media3's
+// content sniffing instead.
+function nativeStreamType(url) {
+  var raw = String(url || '');
+  var type = getStreamType(raw);
+  if (type !== 'hls') return type;
+  var parsed; try { parsed = new URL(raw); } catch { return 'unknown'; }
+  if (/\.m3u8$/i.test(parsed.pathname) || /(?:^|[?&])(?:output|type|format|ext)=(?:m3u8|hls)(?:&|$)/i.test(parsed.search)) return 'hls';
+  return 'unknown';
+}
 function getStreamType(url) {
   var raw = String(url || '');
   if (/^rtmps?:\/\//i.test(raw)) return 'rtmp';
@@ -1576,7 +1588,7 @@ async function playNativeAndroid(channel) {
       nativeQueue = queue.map(ch => {
         const metadata = ch.id === channel.id ? selected : nativeChannelMetadata(ch, Math.max(0, Math.min(48, budget)));
         if (ch.id !== channel.id) budget -= metadata.programmes.length;
-        return { ...metadata, url: ch.url, type: getStreamType(ch.url) };
+        return { ...metadata, url: ch.url, type: nativeStreamType(ch.url) };
       }); nativeQueueVersion = version;
     }
     await globalThis.TCLVAndroidPlayer.start(channel, nativeQueue, version);
