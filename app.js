@@ -554,8 +554,8 @@ function parseXmlTv(text) {
     const program = {
       channelId,
       channelName: displayNames.get(channelId) || "",
-      start: parseXmlTvDate(item.getAttribute("start")),
-      stop: parseXmlTvDate(item.getAttribute("stop")),
+      start: +parseXmlTvDate(item.getAttribute("start")) || 0,
+      stop: +parseXmlTvDate(item.getAttribute("stop")) || 0,
       title: textOf(item, "title") || t("noProgram"),
       subTitle: textOf(item, "sub-title"),
       desc: textOf(item, "desc"),
@@ -2453,7 +2453,10 @@ function parseEpgOffThread(text) {
       const job = epgJobs.get(event.data.id); if (!job) return;
       epgJobs.delete(event.data.id);
       if (event.data.error) job.reject(new Error(event.data.error));
-      else { const map = new Map(event.data.entries.map(([key, programs]) => [key, programs.map(p => ({ ...p, start: new Date(p.start), stop: new Date(p.stop) }))])); map.stats = event.data.stats; job.resolve(map); }
+      // Programme times stay epoch milliseconds: no per-programme copy and no two Date
+      // objects each (hundreds of thousands on a large guide). Formatting and arithmetic
+      // accept numbers; callers needing a Date wrap it themselves.
+      else { const map = new Map(event.data.entries); map.stats = event.data.stats; job.resolve(map); }
     };
     epgWorker.onerror = () => { for (const job of epgJobs.values()) job.reject(new Error('EPG worker failed')); epgJobs.clear(); epgWorker.terminate(); epgWorker = null; };
   }
@@ -2525,7 +2528,8 @@ async function rebuildMergedEpg() {
     await yieldToMain();
   }
   if (run !== epgGeneration || playlist !== epgChannelsGeneration) return;
-  state.epg = mergeEpgMaps(maps); reindexEpg(); renderAll(); refreshNativeMetadata();
+  // No translateUi(): a merge changes data, not labels.
+  state.epg = mergeEpgMaps(maps); reindexEpg(); renderSourceLists(); renderChannels(); if (state.epgVisible) renderGuide(); refreshNativeMetadata();
   epgMergedPlaylist = playlist;
 }
 async function autoLoadEpgFromPlaylist(text, generation = playlistGeneration) {
