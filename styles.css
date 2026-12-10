@@ -2647,3 +2647,11 @@ html[data-platform="electron"] .program-detail-modal { padding-top: calc(var(--t
   :root { --control-h: 40px; }
   .icon-button { width: 40px; height: 40px; }
 }
+
+/* No duplicate fullscreen button over players that have their own control bar. */
+.player-stage[data-player="artplayer"] .stage-fullscreen,
+.player-stage[data-player="videojs"] .stage-fullscreen { display: none; }
+
+/* Channel-list handle: shrinks to a 20% strip while the pointer is idle. */
+.sidebar-toggle { transform-origin: left center; transition: left 0.3s var(--ease), background 0.2s, transform 0.25s var(--fluent-ease), opacity 0.25s var(--fluent-ease); }
+.workspace.controls-idle .sidebar-toggle:not(:focus-visible):not(:hover) { transform: translateY(-50%) scaleX(0.2); opacity: 0.6; }

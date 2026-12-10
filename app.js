@@ -1962,12 +1962,28 @@ function revealStageChrome() {
   const stage = stageElement(); if (!stage) return;
   stage.classList.add('show-chrome'); clearTimeout(stageChromeTimer);
   stageChromeTimer = setTimeout(() => stage.classList.remove('show-chrome'), 2500);
+  revealWorkspaceChrome();
 }
+// The channel-list handle at the edge of the picture shrinks to a thin strip after
+// a moment without pointer activity, like the player's own controls, and comes
+// back on mouse movement.
+let workspaceChromeTimer = 0;
+function revealWorkspaceChrome() {
+  const workspace = document.querySelector('.workspace'); if (!workspace) return;
+  workspace.classList.remove('controls-idle'); clearTimeout(workspaceChromeTimer);
+  workspaceChromeTimer = setTimeout(() => workspace.classList.add('controls-idle'), 2500);
+}
+// Players with their own control bar (ArtPlayer, Video.js) already offer a fullscreen
+// button that uses the stage; the overlay button would be a duplicate there.
+function syncStagePlayer() { const stage = stageElement(); if (stage) stage.dataset.player = state.player || ''; }
 function initStageFullscreen() {
   const stage = stageElement(); if (!stage) return;
   document.getElementById('stageFullscreen')?.addEventListener('click', toggleStageFullscreen);
   dom.video.addEventListener('dblclick', event => { event.preventDefault(); toggleStageFullscreen(); });
   stage.addEventListener('mousemove', revealStageChrome);
+  const workspace = document.querySelector('.workspace');
+  for (const type of ['mousemove', 'pointerdown', 'touchstart']) workspace?.addEventListener(type, revealWorkspaceChrome, { passive: true });
+  revealWorkspaceChrome(); syncStagePlayer();
   document.addEventListener('fullscreenchange', () => {
     // A platform that still fullscreens the bare <video> (its own control) is moved to the stage.
     if (document.fullscreenElement === dom.video) { document.exitFullscreen().then(() => stage.requestFullscreen()).catch(() => {}); return; }
@@ -1999,6 +2015,7 @@ function applyTextSize(scale) {
   safeSet('tclv.textSize', value);
 }
 async function playChannel(channel, options = {}) {
+  syncStagePlayer();
   if (isParentalLocked(channel)) {
     stopInternalPlayers(); setPlayerActive(false);
     if (!await askParentalPin()) { showMessage(t('parentalLocked')); return; }

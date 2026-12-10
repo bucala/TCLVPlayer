@@ -15,6 +15,8 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ### Opravené (vzhľad)
 
+- Pri ArtPlayeri a Video.js sa už nezobrazuje druhé tlačidlo celej obrazovky v pravom hornom rohu; ich vlastné tlačidlo v lište robí to isté.
+- Úchyt na skrytie zoznamu kanálov na okraji obrazu sa po chvíli bez pohybu myši zúži na 20 % šírky (ako sa skrývajú ostatné ovládacie prvky) a po pohybe myšou sa vráti.
 - Celá obrazovka v ArtPlayeri a Video.js: ich tlačidlo a dvojklik teraz používajú celú plochu prehrávača, takže prepnutie kanála ju nezruší a ukáže infopanel s EPG. ArtPlayer sa pri každom prepnutí vytvára nanovo a jeho vlastná celá obrazovka sa preto ukončila.
 - ArtPlayer 5.4 nespustil streamy, ktoré nie sú HLS ani TS (napr. MP4), lebo odmietol prázdny `customType`.
 - Celá obrazovka sa týka celej plochy prehrávača, nie samotného videa: prepnutie kanála (PgUp/PgDn, Channel ±, číslice) ju už nezruší a zobrazí infopanel s EPG. Prepína sa tlačidlom v rohu videa, dvojklikom alebo klávesom F; Esc alebo Back ju ukončí.
