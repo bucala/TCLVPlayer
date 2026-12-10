@@ -13,7 +13,9 @@ permissions:
 jobs:
   lint-and-test:
     name: Lint & Test
-    runs-on: ubuntu-latest
+    # Pinned: on ubuntu-26.04 (ubuntu-latest since Dec 2026) Playwright's
+    # --with-deps fails because several font packages it requests do not exist.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
