@@ -11,7 +11,7 @@ For current GitHub artifacts, open Actions → Android and GoogleTV → Run work
 
 Templates (Java and resources) live here; the generator also injects media3 dependencies, private-data backup policy, foreground permissions/service, app version and optional release signing. No channel list, credentials or signing key belongs here.
 
-Release environment variables and device verification instructions are in the root README. Keep an existing signing key to support upgrades. Debug APK is for local testing and uses the Android debug certificate.
+Release environment variables and device verification instructions are in the root `DEVELOPMENT.md`. Keep an existing signing key to support upgrades. Debug APK is for local testing and uses the Android debug certificate.
 
 `FileExports` receives bounded UTF-8 chunks into private temporary files, then copies to a SAF destination on a dedicated I/O executor. A PluginCall never retains an entire settings backup; the main thread only opens the picker. Two pending exports and 256 MiB per export are allowed; cancellation/failure removes temporary data.
 
