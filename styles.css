@@ -93,9 +93,10 @@ input, textarea, select {
 .app-shell {
   display: flex;
   flex-direction: column;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  /* --ui-zoom: the text-size setting; viewport units do not follow it. */
+  width: calc(100vw / var(--ui-zoom, 1));
+  height: calc(100vh / var(--ui-zoom, 1));
+  height: calc(100dvh / var(--ui-zoom, 1));
   overflow: hidden;
 }
 
@@ -269,7 +270,7 @@ button {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(400px, 90vw);
+  width: min(400px, calc(90vw / var(--ui-zoom, 1)));
   background: var(--md-surface-container-low);
   border-left: 1px solid var(--md-outline-variant);
   box-shadow: var(--md-elev3);
@@ -894,19 +895,6 @@ input[type=search] { -webkit-appearance: none; }
   place-items: center;
   color: var(--accent);
 }
-
-/* ─── Catchup badge ────────────────────────────────────────────────────────── */
-
-.catchup-badge {
-  font-size: 11px;
-  margin-left: 4px;
-  vertical-align: middle;
-  cursor: pointer;
-  opacity: 0.5;
-  transition: opacity 0.15s;
-  user-select: none;
-}
-.catchup-badge:hover { opacity: 1; }
 
 /* ─── Catchup modal ────────────────────────────────────────────────────────── */
 
@@ -1782,7 +1770,7 @@ html:not([data-platform="electron"]) .sidebar-toggle {
     border-top: 1px solid var(--border);
     flex: 1 1 0;
     min-height: 0;
-    max-height: 45vh;
+    max-height: calc(45vh / var(--ui-zoom, 1));
     overflow-y: auto;
     overflow-x: hidden;
     order: 2;
@@ -1879,10 +1867,10 @@ html:not([data-platform="electron"]) .sidebar-toggle {
   .channel-logo { width: 40px; height: 30px; }
   .channel-text h3 { font-size: 12px; }
 
-  .player-stage { flex: 0 0 auto; aspect-ratio: 16 / 9; min-height: 0; max-height: 40vh; }
+  .player-stage { flex: 0 0 auto; aspect-ratio: 16 / 9; min-height: 0; max-height: calc(40vh / var(--ui-zoom, 1)); }
   .workspace.epg-active .player-stage {
     flex: 0 0 auto;
-    max-height: 20vh;
+    max-height: calc(20vh / var(--ui-zoom, 1));
   }
   .player-stage.no-video { aspect-ratio: auto; max-height: none; height: auto; min-height: 48px; }
   .player-stage.no-video #videoPlayer { display: none; }
@@ -2050,7 +2038,7 @@ html:not([data-platform="electron"]) .sidebar-toggle {
   .workspace.epg-active .player-stage {
     flex: 0 0 auto;
     aspect-ratio: 16/9;
-    max-height: 25vh;
+    max-height: calc(25vh / var(--ui-zoom, 1));
     min-height: 0;
   }
 
@@ -2270,13 +2258,13 @@ html[data-platform="android"] .section-title {
   }
 
   html[data-platform="android"] .sidebar {
-    width: 128px;
-    flex: 0 0 128px;
+    width: 168px;
+    flex: 0 0 168px;
     padding-left: 0;
   }
 
   html[data-platform="android"] .sidebar-toggle {
-    left: 128px;
+    left: 168px;
   }
 
   html[data-platform="android"] .channel-grid {
@@ -2620,7 +2608,7 @@ input[type="checkbox"] { height: 20px; border-radius: var(--radius-sm); }
 }
 .stage-fullscreen svg { width: 18px; height: 18px; }
 .player-stage:hover .stage-fullscreen, .player-stage.show-chrome .stage-fullscreen, .stage-fullscreen:focus-visible { opacity: 1; }
-.player-stage:fullscreen { background: #000; width: 100vw; height: 100vh; }
+.player-stage:fullscreen { background: #000; width: calc(100vw / var(--ui-zoom, 1)); height: calc(100vh / var(--ui-zoom, 1)); }
 .player-stage:fullscreen .mv-slot { height: 100%; }
 .player-stage:fullscreen:not(.show-chrome) { cursor: none; }
 .player-stage:fullscreen .switch-overlay { left: 24px; right: 24px; bottom: 72px; }
@@ -2655,3 +2643,82 @@ html[data-platform="electron"] .program-detail-modal { padding-top: calc(var(--t
 /* Channel-list handle: shrinks to a 20% strip while the pointer is idle. */
 .sidebar-toggle { transform-origin: left center; transition: left 0.3s var(--ease), background 0.2s, transform 0.25s var(--fluent-ease), opacity 0.25s var(--fluent-ease); }
 .workspace.controls-idle .sidebar-toggle:not(:focus-visible):not(:hover) { transform: translateY(-50%) scaleX(0.2); opacity: 0.6; }
+
+/* ── Readability, targets and dialogs ───────────────────────────────────── */
+:root { --on-accent: #1b1b1f; }
+.epg-toggle.active, .epg-toggle[aria-pressed="true"], .field-row button, .empty-action, .program-detail-watch,
+.message-actions button:first-child, .settings-toolbar-btn.active, .settings-toolbar-btn[aria-pressed="true"],
+.icon-toggle.active, .catchup-hour:hover { color: var(--on-accent); }
+.brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Favourite star: a real target at the right edge that never covers the name. */
+.fav-action { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 17px; }
+.channel-card:focus-visible .fav-action, .channel-card:focus-within .fav-action { display: grid; place-items: center; }
+.fav-action.active ~ .channel-text h3, .channel-card:hover .channel-text h3, .channel-card:focus-within .channel-text h3 { padding-right: 26px; }
+.workspace.sidebar-rail .channel-text h3 { padding-right: 0; }
+
+/* Guide */
+.epg-nav-btn { width: 32px; height: 32px; }
+.program strong, .timeline-label span { font-size: 12.5px; }
+.program span, .time-slot { font-size: 11.5px; }
+@media (max-width: 700px), (max-width: 900px) and (orientation: landscape) {
+  .channel-text h3 { font-size: 14px; }
+  .timeline-label span, html[data-platform="android"] .timeline-label span { font-size: 11.5px; }
+  html[data-platform="android"] #guideRange { font-size: 11.5px; }
+  html[data-platform="android"] .epg-search { height: 36px; font-size: 14px; }
+}
+@media (pointer: coarse) {
+  .epg-nav-btn, .fav-action { width: 40px; height: 40px; }
+  .fav-action { top: 0; right: 0; }
+}
+html[data-tv] {
+  --control-h: 40px;
+}
+html[data-tv] .icon-button, html[data-tv] .epg-nav-btn { width: 40px; height: 40px; }
+html[data-tv] .channel-text h3 { font-size: 16px; }
+html[data-tv] .channel-text p, html[data-tv] .field-label, html[data-tv] .settings-hint, html[data-tv] .time-slot,
+html[data-tv] .timeline-label span, html[data-tv] .program span, html[data-tv] .muted { font-size: 13px; }
+html[data-tv] .program strong, html[data-tv] .switch-overlay p { font-size: 14px; }
+html[data-tv] .switch-overlay h2 { font-size: 18px; }
+
+/* Messages sit at the top so the info panel at the bottom never covers them. */
+.player-message { top: 12px; bottom: auto; right: 60px; }
+.volume-osd {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 165; pointer-events: none;
+  padding: 10px 18px; border-radius: var(--radius); background: rgba(32, 32, 36, 0.92); border: 1px solid var(--stroke-strong);
+  color: var(--text); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.volume-osd[hidden] { display: none; }
+
+/* Programme card: as tall as its content, archive actions next to the description. */
+.program-detail-modal { align-items: center; }
+.program-detail-card { height: auto; grid-template-rows: auto minmax(0, auto) auto; }
+.program-detail-body { padding-top: 18px; padding-bottom: 18px; }
+.program-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.program-detail-actions button { margin: 0; height: auto; min-height: 40px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+.program-detail-watch::before { content: "▶"; margin-right: 8px; font-size: 11px; }
+.program-detail-archive { background: var(--layer-alt); border: 1px solid var(--stroke-strong); color: var(--text); }
+.program-detail-archive:hover { background: var(--md-surface-container-high); }
+.program-detail-meta dt { font-size: 11px; }
+@media (max-width: 700px) {
+  .program-detail-actions button { flex: 1 1 100%; }
+  .program-detail-meta { grid-template-columns: 1fr 1fr; }
+}
+
+/* Channel archive: a dialog of its own, not squeezed into the picture. */
+.catchup-modal {
+  position: fixed; inset: 0; z-index: 175; margin: auto; width: min(640px, calc(100% - 24px)); height: min(680px, calc(100% - 24px));
+  background: var(--md-surface-container-low); box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.6);
+}
+.catchup-header h3 { font-size: 16px; }
+.catchup-header button { width: 36px; height: 36px; border: 1px solid var(--stroke); background: var(--layer-alt); color: var(--text); }
+.catchup-day { flex-shrink: 0; border-color: var(--stroke); }
+.catchup-day-header { width: 100%; min-height: 40px; border: 0; border-radius: 0; background: var(--layer-alt); font-size: 14px; }
+.catchup-hours { background: transparent; }
+.catchup-hour { min-height: 36px; font-size: 13px; color: var(--text); background: transparent; }
+.catchup-hour:hover { background: var(--accent); }
+.catchup-program { padding: 8px 12px; }
+.catchup-header button:focus-visible, .catchup-day-header:focus-visible, .program-detail-actions button:focus-visible, .program-detail-close:focus-visible {
+  outline: 2px solid var(--focus-stroke); outline-offset: -2px; box-shadow: none;
+}
+.program-detail-actions button:focus-visible { outline-offset: 2px; }

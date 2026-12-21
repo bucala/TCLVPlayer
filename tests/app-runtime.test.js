@@ -108,7 +108,7 @@ describe("ArtPlayer formats that need MSE", () => {
       state, window: { Artplayer, mpegts, Hls: { isSupported: () => true } },
       dom: { video: { pause: vi.fn(), removeAttribute: vi.fn(), load: vi.fn(), style: {} }, artPlayerHost: { style: {} } },
       getStreamType: () => type, streamUrl: url => url, showMessage: vi.fn(), t: key => key,
-      stopVideoJs: vi.fn(), stopInternalPlayers, toggleStageFullscreen: vi.fn(), STAGE_FULLSCREEN_ICON: '<svg></svg>', ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
+      stopVideoJs: vi.fn(), stopInternalPlayers, toggleStageFullscreen: vi.fn(), STAGE_FULLSCREEN_ICON: '<svg></svg>', audioLevel: { volume: 0.4, muted: true }, applyAudioLevel: vi.fn(), rememberAudioLevel: vi.fn(), ensureArtPlayer: vi.fn(), ensureHls: vi.fn(), ensureMpegts, destroyHls, setStreamStatus: status,
     });
     vm.runInContext(section("async function playArtPlayer(", "function setPlayerActive("), context);
     return { context, created, players, mpegts, state, status, destroyHls, ensureMpegts, stopInternalPlayers };
@@ -145,6 +145,8 @@ describe("ArtPlayer formats that need MSE", () => {
     const options = created[0].options;
     expect(options.fullscreen).toBe(false);
     expect(options.fullscreenWeb).toBe(false);
+    // A channel change keeps the volume the user chose.
+    expect(options).toMatchObject({ volume: 0.4, muted: true });
     const control = options.controls.find(item => item.name === "stage-fullscreen");
     control.click();
     expect(context.toggleStageFullscreen).toHaveBeenCalledOnce();
@@ -212,7 +214,7 @@ describe("stall watchdog", () => {
     const channel = { id: "one", url: "http://tv.example/1.m3u8" };
     const context = vm.createContext({
       dom: { video }, document: { hidden: false }, state: { selectedChannelId: "one", hls: null, mpegtsPlayer: null },
-      window: { clearInterval: () => {} }, setInterval: () => 1, showMessage: vi.fn(), t: key => key, playChannel: vi.fn(),
+      window: { clearInterval: () => {} }, setInterval: () => 1, showMessage: vi.fn(), t: key => key, playChannel: vi.fn(), safeGet: (key, fallback) => fallback,
     });
     vm.runInContext(section("const stallRecovery =", "async function playChannel("), context);
     context.startStallWatchdog(channel);

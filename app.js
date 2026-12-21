@@ -685,15 +685,21 @@ async function playInSlot1(channel) {
   } catch {}
 }
 // ── Catchup ───────────────────────────────────────────────────────────────────
+function catchupInertNodes() {
+  const stage = stageElement();
+  const stageNodes = dom.catchupModal.parentElement === stage ? [...stage.children].filter(node => node !== dom.catchupModal) : [stage];
+  return [document.querySelector('.topbar'), dom.sidebar, dom.guidePanel, ...stageNodes].filter(Boolean);
+}
 function openCatchup(channel) {
   if (!dom.catchupModal) return;
   catchupReturnFocus = document.activeElement;
-  document.querySelector('.topbar')?.setAttribute('inert', ''); dom.sidebar?.setAttribute('inert', '');
+  hostStageDialog(dom.catchupModal);
+  catchupInertNodes().forEach(node => node.setAttribute('inert', ''));
   dom.catchupModal.setAttribute('role', 'dialog'); dom.catchupModal.setAttribute('aria-modal', 'true');
   dom.catchupModal.innerHTML = '';
   var header = document.createElement('div'); header.className = 'catchup-header';
-  var title = document.createElement('h3'); title.textContent = channel.name;
-  var closeBtn = document.createElement('button'); closeBtn.textContent = '✕'; closeBtn.addEventListener('click', closeCatchupModal);
+  var title = document.createElement('h3'); title.textContent = t('channelArchive') + ' · ' + channel.name;
+  var closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.textContent = '✕'; closeBtn.setAttribute('aria-label', programDetailText('close')); closeBtn.addEventListener('click', closeCatchupModal);
   header.append(title, closeBtn);
   var body = document.createElement('div'); body.className = 'catchup-body';
   var days = Math.min(channel.catchupDays || 7, 30);
@@ -705,7 +711,7 @@ function openCatchup(channel) {
     var dayEl = document.createElement('div'); dayEl.className = 'catchup-day';
     var dayHeader = document.createElement('button'); dayHeader.type = 'button'; dayHeader.className = 'catchup-day-header';
     var dayLabel = d === 0 ? t('today') : d === 1 ? t('yesterday') : date.toLocaleDateString(state.language === 'sk' ? 'sk-SK' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
-    dayHeader.innerHTML = '<span>' + dayLabel + '</span><span>▼</span>';
+    dayHeader.innerHTML = '<span>' + dayLabel + '</span><span aria-hidden="true">' + (d > 0 ? '▼' : '▲') + '</span>'; dayHeader.setAttribute('aria-expanded', String(d === 0));
     var hoursEl = document.createElement('div'); hoursEl.className = 'catchup-hours'; if (d > 0) hoursEl.hidden = true;
     // With an EPG, offer the day's aired programmes at their real start times;
     // whole hours remain the fallback for channels without a guide.
@@ -726,7 +732,7 @@ function openCatchup(channel) {
       (function(ch, s) { hourBtn.addEventListener('click', function() { playCatchup(ch, new Date(s), 60); }); })(channel, start.toISOString());
       hoursEl.append(hourBtn);
     }
-    dayHeader.addEventListener('click', function(e) { var h = e.currentTarget.nextElementSibling; h.hidden = !h.hidden; e.currentTarget.querySelector('span:last-child').textContent = h.hidden ? '▼' : '▲'; });
+    dayHeader.addEventListener('click', function(e) { var h = e.currentTarget.nextElementSibling; h.hidden = !h.hidden; e.currentTarget.setAttribute('aria-expanded', String(!h.hidden)); e.currentTarget.querySelector('span:last-child').textContent = h.hidden ? '▼' : '▲'; });
     dayEl.append(dayHeader, hoursEl); body.append(dayEl);
   }
   dom.catchupModal.append(header, body);
@@ -746,7 +752,7 @@ function playCatchupProgram(channel, program) {
 let catchupReturnFocus;
 function closeCatchupModal() {
   if (dom.catchupModal) dom.catchupModal.hidden = true;
-  document.querySelector('.topbar')?.removeAttribute('inert'); dom.sidebar?.removeAttribute('inert');
+  catchupInertNodes().forEach(node => node.removeAttribute('inert'));
   if (catchupReturnFocus?.isConnected) catchupReturnFocus.focus();
 }
 function playCatchup(channel, start, duration) {
@@ -1079,8 +1085,11 @@ function focusChannelIndex(index) {
   const card = [...dom.channelGrid.querySelectorAll('.channel-card')].find(node => node.dataset.channelId === ordered[index]?.id);
   card?.focus({ preventScroll: true }); card?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
+// Row height in layout pixels: with the larger text size (CSS zoom) the client rect is
+// scaled while scrollTop and style heights are not.
+function layoutHeight(node) { return node ? node.getBoundingClientRect().height / (node.currentCSSZoom || 1) : 0; }
 function renderChannels() {
-  const measured = dom.channelGrid.querySelector('.channel-card')?.getBoundingClientRect().height;
+  const measured = layoutHeight(dom.channelGrid.querySelector('.channel-card'));
   if (measured) channelWindow.rowHeight = measured + 4;
   const allChannels = filteredChannels();
   const focused = document.activeElement?.closest('.channel-card');
@@ -1141,14 +1150,6 @@ function renderChannels() {
       var s = state.streamStatus[channel.id];
       dot.className = 'status-dot' + (s ? ' ' + s : '');
     }
-    if (channel.catchupDays > 0 && !reused) {
-      var catchupBtn = document.createElement('button');
-      catchupBtn.className = 'catchup-badge';
-      catchupBtn.title = t('catchupAvailable');
-      catchupBtn.textContent = '📅';
-      catchupBtn.addEventListener('click', function(ev) { ev.stopPropagation(); openCatchup(channel); });
-      node.querySelector('.channel-text').append(catchupBtn);
-    }
     if (!reused) {
     node.addEventListener('click', () => selectChannel(channel.id));
     node.addEventListener('keydown', (event) => {
@@ -1164,7 +1165,7 @@ function renderChannels() {
     nextNode = node.nextElementSibling;
   });
   const first = dom.channelGrid.querySelector('.channel-card');
-  if (first) channelWindow.rowHeight = first.getBoundingClientRect().height + 4;
+  if (first) channelWindow.rowHeight = layoutHeight(first) + 4;
   dom.channelGrid.scrollTop = scrollTop;
   if (focusId && !document.activeElement?.closest('.channel-card')) {
     const card = [...dom.channelGrid.querySelectorAll('.channel-card')].find(node => node.dataset.channelId === focusId);
@@ -1241,13 +1242,13 @@ function renderGuide() {
   for (let cursor = new Date(start); cursor <= end; cursor = new Date(cursor.getTime() + 30 * 60 * 1000)) { const slot = document.createElement('div'); slot.className = 'time-slot'; slot.style.left = `${((cursor - start) / duration) * width}px`; slot.style.width = `${width / 16}px`; slot.textContent = formatTime(cursor); header.querySelector('.time-slots').append(slot); }
   timeline.append(header);
   if (virtual) { const spacer = document.createElement('div'); spacer.style.height = rowStart * guideWindow.rowHeight + 'px'; spacer.setAttribute('aria-hidden', 'true'); timeline.append(spacer); }
-  channels.forEach((channel) => { const row = document.createElement('div'); row.className = 'timeline-row'; row.dataset.channelId = channel.id; row.innerHTML = `<div class="timeline-label"><img alt=""><span>${escapeHtml(channel.name)}</span></div><div class="program-track"></div>`; setLogoImage(row.querySelector('.timeline-label img'), channel); const track = row.querySelector('.program-track'); track.style.width = `${width}px`; const programs = findPrograms(channel).filter((program) => program.stop > start && program.start < end); if (!programs.length) { const empty = document.createElement('div'); empty.className = 'program'; empty.tabIndex = 0; empty.setAttribute('aria-label', channel.name + ': ' + t('noEpg')); empty.style.left = '8px'; empty.style.width = '160px'; empty.innerHTML = `<strong>${t('noEpg')}</strong>`; track.append(empty); } else { programs.forEach((program) => { const left = Math.max(0, ((program.start - start) / duration) * width); const right = Math.min(width, ((program.stop - start) / duration) * width); const node = document.createElement('div'); node.className = `program${program.start <= new Date() && program.stop > new Date() ? ' current' : ''}`; node.style.left = `${left}px`; node.style.width = `${Math.max(44, right - left)}px`; node.title = `${program.title} ${formatTime(program.start)}-${formatTime(program.stop)}`; node.dataset.programKey = channel.id + ':' + +program.start; node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', program.title); node.innerHTML = `<strong>${escapeHtml(program.title)}</strong><span>${formatTime(program.start)} - ${formatTime(program.stop)}</span>`; node.addEventListener('click', function() { openProgramDetail(program, channel); }); node.addEventListener('keydown', function(event) { if (isSelectKey(event)) { event.preventDefault(); openProgramDetail(program, channel); } }); track.append(node); }); }
+  channels.forEach((channel) => { const row = document.createElement('div'); row.className = 'timeline-row'; row.dataset.channelId = channel.id; row.innerHTML = `<div class="timeline-label"><img alt=""><span>${escapeHtml(channel.name)}</span></div><div class="program-track"></div>`; setLogoImage(row.querySelector('.timeline-label img'), channel); const track = row.querySelector('.program-track'); track.style.width = `${width}px`; const programs = findPrograms(channel).filter((program) => program.stop > start && program.start < end); if (!programs.length) { const empty = document.createElement('div'); empty.className = 'program'; empty.tabIndex = 0; empty.setAttribute('aria-label', channel.name + ': ' + t('noEpg')); empty.style.left = '8px'; empty.style.width = '160px'; empty.innerHTML = `<strong>${t('noEpg')}</strong>`; if (channel.catchupDays > 0) empty.addEventListener('click', () => openCatchup(channel)); track.append(empty); } else { programs.forEach((program) => { const left = Math.max(0, ((program.start - start) / duration) * width); const right = Math.min(width, ((program.stop - start) / duration) * width); const node = document.createElement('div'); node.className = `program${program.start <= new Date() && program.stop > new Date() ? ' current' : ''}`; node.style.left = `${left}px`; node.style.width = `${Math.max(44, right - left)}px`; node.title = `${program.title} ${formatTime(program.start)}-${formatTime(program.stop)}`; node.dataset.programKey = channel.id + ':' + +program.start; node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', program.title); node.innerHTML = `<strong>${escapeHtml(program.title)}</strong><span>${formatTime(program.start)} - ${formatTime(program.stop)}</span>`; node.addEventListener('click', function() { openProgramDetail(program, channel); }); node.addEventListener('keydown', function(event) { if (isSelectKey(event)) { event.preventDefault(); openProgramDetail(program, channel); } }); track.append(node); }); }
     const nowLine = document.createElement('div'); nowLine.className = 'now-line'; nowLine.style.left = `${Math.max(0, Math.min(width, ((Date.now() - start.getTime()) / duration) * width))}px`; track.append(nowLine);
     timeline.append(row);
   });
   if (virtual) { const spacer = document.createElement('div'); spacer.style.height = Math.max(0, allGuideChannels.length - rowStart - channels.length) * guideWindow.rowHeight + 'px'; spacer.setAttribute('aria-hidden', 'true'); timeline.append(spacer); }
   dom.epgGuide.replaceChildren(timeline);
-  const firstRow = timeline.querySelector('.timeline-row'); if (firstRow) guideWindow.rowHeight = firstRow.getBoundingClientRect().height;
+  const firstRow = timeline.querySelector('.timeline-row'); if (firstRow) guideWindow.rowHeight = layoutHeight(firstRow);
   if (guideFocusKey) [...dom.epgGuide.querySelectorAll('.program')].find(node => node.dataset.programKey === guideFocusKey)?.focus({ preventScroll: true });
 }
 function programDurationLabel(program) {
@@ -1272,6 +1273,11 @@ function programDetailText(key) {
   };
   return (labels[state.language] || labels.en)[key] || key;
 }
+// Only the player stage is painted in full screen, so a dialog opened there moves into it.
+function hostStageDialog(modal) {
+  const stage = stageElement(), host = isStageFullscreen() ? stage : stage?.parentElement;
+  if (host && modal.parentElement !== host) host.append(modal);
+}
 let detailReturnFocus;
 function closeProgramDetail() {
   if (!dom.programDetailModal) return;
@@ -1284,7 +1290,9 @@ function closeProgramDetail() {
 function openProgramDetail(program, channel) {
   if (!dom.programDetailModal || !program) return;
   detailReturnFocus = document.activeElement;
-  for (const node of [document.querySelector('.topbar'), dom.sidebar, dom.sidebarToggle, document.querySelector('.player-stage'), dom.guidePanel]) { if (node && !node.inert) { node.setAttribute('inert', ''); node.setAttribute('data-detail-inert', ''); } }
+  hostStageDialog(dom.programDetailModal);
+  const stageNodes = dom.programDetailModal.parentElement === stageElement() ? [...stageElement().children].filter(node => node !== dom.programDetailModal) : [stageElement()];
+  for (const node of [document.querySelector('.topbar'), dom.sidebar, dom.sidebarToggle, ...stageNodes, dom.guidePanel]) { if (node && !node.inert) { node.setAttribute('inert', ''); node.setAttribute('data-detail-inert', ''); } }
   var modal = dom.programDetailModal;
   var card = document.createElement('article');
   card.className = 'program-detail-card';
@@ -1332,22 +1340,32 @@ function openProgramDetail(program, channel) {
   });
   card.append(header, body);
   if (meta.children.length) card.append(meta);
+  const actions = document.createElement('div'); actions.className = 'program-detail-actions';
   if (channel && catchupPrograms(channel).some(item => +item.start === +program.start)) {
     const watch = document.createElement('button'); watch.type = 'button'; watch.className = 'program-detail-watch';
     watch.textContent = +program.stop > Date.now() ? t('watchFromStart') : t('watchArchive');
     watch.addEventListener('click', () => { closeProgramDetail(); playCatchupProgram(channel, program); });
-    card.append(watch);
+    actions.append(watch);
   }
+  if (channel?.catchupDays > 0) {
+    const archive = document.createElement('button'); archive.type = 'button'; archive.className = 'program-detail-archive';
+    archive.textContent = t('channelArchive');
+    archive.addEventListener('click', () => { closeProgramDetail(); openCatchup(channel); });
+    actions.append(archive);
+  }
+  if (actions.children.length) body.append(actions);
   modal.replaceChildren(card);
   modal.hidden = false;
   document.querySelector('.content')?.classList.add('program-detail-active');
-  closeBtn.focus();
+  (actions.querySelector('.program-detail-watch') || closeBtn).focus();
 }
 function openCurrentProgramDetail() {
   var channel = selectedChannel();
   if (!channel) return;
   var program = currentProgram(channel);
   if (program) openProgramDetail(program, channel);
+  // Without a guide the archive is still offered by the hour.
+  else if (channel.catchupDays > 0) openCatchup(channel);
 }
 function renderAll() { translateUi(); renderSourceLists(); renderChannels(); if (state.epgVisible) renderGuide(); }
 
@@ -1419,6 +1437,8 @@ function showPlaybackError(message, channel = stallRecovery.channel) {
   const change = document.createElement('button'); change.type = 'button'; change.textContent = t('changePlayer');
   change.addEventListener('click', () => openSettings(dom.playerSelect));
   actions.append(retry, change); dom.playerMessage.append(actions);
+  // The info panel must not cover the buttons that solve the problem.
+  hideSwitchOverlay();
 }
 function streamUrl(url) {
   if (needsProxy(url)) return proxyUrl(url);
@@ -1630,12 +1650,59 @@ function applyPreferredTracks(hls) {
   const subtitle = subtitleLang ? (hls.subtitleTracks || []).findIndex(track => track.lang === subtitleLang) : -1;
   hls.subtitleDisplay = subtitle >= 0; if (subtitle >= 0) hls.subtitleTrack = subtitle;
 }
+// ─── Volume ────────────────────────────────────────────────────────────────
+// One level for every built-in player, kept across channel changes and restarts.
+// Android's native player and external players use the system volume instead.
+const audioLevel = { volume: Math.min(1, Math.max(0, Number(safeGet('tclv.volume', '1')) || 0)), muted: false };
+let autoplayMuted = false, volumeOsdTimer = 0;
+function rememberAudioLevel(volume, muted) {
+  if (!Number.isFinite(volume)) return;
+  audioLevel.muted = !!muted;
+  if (volume !== audioLevel.volume) { audioLevel.volume = volume; safeSet('tclv.volume', String(Math.round(volume * 100) / 100)); }
+}
+function applyAudioLevel() {
+  const { volume, muted } = audioLevel;
+  dom.video.volume = volume;
+  if (!autoplayMuted) dom.video.muted = muted;
+  if (state.artPlayer) { state.artPlayer.volume = volume; state.artPlayer.muted = muted; }
+  if (state.jPlayerReady && window.jQuery) window.jQuery(dom.jPlayerHost).jPlayer('volume', volume).jPlayer(muted ? 'mute' : 'unmute');
+}
+function changeVolume(delta) {
+  if (globalThis.TCLVAndroidPlayer?.active || ['vlc', 'mpv'].includes(state.player)) return;
+  if (delta === 0) rememberAudioLevel(audioLevel.volume, !audioLevel.muted);
+  else rememberAudioLevel(Math.min(1, Math.max(0, Math.round((audioLevel.volume + delta) * 20) / 20)), false);
+  applyAudioLevel(); showVolumeOsd();
+}
+function showVolumeOsd() {
+  const stage = stageElement(); if (!stage) return;
+  let osd = document.getElementById('volumeOsd');
+  if (!osd) { osd = document.createElement('div'); osd.id = 'volumeOsd'; osd.className = 'volume-osd'; osd.setAttribute('role', 'status'); stage.append(osd); }
+  osd.textContent = audioLevel.muted ? t('volumeMuted') : t('volumeLabel') + ' ' + Math.round(audioLevel.volume * 100) + ' %';
+  osd.hidden = false; clearTimeout(volumeOsdTimer); volumeOsdTimer = setTimeout(() => { osd.hidden = true; }, 1500);
+}
+function initVolumeControls() {
+  dom.video.addEventListener('volumechange', () => {
+    if (autoplayMuted || state.artPlayer) return;
+    rememberAudioLevel(dom.video.volume, dom.video.muted);
+  });
+  stageElement()?.addEventListener('wheel', event => {
+    if (event.ctrlKey || !event.deltaY || event.target.closest('select, .art-settings, .program-detail-modal, .catchup-modal')) return;
+    event.preventDefault(); changeVolume(event.deltaY < 0 ? 0.05 : -0.05);
+  }, { passive: false });
+}
+let autoplayRun = 0;
 function safeAutoplay(videoEl) {
-  videoEl.muted = true;
+  const run = ++autoplayRun;
+  // Muted only to get past autoplay rules; the user's own mute setting returns afterwards.
+  const restore = () => { if (run === autoplayRun) { autoplayMuted = false; videoEl.muted = audioLevel.muted; } };
+  autoplayMuted = true; videoEl.muted = true;
   var p = videoEl.play();
   if (p && p.then) p.then(function() {
-    setTimeout(function() { videoEl.muted = false; }, 200);
-  }).catch(function() {
+    setTimeout(restore, 200);
+  }).catch(function(error) {
+    restore();
+    // Interrupted by a stop or a channel change, not blocked by the browser.
+    if (error?.name === 'AbortError') return;
     showMessage(t('clickToPlay'));
     function onGesture() { videoEl.play().catch(function() {}); document.removeEventListener('click', onGesture); document.removeEventListener('touchstart', onGesture); }
     document.addEventListener('click', onGesture, { once: true });
@@ -1702,7 +1769,7 @@ async function playExternalDesktop(channel) {
 async function playHtml5(channel) {
   stopInternalPlayers(); showHtmlVideo();
   dom.video.removeAttribute('src'); dom.video.load();
-  dom.video.muted = false; dom.video.volume = 1;
+  applyAudioLevel();
   var type = getStreamType(channel.url);
   if (type === 'rtmp' || type === 'rtsp') { showMessage(t('rtmpUnsupported')); return; }
   try {
@@ -1729,7 +1796,7 @@ async function playVideoJs(channel) {
   if (type === 'rtmp' || type === 'rtsp') { showMessage(t('rtmpUnsupported')); return; }
   try {
     // Stop every other engine (hls.js, jPlayer, native Android, VLC/mpv) so two never play at once.
-    stopInternalPlayers(); showHtmlVideo(); await ensureVideoJs();
+    stopInternalPlayers(); showHtmlVideo(); await ensureVideoJs(); applyAudioLevel();
     if (type === 'hls' && !dom.video.canPlayType('application/vnd.apple.mpegurl')) await ensureHls();
     if (!state.videoJsPlayer) {
       // Video.js fullscreen would only cover its own element; use the player stage so
@@ -1766,7 +1833,7 @@ async function playFlvJs(channel) {
   try {
     stopInternalPlayers(); showHtmlVideo();
     dom.video.removeAttribute('src'); dom.video.load();
-    dom.video.muted = false; dom.video.volume = 1;
+    applyAudioLevel();
     if (type === 'hls') { await playHtml5(channel); return; }
     if (type === 'ts') { await ensureMpegts(); if (window.mpegts?.isSupported()) { tryMpegtsPlayback(channel.url); return; } }
     if (type === 'flv') { await ensureFlvJs(); tryFlvPlayback(channel.url); return; }
@@ -1808,7 +1875,8 @@ async function playJPlayer(channel) {
       useStateClassSkin: false,
       autoBlur: false,
       smoothPlayBar: true,
-      keyEnabled: false
+      keyEnabled: false,
+      volume: audioLevel.volume, muted: audioLevel.muted
     });
   } catch (error) { showMessage(`${t('optionalMissing')} ${error.message || ''}`.trim()); }
 }
@@ -1856,7 +1924,7 @@ async function playArtPlayer(channel) {
     if (state.artPlayer) { try { state.artPlayer.destroy(); } catch {} state.artPlayer = null; }
     // ArtPlayer is recreated on every channel change, so its own fullscreen would end
     // with each switch. Its button and double-click use the player stage instead.
-    state.artPlayer = new window.Artplayer({ container: dom.artPlayerHost, url: streamUrl(channel.url), type: artType, customType: customType || {}, autoplay: true, isLive: true, muted: false, volume: 1, setting: true, fullscreen: false, fullscreenWeb: false,
+    state.artPlayer = new window.Artplayer({ container: dom.artPlayerHost, url: streamUrl(channel.url), type: artType, customType: customType || {}, autoplay: true, isLive: true, muted: audioLevel.muted, volume: audioLevel.volume, setting: true, fullscreen: false, fullscreenWeb: false,
       controls: [{ name: 'stage-fullscreen', position: 'right', index: 70, tooltip: t('fullscreen'), html: STAGE_FULLSCREEN_ICON, click: toggleStageFullscreen }] });
     state.artPlayer.on?.('dblclick', toggleStageFullscreen);
     if (state.artPlayer?.on) {
@@ -1872,8 +1940,9 @@ async function playArtPlayer(channel) {
       });
       state.artPlayer.on('ready', function() {
         if (state.artPlayer) {
-          state.artPlayer.muted = false;
-          state.artPlayer.volume = 1;
+          const art = state.artPlayer;
+          applyAudioLevel();
+          art.on('video:volumechange', () => { if (state.artPlayer === art) rememberAudioLevel(art.volume, art.muted); });
         }
       });
     }
@@ -2012,6 +2081,8 @@ function setSleepTimer(minutes) {
 function applyTextSize(scale) {
   const value = ['1', '1.2', '1.4'].includes(String(scale)) ? String(scale) : '1';
   document.documentElement.style.setProperty('zoom', value === '1' ? '' : value);
+  // Viewport units ignore the zoom, so the layout divides them by this factor.
+  document.documentElement.style.setProperty('--ui-zoom', value);
   safeSet('tclv.textSize', value);
 }
 async function playChannel(channel, options = {}) {
@@ -2088,7 +2159,14 @@ function showSwitchOverlay(channel) {
   dom.switchOverlay.replaceChildren(img, details, infoButton);
   dom.switchOverlay.classList.add('show');
   clearTimeout(state.overlayTimer);
-  state.overlayTimer = setTimeout(() => dom.switchOverlay.classList.remove('show'), 5200);
+  // Stays while its button is focused, so a remote does not lose its position.
+  const expire = () => { if (dom.switchOverlay.contains(document.activeElement)) state.overlayTimer = setTimeout(expire, 2000); else hideSwitchOverlay(); };
+  state.overlayTimer = setTimeout(expire, 5200);
+}
+function hideSwitchOverlay() {
+  const focused = dom.switchOverlay.contains(document.activeElement);
+  clearTimeout(state.overlayTimer); dom.switchOverlay.classList.remove('show');
+  if (focused) focusSelectedChannel();
 }
 function selectChannel(id) { const channel = state.channels.find((item) => item.id === id); if (!channel) return; if (state.selectedChannelId && state.selectedChannelId !== id && !(state.multiview && state.mvSlot === 1)) state.previousChannelId = state.selectedChannelId; if (state.multiview && state.mvSlot === 1) { state.mvChannel1 = channel; playInSlot1(channel); updateChannelSelectionUi(); return; } state.selectedChannelId = id; playChannel(channel); showSwitchOverlay(channel); updateChannelSelectionUi(); requestAnimationFrame(() => { const active = dom.channelGrid.querySelector('.channel-card.active'); active?.scrollIntoView({ block: 'nearest', behavior: getPlatform() === 'android' ? 'instant' : 'smooth' }); }); }
 function isNativePlatform() { return !!(window.TCLVNative || window.Capacitor); }
@@ -2688,7 +2766,6 @@ function handleBackStep() {
     revealLockUnlock();
     return true;
   }
-  if (isStageFullscreen()) { document.exitFullscreen().catch(() => {}); return true; }
   if (dom.catchupModal && !dom.catchupModal.hidden) { closeCatchupModal(); return true; }
   if (dom.programDetailModal && !dom.programDetailModal.hidden) {
     closeProgramDetail();
@@ -2698,9 +2775,9 @@ function handleBackStep() {
     closeSettings();
     return true;
   }
+  if (isStageFullscreen()) { document.exitFullscreen().catch(() => {}); return true; }
   if (dom.switchOverlay.classList.contains('show')) {
-    dom.switchOverlay.classList.remove('show');
-    clearTimeout(state.overlayTimer);
+    hideSwitchOverlay();
     return true;
   }
   if (state.epgVisible) {
@@ -2762,6 +2839,8 @@ function focusTopbar(fromEnd) {
   target?.focus();
 }
 function openSettings(focusTarget) {
+  // The settings drawer is outside the player stage and would be invisible in full screen.
+  if (isStageFullscreen()) document.exitFullscreen().catch(() => {});
   dom.settingsPanel.hidden = false; dom.settingsOverlay.hidden = false; dom.menuToggle?.setAttribute('aria-expanded', 'true');
   // Trap D-pad/Tab navigation inside the panel — otherwise focus stays on
   // whatever channel card was selected behind the overlay and arrow keys
@@ -2781,6 +2860,10 @@ function closeSettings() {
 }
 function visibleFocusables(root) {
   return [...root.querySelectorAll('button, input, select, a[href], [tabindex]')].filter(node => !node.disabled && node.tabIndex !== -1 && node.offsetParent !== null && !node.closest('[inert]'));
+}
+// Buttons over the picture a remote can reach: error actions first, then the info panel.
+function stageActionFocusables() {
+  return [dom.playerMessage, dom.switchOverlay].flatMap(root => visibleFocusables(root));
 }
 function handleRemoteKey(event) {
   const key = event.key;
@@ -2814,6 +2897,11 @@ function handleRemoteKey(event) {
   }
   if (isTextEntryTarget(target)) return;
   if ((key === 'f' || key === 'F') && !event.ctrlKey && !event.altKey && !event.metaKey) { consume(); toggleStageFullscreen(); return; }
+  if (!event.ctrlKey && !event.altKey && !event.metaKey) {
+    if (key === 'm' || key === 'M') { consume(); if (!event.repeat) changeVolume(0); return; }
+    if (key === '+' || key === '-') { consume(); changeVolume(key === '+' ? 0.05 : -0.05); return; }
+    if (isStageFullscreen() && getPlatform() !== 'android' && (key === 'ArrowUp' || key === 'ArrowDown')) { consume(); changeVolume(key === 'ArrowUp' ? 0.05 : -0.05); return; }
+  }
   if (/^[0-9]$/.test(key) && !event.ctrlKey && !event.altKey && !event.metaKey) { consume(); if (!event.repeat) enterChannelDigit(key); return; }
   if (key === 'LastChannel' || (key === 'Enter' && digitBuffer)) { consume(); if (digitBuffer) commitChannelDigits(); else selectPreviousChannel(); return; }
   if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause') { consume(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.control(key === 'MediaPlayPause' ? 'toggle' : key === 'MediaPlay' ? 'play' : 'pause'); else if (dom.video.paused) dom.video.play().catch(() => {}); else dom.video.pause(); return; }
@@ -2824,14 +2912,32 @@ function handleRemoteKey(event) {
   if (card) {
     const ordered = filteredChannels();
     const index = ordered.findIndex(ch => ch.id === card.dataset.channelId);
+    if (key === 'ArrowUp' && index === 0) { consume(); focusTopbar(); return; }
     if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) { consume(); focusChannelIndex(key === 'Home' ? 0 : key === 'End' ? ordered.length - 1 : index + (key === 'ArrowDown' ? 1 : -1)); return; }
-    if (key === 'ArrowRight') { consume(); focusTopbar(); return; }
+    // Right walks card → favourite star → buttons over the picture → top bar.
+    if (key === 'ArrowRight') {
+      consume();
+      const star = target === card && !dom.playerMessage.querySelector('.message-actions') ? card.querySelector('.fav-action') : null;
+      star?.focus();
+      if (!star || document.activeElement !== star) { const action = stageActionFocusables()[0]; if (action) action.focus(); else focusTopbar(); }
+      return;
+    }
+    if (key === 'ArrowLeft' && target !== card) { consume(); card.focus(); return; }
     if (isSelectKey(event)) { consume(); if (!event.repeat) { if (target === card) selectChannel(card.dataset.channelId); else target.click(); } return; }
   }
   if (target.closest?.('.top-actions')) {
     if (key === 'ArrowDown') { consume(); focusSelectedChannel(); return; }
     if (key === 'ArrowLeft' || key === 'ArrowRight') { consume(); const list = topbarFocusables(); if (key === 'ArrowLeft' && target === list[0]) focusSelectedChannel(); else move(list, key === 'ArrowLeft' ? -1 : 1); return; }
   }
+  if (arrow && target.closest?.('.player-message, .switch-overlay')) {
+    consume();
+    const list = stageActionFocusables(), index = list.indexOf(target);
+    if (key === 'ArrowUp' || (key === 'ArrowRight' && index === list.length - 1)) focusTopbar();
+    else if (key === 'ArrowDown' || (key === 'ArrowLeft' && index <= 0)) focusSelectedChannel();
+    else move(list, key === 'ArrowLeft' ? -1 : 1);
+    return;
+  }
+  if (arrow && isStageFullscreen() && stageActionFocusables().length) { consume(); stageActionFocusables()[0].focus(); return; }
   if (arrow && target.closest?.('.guide-panel')) {
     consume();
     const row = target.closest('.timeline-row');
@@ -2957,7 +3063,7 @@ function bindEvents() {
     }
   }
   dom.autostartToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleAutostart(); });
-  initStageFullscreen();
+  initStageFullscreen(); initVolumeControls();
   dom.sleepTimerSelect?.addEventListener('change', () => { setSleepTimer(Number(dom.sleepTimerSelect.value)); showMessage(Number(dom.sleepTimerSelect.value) ? t('sleepSet') + ' ' + dom.sleepTimerSelect.value + ' min' : t('sleepOff')); });
   dom.textSizeSelect?.addEventListener('change', () => applyTextSize(dom.textSizeSelect.value));
   if (dom.updateCheck) {
@@ -3147,7 +3253,7 @@ function openChannelLink(value) {
 async function init() {
   if (getPlatform() === 'android') {
     void window.Capacitor?.Plugins?.TCLVPlayer?.addListener?.('openChannel', event => openChannelLink(event?.channel))?.catch?.(() => {});
-    await globalThis.TCLVAndroidPlayer.install({ slot: dom.mvSlot0, settings: dom.settingsPanel, detail: dom.programDetailModal,
+    await globalThis.TCLVAndroidPlayer.install({ slot: dom.mvSlot0, settings: dom.settingsPanel, detail: dom.programDetailModal, archive: dom.catchupModal,
       locked: () => state.locked, nativeChosen: () => state.player === 'native', onUnlock: () => unlockScreen(),
       onState: event => {
         const channel = state.channels.find(ch => ch.id === event.id);
@@ -3173,6 +3279,8 @@ async function init() {
   if (dom.corsProxyInput) dom.corsProxyInput.value = state.corsProxy;
   var platform = getPlatform();
   document.documentElement.dataset.platform = platform;
+  // Android without a touch screen is a TV: larger text for viewing from the sofa.
+  if (platform === 'android' && !navigator.maxTouchPoints) document.documentElement.dataset.tv = '';
   if (platform === 'android') {
     try { if (window.screen?.orientation?.lock) window.screen.orientation.lock('any').catch(function() {}); } catch {}
   }
