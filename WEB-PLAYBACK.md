@@ -1,12 +1,48 @@
 # Webové prehrávanie, Vercel a lokálny pomocník
 
+Prvá časť je návod na použitie, druhá opisuje kontrolu dátových ciest a implementáciu.
+
+## Návod na použitie
+
+### Bez pomocníka, cez Vercel
+
+V **Nastavenia → Sieť → Bez pomocníka: cez Vercel** zapnite **Prehrávať cez Vercel, keď video nejde priamo** a potvrďte upozornenie. Lokálny TCLV Bridge potom netreba. Auto najprv skúša priamu cestu, až potom Vercel; v pokročilých nastaveniach je aj **Iba cez Vercel**. Lišta nad videom upozorňuje, že sa míňa mesačný limit dát. Voľba sa pamätá v tomto prehliadači; vypnete ju rovnakým prepínačom alebo cez **Vypnúť vzdialený proxy**.
+
+**Pozor:** Hobby má podľa [aktuálnych limitov](https://vercel.com/docs/plans/hobby) 10 GB Fast Origin Transfer a 100 GB Fast Data Transfer; relay čerpá oba aj kapacitu funkcií. Pri 8 Mbit/s je 10 GB približne 2,8 hodiny jedného streamu, bez ďalšej réžie a používania webu. Po vyčerpaní môže byť služba nedostupná až 30 dní. Lokálny odhad v UI nie je účtovná kvóta, presné čerpanie sledujte vo Vercel Usage.
+
+Vercel navyše uvádza proxy medzi [„Never fair use“](https://vercel.com/docs/limits/fair-use-guidelines#never-fair-use) na všetkých plánoch. Funkcia nie je prísľubom povolenej prevádzky; pred nasadením si overte podmienky s Vercelom. Endpoint je na serveri predvolene vypnutý: správca ho zapne premennou `TCLV_VIDEO_RELAY=on` vo Vercel projekte a novým nasadením (vypne ju odstránením alebo hodnotou `off`). Obyčajný statický hosting ani `npm run web` tento serverový endpoint neposkytujú. Predvolené priame/lokálne prehrávanie zostáva dostupné.
+
+### Lokálny pomocník bez čerpania video prenosu Vercelu
+
+Ak stream funguje priamo v prehliadači, pomocníka netreba. Pre HTTP/CORS streamy otvorte **Nastavenia → Sieť → Prehrávanie na tomto počítači** alebo **Nastaviť prehrávanie** nad videom. Sprievodca má tri kroky:
+
+1. **Pripravte pomocníka:** stiahnite `TCLV-Bridge-Setup.exe` a nainštalujte ho pre svoj Windows účet. Inštalátor obsahuje Node.js aj licenciu, nevyžaduje administrátora, rozbaľovanie ani príkazy. Podporuje Windows 10+ x64.
+2. **Spustite TCLV Bridge:** použite **Spustiť nainštalovaný bridge**, potvrďte otvorenie aplikácie prehliadačom a potom stlačte **Skontrolovať pripojenie**. Spustenie z webu ponechá aktuálnu kartu aj čakajúci stream. Odkaz **TCLV Bridge** v ponuke Štart otvorí sprievodcu v predvolenom prehliadači. Okno pomocníka nechajte otvorené počas sledovania; po zatvorení sa bridge zastaví. Automaticky po prihlásení do Windows sa nespúšťa.
+3. **Potvrďte tento prehliadač:** stlačte **Pripojiť tento prehliadač**, v lokálnom okne skontrolujte adresu webu a povoľte pripojenie. Kód netreba prepisovať. Po potvrdení sa čakajúce prehrávanie zopakuje. Ak prehliadač zablokoval vyskakovacie okno, povoľte ho alebo použite **Otvoriť potvrdenie znovu**.
+
+Bridge musí bežať **na tom istom počítači ako prehliadač**. Počúva iba na `127.0.0.1:3939–3941`; Windows pomocník na inom PC sa s telefónom alebo TV nespáruje. Na Androide odporúčame natívnu aplikáciu. Ak si prehliadač vyžiada prístup k lokálnej sieti, povoľte ho pre TCLVPlayer. Po zamietnutí zmeňte povolenie v nastaveniach stránky a skúste pripojenie znova.
+
+Lokálne potvrdenie je platné dve minúty. Schválená relácia je viazaná na pôvod webu a uložená v `sessionStorage` karty najviac na 12 hodín. Po reštarte pomocníka, vypršaní relácie alebo jej zrušení treba pripojenie potvrdiť znova. Nové spárovanie rovnakého webu nahradí jeho predchádzajúcu reláciu. Nejde o trvalé spárovanie zariadení.
+
+**Prenosná verzia bez inštalácie** zostáva dostupná ako ZIP. Rozbaľte ho cez **Rozbaliť všetko**, až potom spustite `Start TCLV Bridge.cmd` a pokračujte potvrdením v prehliadači. Ručný kód je záloha pre staršieho pomocníka. Produkčný ZIP obsahuje Windows Node.js runtime; na inom systéme možno spustiť zdrojový balík cez `node start.mjs` s Node.js 22+. Balíky vytvorí `npm run prepare:vercel` v `dist/vercel/downloads/`; samostatný ZIP vytvorí `npm run bridge:portable` a inštalátor `node scripts/bridge-installer.mjs`.
+
+Zostavenie inštalátora potrebuje aj vývojové závislosti s pripnutým NSIS nástrojom z `electron-builder`. Vercel preto inštaluje cez `npm ci --include=dev --ignore-scripts`; samotnému používateľovi sa tieto nástroje neinštalujú. Build potrebuje prístup k overovaným balíkom NSIS a Windows Node.js runtime. Prepínač `--source-bridge` je iba pre ľahký vývojový/testovací build bez pribaleného runtime a EXE.
+
+Odkaz `tclvbridge://open` spúšťa iba pevný príkaz nainštalovaného pomocníka. Nepreberá URL poskytovateľa, tokeny ani argumenty z odkazu; otvorenie pomocníka samo neschváli pripojenie webu. Inštalátor nemení hlavnú Windows ani Android aplikáciu. Aktuálny inštalátor pomocníka je nepodpísaný; fyzické overenie inštalácie, systémového upozornenia a otvorenia protokolu na Windows zatiaľ neprebehlo.
+
+**Vercel a prenos dát:** v predvolenom režime video ide priamo od poskytovateľa alebo cez lokálny bridge a neprechádza Vercelom. Voľba cez Vercel je samostatná a výslovne potvrdená. Načítanie stránky, knižníc a stiahnutie pomocníka naďalej používajú hostingový prenos. V **Pokročilých nastaveniach siete** možno vybrať priamu, lokálnu alebo Vercel cestu. **Vypnúť vzdialený proxy** vypína source proxy aj Vercel video. Vzdialený source proxy pre playlisty/EPG zostáva predvolene vypnutý. Žiadna cesta nemení kodeky/DRM ani neodstraňuje obmedzenia poskytovateľa, ktorý môže blokovať IP dátového centra.
+
+V prostredí, ktoré vyžaduje HTTP proxy pre Node fetch, použite podporované nastavenie runtime, napríklad `NODE_USE_ENV_PROXY=1` na Node 24. Overovanie TLS nevypínajte.
+
+## Kontrola a implementácia
+
 Kontrola a implementácia: 24. 10. 2026. Rozsah: webový build, lokálny TCLV Bridge a jeho doručenie používateľovi Windows. Natívne prehrávanie Android/Windows má samostatnú cestu.
 
 ## Doplnenie 12. 11. 2026: softvérové dekódovanie H.265
 
 Kanály vysielané v H.265/HEVC predtým v prehliadačoch bez natívneho dekódovania (Chrome/Edge na Windows bez hardvérovej podpory HEVC) skončili chybou `bufferAddCodecError`. Nová voľba **Nastavenia → Sieť → Softvérové dekódovanie H.265** je predvolene vypnutá a uchováva sa lokálne (`tclv.softDecode`).
 
-- Použitá knižnica [hevc.js](https://github.com/lid-labs/hevc.js) (`@hevcjs/hlsjs-plugin` 0.1.15, MIT): WebAssembly dekodér H.265 v workroch, kódovanie do H.264 cez WebCodecs `VideoEncoder`, zásah do `MediaSource.isTypeSupported`/`addSourceBuffer`. Zasahuje globálne do MSE, preto funguje pre hls.js aj mpegts.js cesty (HLS aj živý MPEG-TS). Nepotrebuje COOP/COEP hlavičky; beží jednovláknovo v workroch (predvolený fond 2 workery).
+- Použitá knižnica [hevc.js](https://github.com/lid-labs/hevc.js) (`@hevcjs/hlsjs-plugin` 0.1.17, MIT): WebAssembly dekodér H.265 v workroch, kódovanie do H.264 cez WebCodecs `VideoEncoder`, zásah do `MediaSource.isTypeSupported`/`addSourceBuffer`. Zasahuje globálne do MSE, preto funguje pre hls.js aj mpegts.js cesty (HLS aj živý MPEG-TS). Nepotrebuje COOP/COEP hlavičky; beží jednovláknovo v workroch (predvolený fond 2 workery).
 - Výber overený aj voči alternatívam: libmedia AVPlayer (LGPL, najlepší výkon vyžaduje SharedArrayBuffer, teda COOP/COEP, ktoré by rozbili lokálny bridge aj obrázky kanálov), h265web.js (vlastná licencia CYL_Free-1.0, samostatný prehrávač), libde265.js (starší port bez MSE pipeline).
 - Zapnutie/vypnutie za chodu reštartuje práve hrajúci kanál. Pri natívnom H.265 sa detekcia neaktivuje a nič sa nemení. Detekcia je oneskorená až do prvého štartu, aby sa 0,8 MB súborov dekodéra načítalo len pri použití.
 - Obmedzenia: video-only transkódovanie; zvuk (AAC) prechádza pôvodnou cestou. Nevzťahuje sa na súbory MP4/MKV prehrávané natívne ani na DRM. Vyžaduje WebCodecs H.264 enkodér (Chrome/Edge 94+, Firefox 130+; Safari má H.265 natívne). LL-HLS nie je podporované knižnicou.

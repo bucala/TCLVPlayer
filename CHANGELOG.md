@@ -8,109 +8,117 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ## [Unreleased]
 
-### Zmenené (vzhľad)
+## [2.0.0] — 2026-12-21
+
+Verzia 2.0.0 prináša nový vzhľad, jednotné ovládanie na všetkých zariadeniach, archív priamo v programe, prehrávanie, ktoré sa zotaví po výpadku, a výrazne rýchlejšiu prácu s programom.
+
+### Pri aktualizácii z 1.4.0
+
+- **Archív** už nie je tlačidlo v zozname kanálov. Nájdete ho v karte relácie, ktorú otvoríte z programu alebo tlačidlom Info.
+- **Prehrávanie cez Vercel** je na serveri predvolene vypnuté. Ak ho na vlastnom nasadení používate, nastavte `TCLV_VIDEO_RELAY=on` a nasaďte web znova.
+- **Automatické spustenie na Androide 10 a novšom** potrebuje povolenie „Zobrazenie cez iné aplikácie“. Aplikácia otvorí príslušné nastavenie.
+- **Vývoj webu:** lokálny bridge prijme `localhost:3000` iba s `TCLV_BRIDGE_DEV=1`.
+- Playlisty, obľúbené a nastavenia ostávajú zachované; záloha má rovnaký formát.
+
+### Vzhľad a ovládanie
 
 - Nový vzhľad podľa Microsoft 365 / Fluent 2 pre Windows, web aj Android so zachovanými farbami: písmo Segoe UI, ovládacie prvky so zaoblením 4 px a plochy s 8 px, jemné 1px okraje, vrstvené tiene, akrylové panely (infopanel kanála, hlásenia, menu), neutrálny 2px rámik zamerania a zvýraznenie vybraného kanála zvislým pásikom. Nastavenia sú zoskupené do kariet ako v nastaveniach Windows 11. Dotykové a TV zariadenia si ponechávajú väčšie ovládacie prvky.
 - Windows: aplikácia nemá samostatnú systémovú titulkovú lištu; tlačidlá minimalizovať/maximalizovať/zavrieť sú priamo v hornej lište aplikácie a lišta slúži na presúvanie okna.
-
-### Opravené (vzhľad)
-
-- Pri ArtPlayeri a Video.js sa už nezobrazuje druhé tlačidlo celej obrazovky v pravom hornom rohu; ich vlastné tlačidlo v lište robí to isté.
-- Úchyt na skrytie zoznamu kanálov na okraji obrazu sa po chvíli bez pohybu myši zúži na 20 % šírky (ako sa skrývajú ostatné ovládacie prvky) a po pohybe myšou sa vráti.
-- Celá obrazovka v ArtPlayeri a Video.js: ich tlačidlo a dvojklik teraz používajú celú plochu prehrávača, takže prepnutie kanála ju nezruší a ukáže infopanel s EPG. ArtPlayer sa pri každom prepnutí vytvára nanovo a jeho vlastná celá obrazovka sa preto ukončila.
-- ArtPlayer 5.4 nespustil streamy, ktoré nie sú HLS ani TS (napr. MP4), lebo odmietol prázdny `customType`.
-- Celá obrazovka sa týka celej plochy prehrávača, nie samotného videa: prepnutie kanála (PgUp/PgDn, Channel ±, číslice) ju už nezruší a zobrazí infopanel s EPG. Prepína sa tlačidlom v rohu videa, dvojklikom alebo klávesom F; Esc alebo Back ju ukončí.
-
 - Zoznam kanálov už nemá tlačidlo archívu. Archív je v karte relácie z EPG: „Prehrať z archívu“ / „Pozerať od začiatku“ a „Archív stanice“ so zoznamom odvysielaných relácií. Pri kanáli bez EPG ho otvorí tlačidlo Info alebo prázdny riadok v programe.
 - Karta relácie je vysoká podľa obsahu a archív je samostatné okno, nie výrez v obraze; na celej obrazovke sa obe otvoria nad videom.
-- Veľkosť textu 120 % a 140 % už nevytlačí hornú lištu a menu mimo obrazovky.
+- Hlasitosť: klávesy + a −, M (stlmenie), koliesko myši nad obrazom a šípky hore/dole na celej obrazovke. Úroveň sa zachová pri prepnutí kanála aj po reštarte.
+- Diaľkový ovládač dosiahne hviezdičku, info a tlačidlá pri chybe (šípka vpravo z kanála); šípka hore z prvého kanála vedie do hornej lišty.
+- Čísla kanálov z `tvg-chno` (inak poradie v playliste): číslice na ovládači prepnú na kanál s náhľadom názvu, Enter potvrdí, tlačidlo Last a Enter bez čísla vrátia predchádzajúci kanál. Číslo je aj v prekryve pri prepnutí.
+- Prvé spustenie ponúkne zaostrené tlačidlo „Pridať playlist“, ktoré otvorí nastavenia priamo na poli adresy.
+- Voliteľne obľúbené kanály navrchu zoznamu (aj v programe, pri prepínaní kanálov a v natívnom fronte); čísla kanálov ostávajú podľa playlistu.
+- Celá obrazovka sa týka celej plochy prehrávača, nie samotného videa: prepnutie kanála (PgUp/PgDn, Channel ±, číslice) ju už nezruší a zobrazí infopanel s EPG. Prepína sa tlačidlom v rohu videa, dvojklikom alebo klávesom F; Esc alebo Back ju ukončí.
+- Celá obrazovka v ArtPlayeri a Video.js: ich tlačidlo a dvojklik teraz používajú celú plochu prehrávača, takže prepnutie kanála ju nezruší a ukáže infopanel s EPG. ArtPlayer sa pri každom prepnutí vytvára nanovo a jeho vlastná celá obrazovka sa preto ukončila.
+- Pri ArtPlayeri a Video.js sa už nezobrazuje druhé tlačidlo celej obrazovky v pravom hornom rohu; ich vlastné tlačidlo v lište robí to isté.
+- Úchyt na skrytie zoznamu kanálov na okraji obrazu sa po chvíli bez pohybu myši zúži na 20 % šírky (ako sa skrývajú ostatné ovládacie prvky) a po pohybe myšou sa vráti.
 - Infopanel neprekrýva hlásenia ani tlačidlá „Skúsiť znova“ a „Zmeniť prehrávač“; hlásenia sú hore.
 - Väčšie písmo v programe a na TV, väčšie tlačidlá programu a hviezdičky, hviezdička neprekrýva názov, tmavý text na oranžových tlačidlách.
+- Veľkosť textu 120 % a 140 % už nevytlačí hornú lištu a menu mimo obrazovky.
+- Program: hodiny v hlavičke sú presne nad reláciami. V oknách širších ako 1400 px boli posunuté o 40 px a pri šírke 701–1024 px (napr. na TV) o 30 px.
+- Preklady: `aria-label` a `title` sa prekladajú, slovenské texty majú diakritiku, nepoužité kľúče sú odstránené a test stráži zhodu kľúčov.
+
+### Pridané
+
+- Archív z EPG: detail relácie ponúka „Pozerať od začiatku“ / „Prehrať z archívu“ a archív zobrazuje odvysielané relácie v skutočných časoch.
+- Media Session v prehliadači a vo Windows: názov kanála, relácia a logo v systémovom prehľade médií, tlačidlá ďalší/predchádzajúci kanál.
+- Rodičovský zámok s PIN pre kanály a skupiny podľa slov v názve; zamknuté kanály nie sú v natívnom fronte Androidu.
+- Časovač vypnutia, nastavenie veľkosti textu pre TV a výber zvukovej stopy a titulkov pri hls.js.
+- Softvérové dekódovanie H.265/HEVC na webe: prepínač v Nastaveniach › Sieť. Keď prehliadač H.265 nevie dekódovať, prekóduje video priamo v prehliadači na H.264 (WebAssembly dekodér hevc.js + kódovanie cez WebCodecs). Funguje pre HLS a MPEG-TS vo všetkých webových prehrávačoch; súbory MP4/MKV nie. Výrazne zaťažuje procesor a štart sa oneskorí o 2–3 s. Prehliadače s natívnym H.265 (Edge s HEVC doplnkom, Safari, Chrome s funkčnou hardvérovou akceleráciou) ho nepoužijú. Lišta nad videom ukazuje, keď prekódovanie beží, a varuje, ak procesor nestíha. Android a Windows aplikácie sa nemenia.
+- Google TV / Android TV: obľúbené kanály v rade Watch Next na domovskej obrazovke; hlasové „Pusti <kanál> v TCLVPlayer“ nájde najbližší názov kanála.
+- Android: odkaz `tclvplayer://channel/<id alebo číslo>`, automatické PiP po tlačidle Home na telefóne a tablete, predictive back a nový TV banner s názvom aplikácie.
+- Windows: zapamätaná veľkosť, poloha a maximalizácia okna a prepínač „Vždy navrchu“.
+- Windows a Android raz denne skontrolujú nové vydanie na GitHube a ponúknu stránku na stiahnutie (dá sa vypnúť; nič sa neinštaluje automaticky, inštalátory nie sú podpísané).
+- Diagnostika prehrávania v Nastaveniach › Sieť (alebo `?debug=1`): zaznamená trasu, zistený formát, odpovede relay, chyby hls.js/mpegts.js a udalosti videa bez adries streamov a prihlasovacích údajov. Relay pridáva do odpovedí `Server-Timing` so stavom a typom odpovede poskytovateľa, regiónom a sieťovým kódom chyby. Rovnaký riadok, aj s dôvodom a objemom ukončeného streamu, zapisuje do runtime logov Vercelu; diagnostika prehliadača sa zrkadlí do konzoly ako `[TCLV diag]`. Pri HLS zapíše aj typy streamov z MPEG-TS tabuľky prvých segmentov (napr. H.264 alebo H.265) a kodeky, ktoré z nich určil hls.js.
+- Verzia, commit a dátum buildu v Nastaveniach; `npm run release` pripraví vydanie a release workflow berie text z CHANGELOGu.
+
+### Prehrávanie
+
+- Prehrávanie sa samo zotaví: zamrznutý obraz po 8 s skočí na živý okraj a potom sa stream reštartuje (najviac 3× do minúty plynulého prehrávania). hls.js obnoví chyby dekódera na mieste a pri adrese, ktorá nie je playlist, skúsi mpegts.js; mpegts.js opakuje prerušené spojenie. Media3 sa po vypadnutí zo živého okna vráti na okraj a sieťové chyby opakuje s narastajúcim odstupom; chyba sa ukáže až po vyčerpaní pokusov.
+- Chyby prehrávania ponúkajú „Skúsiť znova“ a „Zmeniť prehrávač“ a pri nepodporovanom kodeku to povedia namiesto obviňovania poskytovateľa.
+- Natívny Android prehrávač už nevnucuje HLS adresám bez prípony (typické Xtream `…/user/pass/1234`), ktoré sú zvyčajne priamy MPEG-TS a predtým nehrali.
+- Natívny Android prehrávač: koniec živého streamu znovu pripojí ten istý kanál namiesto prepnutia na ďalší. Redirecty medzi HTTP a HTTPS sú povolené.
+- Prepnutie na Video.js alebo ArtPlayer zastaví ostatné prehrávače (hls.js, jPlayer, natívny Android, VLC/mpv). Predtým mohli dva hrať naraz.
+- ArtPlayer 5.4 nespustil streamy, ktoré nie sú HLS ani TS (napr. MP4), lebo odmietol prázdny `customType`.
+- ArtPlayer prehráva MPEG-TS a FLV cez mpegts.js; predtým ich odovzdal prehliadaču, ktorý ich nevie prehrať.
+- Keď prehliadač nevie dekódovať kodek streamu (typicky H.265/HEVC v Chrome bez hardvérovej podpory), web to povie priamo. Predtým hlásil, že zlyhal Vercel alebo poskytovateľ, hoci sa stream načítal správne.
+- Kanály bez prípony v URL (napr. Xtream `…/user/pass/1234`) sa cez Vercel prehrávali ako HLS. Živý MPEG-TS sa potom ~20 s sťahoval ako nekonečný playlist a skončil chybou. Webový prehrávač si formát raz overí z hlavičiek relay a relay pri generickom `application/octet-stream` rozpozná kontajner z prvých bajtov.
+- Relay posiela poskytovateľovi `Referer` a `Origin` jeho vlastnej adresy, ako pôvodný proxy, s ktorým tieto streamy hrali. Niektoré IPTV panely a CDN požiadavky bez nich odmietajú.
+- Relay pri pomalom divákovi ukončí odpoveď na časovom limite; predtým mohol čakať ďalších 30 s a prekročiť limit Vercel funkcie.
+- HLS manifest s kľúčom `data:` alebo `skd:` sa v bridge aj relay už neodmieta celý; tieto URI zostávajú nezmenené.
+- Bridge aj relay rozpoznajú playlist aj vtedy, keď ho poskytovateľ označí ako video alebo HTML, a prepíšu ho.
+- Catch-up podporuje režimy `append` a `shift`/`timeshift` aj tokeny `{lutc}`, `${offset}`, `{Y}{m}{d}{H}{M}{S}`.
+- Vercel funkcie `/api/stream` a `/api/proxy` sú `.mjs` ES moduly. Vercel ich predtým zostavil ako CommonJS a pri štarte padali na `ERR_REQUIRE_ESM`, takže prehrávanie cez Vercel aj serverové sťahovanie zdrojov hlásili nedostupnosť.
+- `/api/proxy` sťahuje cez `fetch` z balíka undici. Vstavaný `fetch` Node.js obsahuje staršie undici, ktoré `Agent` z undici 8 odmieta (`invalid onRequestStart method`), takže každé sťahovanie playlistu/EPG cez Vercel zlyhalo.
 
 ### Výkon
 
 - Príprava EPG normalizuje adresu zdroja raz, nie pri každej relácii.
 - Program sa každú minútu neprekresľuje celý: posunie sa čiara času a zvýrazní aktuálna relácia. Nanovo sa zostaví, len keď sa posunie zobrazené okno alebo zmenia údaje.
+- Program (EPG) zaberá menej pamäte: časy relácií ostávajú číslami namiesto kópie s dvoma `Date` objektmi na reláciu (pri 240 000 reláciách približne 66 MB menej).
+- Periodická kontrola EPG (každú minútu) už nezlučuje a neprekresľuje celý program, keď sa nič nestiahlo. Na slabších TV to šetrí CPU.
+- Android EPG sa pri zmene overuje cez `ETag`/`Last-Modified`; odpoveď 304 nestiahne ani nespracuje súbor znova a nezmenený program sa ani na webe znova neparsuje.
+- Logo index sa sťahuje paralelne a buduje po častiach v nečinnom čase, takže nezamŕza slabšie TV.
+- Web štartuje rýchlejšie: `app.js` je minifikovaný, knižnice majú verziu v adrese a ročnú cache a Video.js používa core build bez nepoužívaného HLS enginu.
 - Nastavenie rodičovského zámku sa číta z úložiska raz, nie pri každom kanáli.
 - Štýly bez prepísaných a nepoužívaných pravidiel; vzhľad je nezmenený.
 
-### Pridané
+### Opravené
 
-- Hlasitosť: klávesy + a −, M (stlmenie), koliesko myši nad obrazom a šípky hore/dole na celej obrazovke. Úroveň sa zachová pri prepnutí kanála aj po reštarte.
-- Diaľkový ovládač dosiahne hviezdičku, info a tlačidlá pri chybe (šípka vpravo z kanála); šípka hore z prvého kanála vedie do hornej lišty.
-- Čísla kanálov z `tvg-chno` (inak poradie v playliste): číslice na ovládači prepnú na kanál s náhľadom názvu, Enter potvrdí, tlačidlo Last a Enter bez čísla vrátia predchádzajúci kanál. Číslo je aj v prekryve pri prepnutí.
-- Media Session v prehliadači a vo Windows: názov kanála, relácia a logo v systémovom prehľade médií, tlačidlá ďalší/predchádzajúci kanál.
-- Prvé spustenie ponúkne zaostrené tlačidlo „Pridať playlist“, ktoré otvorí nastavenia priamo na poli adresy.
-- Archív z EPG: detail relácie ponúka „Pozerať od začiatku“ / „Prehrať z archívu“ a archív zobrazuje odvysielané relácie v skutočných časoch.
-- Rodičovský zámok s PIN pre kanály a skupiny podľa slov v názve; zamknuté kanály nie sú v natívnom fronte Androidu.
-- Časovač vypnutia, nastavenie veľkosti textu pre TV a výber zvukovej stopy a titulkov pri hls.js.
-- Android: odkaz `tclvplayer://channel/<id alebo číslo>`, automatické PiP po tlačidle Home na telefóne a tablete, predictive back a nový TV banner s názvom aplikácie.
-- Windows: zapamätaná veľkosť, poloha a maximalizácia okna a prepínač „Vždy navrchu“.
-- Voliteľne obľúbené kanály navrchu zoznamu (aj v programe, pri prepínaní kanálov a v natívnom fronte); čísla kanálov ostávajú podľa playlistu.
-- Google TV / Android TV: obľúbené kanály v rade Watch Next na domovskej obrazovke; hlasové „Pusti <kanál> v TCLVPlayer“ nájde najbližší názov kanála.
-- Windows a Android raz denne skontrolujú nové vydanie na GitHube a ponúknu stránku na stiahnutie (dá sa vypnúť; nič sa neinštaluje automaticky, inštalátory nie sú podpísané).
-- Android release build používa R8 a zmenšenie zdrojov; vydanie obsahuje aj Android App Bundle (`.aab`) pre Play Store.
-- Verzia, commit a dátum buildu v Nastaveniach; `npm run release` pripraví vydanie a release workflow berie text z CHANGELOGu.
+- Android: obrazovka zostáva zapnutá iba počas prehrávania; `HTTP://` veľkými písmenami už nespustí prvý kanál namiesto vybraného; nepodporovaný vybraný kanál vráti chybu; šípky hardvérovej klávesnice posúvajú kurzor v textových poliach; natívny prehrávač sa po zlyhanom pripojení znovu pripojí; export zálohy funguje aj s Google Drive.
+- Android 11+: voľba VLC/mpv sa rešpektuje (manifest deklaruje `<queries>`); ak vybraný prehrávač chýba, systém ponúkne iný.
+- Android 10+: autoštart po zapnutí potrebuje povolenie „Zobrazenie cez iné aplikácie“; aplikácia otvorí jeho nastavenie a upozorní na to.
+- Electron: po zatvorení okna aplikácia nepadá na „Object has been destroyed“, keď ešte dobehne sieťová požiadavka.
+- Electron: druhá inštancia neotvorí okno; VLC sa nájde v `Program Files`, aj keď nie je v PATH; dialóg po páde rendereru nepadá, ak okno medzitým zmizlo.
+- Záloha zachová predvolený natívny prehrávač Androidu; neúspešný štart natívneho prehrávača ho nenechá označený ako aktívny.
+- „Dnes/Včera“ v archíve a HTTP nápoveda sú preložené; ten istý súbor playlistu/EPG sa dá vybrať znova.
+- Pri stanici bez programu nezmizne po minúte zo zoznamu text o chýbajúcom programe.
 
 ### Bezpečnosť
 
+- `/api/stream` (video relay) je na serveri predvolene **vypnutý**. Zapína sa až premennou `TCLV_VIDEO_RELAY=on` vo Vercel projekte; same-origin kontrola si dá podvrhnúť, takže verejné nasadenie nesmie preposielať video bez výslovného súhlasu správcu.
 - Bridge akceptuje vývojové originy `localhost:3000`/`127.0.0.1:3000` iba so `TCLV_BRIDGE_DEV=1`; v produkcii ich mohol zneužiť ľubovoľný lokálny program.
 - Relay odmieta ako cieľ akýkoľvek `/api/stream` alebo `/api/proxy` (aj na inom hostname či po redirecte), takže sa nedá zreťaziť.
 - SHA-256 Windows Node.js runtime a jeho licencie pre inštalátor bridge je pripnutý v repozitári; nestačí zhodný `SHASUMS256.txt` z toho istého servera.
 - Catch-up URL z playlistu musí byť http(s), rtsp alebo rtmp.
-- Release workflow podpíše Windows EXE, ak sú nastavené Secrets `WINDOWS_CSC_LINK` a `WINDOWS_CSC_KEY_PASSWORD`.
-- `/api/stream` (video relay) je na serveri predvolene **vypnutý**. Zapína sa až premennou `TCLV_VIDEO_RELAY=on` vo Vercel projekte; same-origin kontrola si dá podvrhnúť, takže verejné nasadenie nesmie preposielať video bez výslovného súhlasu správcu.
 - Release workflow beží s `contents: read`; právo zápisu má len krok vytvárajúci release. Podpisové heslá Androidu sú obmedzené na jeden build krok a už sa nezapisujú do `GITHUB_ENV`. CI, Android a Windows workflowy majú `permissions: contents: read`.
+- Release workflow podpíše Windows EXE, ak sú nastavené Secrets `WINDOWS_CSC_LINK` a `WINDOWS_CSC_KEY_PASSWORD`.
 - CI blokuje na zraniteľnostiach produkčných závislostí (`npm audit --omit=dev`). Celý strom sa reportuje bez blokovania, lebo `tar`/`glob` v `@capacitor/cli` a `electron-builder` zatiaľ nemajú kompatibilnú opravu. Lockfile povýšil `minimatch` a ďalšie tranzitívne balíky.
+
+### Závislosti, zostavenie a dokumentácia
+
+- Knižnice: hls.js 1.7, Electron 45, Capacitor 8.7, undici 8.14, jQuery 3.8, sax 1.8, @hevcjs/hlsjs-plugin 0.1.17. Nástroje: electron-builder 26.18, rolldown 1.5, vitest 5.1, eslint 10.16, playwright 1.65.
 - Dependabot ignoruje major verzie video.js, jQuery a jPlayer, ktoré rozbíjajú build (video.js 10 nemá `dist/video.min.js`, jPlayer 2.9 volá `$.isFunction` odstránené v jQuery 4).
-
-### Opravené
-
-- Natívny Android prehrávač už nevnucuje HLS adresám bez prípony (typické Xtream `…/user/pass/1234`), ktoré sú zvyčajne priamy MPEG-TS a predtým nehrali.
-- Prehrávanie sa samo zotaví: zamrznutý obraz po 8 s skočí na živý okraj a potom sa stream reštartuje (najviac 3× do minúty plynulého prehrávania). hls.js obnoví chyby dekódera na mieste a pri adrese, ktorá nie je playlist, skúsi mpegts.js; mpegts.js opakuje prerušené spojenie. Media3 sa po vypadnutí zo živého okna vráti na okraj a sieťové chyby opakuje s narastajúcim odstupom; chyba sa ukáže až po vyčerpaní pokusov.
-- Chyby prehrávania ponúkajú „Skúsiť znova“ a „Zmeniť prehrávač“ a pri nepodporovanom kodeku to povedia namiesto obviňovania poskytovateľa.
-- Android EPG sa pri zmene overuje cez `ETag`/`Last-Modified`; odpoveď 304 nestiahne ani nespracuje súbor znova a nezmenený program sa ani na webe znova neparsuje.
-- Program (EPG) zaberá menej pamäte: časy relácií ostávajú číslami namiesto kópie s dvoma `Date` objektmi na reláciu (pri 240 000 reláciách približne 66 MB menej).
-- Web štartuje rýchlejšie: `app.js` je minifikovaný, knižnice majú verziu v adrese a ročnú cache a Video.js používa core build bez nepoužívaného HLS enginu.
-- Preklady: `aria-label` a `title` sa prekladajú, slovenské texty majú diakritiku, nepoužité kľúče sú odstránené a test stráži zhodu kľúčov.
-
-- HLS manifest s kľúčom `data:` alebo `skd:` sa v bridge aj relay už neodmieta celý; tieto URI zostávajú nezmenené.
-- Bridge aj relay rozpoznajú playlist aj vtedy, keď ho poskytovateľ označí ako video alebo HTML, a prepíšu ho.
-- Relay pri pomalom divákovi ukončí odpoveď na časovom limite; predtým mohol čakať ďalších 30 s a prekročiť limit Vercel funkcie.
-- Catch-up podporuje režimy `append` a `shift`/`timeshift` aj tokeny `{lutc}`, `${offset}`, `{Y}{m}{d}{H}{M}{S}`.
-- „Dnes/Včera“ v archíve a HTTP nápoveda sú preložené; ten istý súbor playlistu/EPG sa dá vybrať znova.
-- Záloha zachová predvolený natívny prehrávač Androidu; neúspešný štart natívneho prehrávača ho nenechá označený ako aktívny.
-- Logo index sa sťahuje paralelne a buduje po častiach v nečinnom čase, takže nezamŕza slabšie TV.
-- Android: obrazovka zostáva zapnutá iba počas prehrávania; `HTTP://` veľkými písmenami už nespustí prvý kanál namiesto vybraného; nepodporovaný vybraný kanál vráti chybu; šípky hardvérovej klávesnice posúvajú kurzor v textových poliach; natívny prehrávač sa po zlyhanom pripojení znovu pripojí; export zálohy funguje aj s Google Drive.
-- Electron: druhá inštancia neotvorí okno; VLC sa nájde v `Program Files`, aj keď nie je v PATH; dialóg po páde rendereru nepadá, ak okno medzitým zmizlo.
-
-### Zmenené
-
-- Preklady sú v `lib/i18n.js` a čisté funkcie prehrávania (typ streamu, archív, verzie, názvy kanálov) v `lib/playback.js`; testy ich importujú priamo. Prvý krok rozdelenia `app.js`.
-- Závislosti: undici 8.14, jQuery 3.8, playwright 1.65, eslint 10.16 (Dependabot #140–#143).
-- Závislosti: hls.js 1.7.5, @hevcjs/hlsjs-plugin 0.1.15, vitest 5.1, rolldown 1.4, actions/setup-node 7.2, action-gh-release 3.0.5 (Dependabot #132–#137).
-- Závislosti: Capacitor 8.6, Electron 45, electron-builder 26.18, rolldown 1.3, actions/setup-node 7.1, actions/setup-java 6.3, action-gh-release 3.0.4 (Dependabot #121, #122, #125, #127–#129).
+- Dependabot neponúka ani hlavné verzie Capacitora, aby ostala podpora Androidu 7.
+- Android release build používa R8 a zmenšenie zdrojov; vydanie obsahuje aj Android App Bundle (`.aab`) pre Play Store.
 - Tag `v*` buduje Android a Windows iba raz (cez `release.yml`); samostatné workflowy sú ručné.
+- CI beží na Ubuntu 24.04, lebo Playwright na novšom obraze nefungoval.
+- Preklady sú v `lib/i18n.js` a čisté funkcie prehrávania (typ streamu, archív, verzie, názvy kanálov) v `lib/playback.js`; testy ich importujú priamo. Prvý krok rozdelenia `app.js`.
 - Odstránený mŕtvy kód (Xtream formulár, vyhľadávanie kanálov, CDN fallback URL vrátane `@latest`) a nepoužité PNG súbory v repozitári.
-
-- `/api/proxy` sťahuje cez `fetch` z balíka undici. Vstavaný `fetch` Node.js obsahuje staršie undici, ktoré `Agent` z undici 8 odmieta (`invalid onRequestStart method`), takže každé sťahovanie playlistu/EPG cez Vercel zlyhalo.
-- Electron: po zatvorení okna aplikácia nepadá na „Object has been destroyed“, keď ešte dobehne sieťová požiadavka.
-- Prepnutie na Video.js alebo ArtPlayer zastaví ostatné prehrávače (hls.js, jPlayer, natívny Android, VLC/mpv). Predtým mohli dva hrať naraz.
-- Periodická kontrola EPG (každú minútu) už nezlučuje a neprekresľuje celý program, keď sa nič nestiahlo. Na slabších TV to šetrí CPU.
-- Android 11+: voľba VLC/mpv sa rešpektuje (manifest deklaruje `<queries>`); ak vybraný prehrávač chýba, systém ponúkne iný.
-- Android 10+: autoštart po zapnutí potrebuje povolenie „Zobrazenie cez iné aplikácie“; aplikácia otvorí jeho nastavenie a upozorní na to.
-- Natívny Android prehrávač: koniec živého streamu znovu pripojí ten istý kanál namiesto prepnutia na ďalší. Redirecty medzi HTTP a HTTPS sú povolené.
-
-- Vercel funkcie `/api/stream` a `/api/proxy` sú `.mjs` ES moduly. Vercel ich predtým zostavil ako CommonJS a pri štarte padali na `ERR_REQUIRE_ESM`, takže prehrávanie cez Vercel aj serverové sťahovanie zdrojov hlásili nedostupnosť.
-- Kanály bez prípony v URL (napr. Xtream `…/user/pass/1234`) sa cez Vercel prehrávali ako HLS. Živý MPEG-TS sa potom ~20 s sťahoval ako nekonečný playlist a skončil chybou. Webový prehrávač si formát raz overí z hlavičiek relay a relay pri generickom `application/octet-stream` rozpozná kontajner z prvých bajtov.
-- ArtPlayer prehráva MPEG-TS a FLV cez mpegts.js; predtým ich odovzdal prehliadaču, ktorý ich nevie prehrať.
-- Relay posiela poskytovateľovi `Referer` a `Origin` jeho vlastnej adresy, ako pôvodný proxy, s ktorým tieto streamy hrali. Niektoré IPTV panely a CDN požiadavky bez nich odmietajú.
-- Keď prehliadač nevie dekódovať kodek streamu (typicky H.265/HEVC v Chrome bez hardvérovej podpory), web to povie priamo. Predtým hlásil, že zlyhal Vercel alebo poskytovateľ, hoci sa stream načítal správne.
-
-### Pridané
-
-- Softvérové dekódovanie H.265/HEVC na webe: prepínač v Nastaveniach › Sieť. Keď prehliadač H.265 nevie dekódovať, prekóduje video priamo v prehliadači na H.264 (WebAssembly dekodér hevc.js + kódovanie cez WebCodecs). Funguje pre HLS a MPEG-TS vo všetkých webových prehrávačoch; súbory MP4/MKV nie. Výrazne zaťažuje procesor a štart sa oneskorí o 2–3 s. Prehliadače s natívnym H.265 (Edge s HEVC doplnkom, Safari, Chrome s funkčnou hardvérovou akceleráciou) ho nepoužijú. Lišta nad videom ukazuje, keď prekódovanie beží, a varuje, ak procesor nestíha. Android a Windows aplikácie sa nemenia.
-- Diagnostika prehrávania v Nastaveniach › Sieť (alebo `?debug=1`): zaznamená trasu, zistený formát, odpovede relay, chyby hls.js/mpegts.js a udalosti videa bez adries streamov a prihlasovacích údajov. Relay pridáva do odpovedí `Server-Timing` so stavom a typom odpovede poskytovateľa, regiónom a sieťovým kódom chyby. Rovnaký riadok, aj s dôvodom a objemom ukončeného streamu, zapisuje do runtime logov Vercelu; diagnostika prehliadača sa zrkadlí do konzoly ako `[TCLV diag]`. Pri HLS zapíše aj typy streamov z MPEG-TS tabuľky prvých segmentov (napr. H.264 alebo H.265) a kodeky, ktoré z nich určil hls.js.
+- README je prepracované: ukážky, stiahnutie, prvé spustenie, ovládanie a riešenie problémov. Podrobnosti sú v `PLAYLISTS-EPG.md`, `ANDROID.md`, `WEB-PLAYBACK.md` a `DEVELOPMENT.md`.
 
 ## [1.4.0] — 2026-11-11
 
@@ -753,6 +761,6 @@ pri prepínaní panelov a nulová spätná väzba pri exporte súborov.
 
 <div align="center">
 
-[⬆ Späť nahor](#-changelog--tcLVplayer) · [📖 README](README.md)
+[⬆ Späť nahor](#-changelog--tclvplayer) · [📖 README](README.md)
 
 </div>

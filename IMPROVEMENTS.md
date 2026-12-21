@@ -22,7 +22,7 @@ Doplnené v ďalšom kroku: obľúbené navrchu, Watch Next na Google TV, hlasov
 Zostáva:
 - **Automatická inštalácia aktualizácií vo Windows** (`electron-updater`) až po zavedení podpisovania kódu; dovtedy len upozornenie a stránka na stiahnutie.
 - **Ďalšie rozdelenie `app.js`:** úložisko a záloha, načítanie EPG/playlistov, prehrávače, navigácia; zvyšné testy cez `section()` presunúť na importy.
-- **Recyklovanie riadkov programu** namiesto prekreslenia celej mriežky.
+- **Recyklovanie riadkov programu** pri posúvaní a priblížení; minútová obnova už od verzie 2.0.0 mriežku neprekresľuje.
 - **Overenie politiky Play Store** pre `SYSTEM_ALERT_WINDOW` a autoštart (prípadne samostatná varianta bez nich).
 
 Odporúčané poradie: identifikácia balíka → ručné EPG väzby → diagnostika → vyhľadávanie → zotavenie prehrávania. Overenie na reálnom zariadení má sprevádzať každú zmenu. Pri úpravách postupne oddeliť EPG, zálohy a navigáciu z veľkého `app.js`, aby ďalšia oprava jednej oblasti nepoškodila ostatné.

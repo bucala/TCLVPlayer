@@ -113,6 +113,18 @@ const assert = require('node:assert/strict');
       return { first: first[0], second: second[0], moved: second[1] > first[1], kept, rebuilt, newData };
     });
     assert.deepEqual(tick, { first: 'P0', second: 'P1', moved: true, kept: true, rebuilt: true, newData: true });
+    // The hours in the guide header sit exactly above the programmes at every width.
+    const guideViewport = page.viewportSize();
+    for (const width of [1500, 1200, 960, 412]) {
+      await page.setViewportSize({ width, height: 800 });
+      const offset = await page.evaluate(() => {
+        setEpgVisible(true); renderGuide();
+        const left = selector => dom.epgGuide.querySelector(selector).getBoundingClientRect().left;
+        const result = left('.time-slots') - left('.program-track'); setEpgVisible(false); return result;
+      });
+      assert.ok(Math.abs(offset) < 1, `guide header is off by ${offset}px at ${width}px`);
+    }
+    await page.setViewportSize(guideViewport); await page.evaluate(() => focusChannelIndex(0));
     // The parental lock is read from storage once, and again after it changes.
     const parental = await page.evaluate(() => {
       const get = Storage.prototype.getItem; let reads = 0;

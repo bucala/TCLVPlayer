@@ -1274,7 +1274,7 @@ html:not([data-platform="electron"]) .sidebar-toggle {
   .player-stage { min-height: 300px; }
 
   .timeline-row { height: 56px; }
-  .timeline-label { width: 210px; }
+  .timeline-label, .timeline-corner { width: 210px; }
   .timeline-label img { width: 40px; height: 30px; }
 
   /* Leanback focus — high-visibility ring for remote/D-pad navigation */
@@ -1305,7 +1305,7 @@ html:not([data-platform="electron"]) .sidebar-toggle {
   .workspace.sidebar-rail .sidebar { width: 68px; }
   .workspace.sidebar-rail .sidebar-toggle { left: 68px; }
   .workspace.sidebar-hidden .sidebar-toggle { left: 0; }
-  .timeline-label { width: 140px; }
+  .timeline-label, .timeline-corner { width: 140px; }
   .timeline-label img { width: 28px; height: 20px; }
   .epg-search { width: 120px; }
 }
