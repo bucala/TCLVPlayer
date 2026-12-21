@@ -53,7 +53,7 @@
     "asar": true
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
+    "@capacitor/android": "^8.7.1",
     "@capacitor/core": "^8.6.2",
     "@hevcjs/hlsjs-plugin": "0.1.15",
     "artplayer": "^5.2.5",
@@ -67,7 +67,7 @@
     "video.js": "^8.23.9"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.2",
+    "@capacitor/cli": "^8.7.1",
     "@eslint/js": "^10.0.1",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
