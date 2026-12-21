@@ -1,4 +1,4 @@
-/* global URL, process, document, addPlaylistRecord, persistSourcesPending, loadPlaylistText, loadTextFromUrl: writable, persistSources, dom, state, saveExportedFile: writable, exportSettings, importSettingsFromFile, File, parseEpgOffThread, focusChannelIndex, ensureHls, playInSlot1, window, location, activatePlaylist, console, buildQualityMenu, openSettings, closeSettings, writeWebSourceCache, reloadEpgSources, currentProgram, selectedChannel, rebuildMergedEpg, forceRefreshEpg, nativeChannelMetadata, epgSourceStatus, reindexEpg, findPrograms, parseXspf, showSwitchOverlay, showPlaybackError, hideMessage, hideSwitchOverlay, applyTextSize, innerWidth, innerHeight, applyAudioLevel, audioLevel, safeGet, renderChannels, openProgramDetail, closeProgramDetail, closeCatchupModal, setTimeout, setInterval, clearInterval, Buffer, autoLoadEpgFromPlaylist */
+/* global URL, process, document, addPlaylistRecord, persistSourcesPending, loadPlaylistText, loadTextFromUrl: writable, persistSources, dom, state, saveExportedFile: writable, exportSettings, importSettingsFromFile, File, parseEpgOffThread, focusChannelIndex, ensureHls, playInSlot1, window, location, activatePlaylist, console, buildQualityMenu, openSettings, closeSettings, writeWebSourceCache, reloadEpgSources, currentProgram, selectedChannel, rebuildMergedEpg, forceRefreshEpg, nativeChannelMetadata, epgSourceStatus, reindexEpg, findPrograms, parseXspf, setEpgVisible, updateGuideTime, guideWindow, renderGuide, refreshChannelProgress, isParentalLocked, storeParentalConfig, Storage, showSwitchOverlay, showPlaybackError, hideMessage, hideSwitchOverlay, applyTextSize, innerWidth, innerHeight, applyAudioLevel, audioLevel, safeGet, renderChannels, openProgramDetail, closeProgramDetail, closeCatchupModal, setTimeout, setInterval, clearInterval, Buffer, autoLoadEpgFromPlaylist */
 // Integration tests use only generated, synthetic sources. No personal fixture files.
 const { chromium } = require('playwright');
 const http = require('node:http');
@@ -94,6 +94,36 @@ const assert = require('node:assert/strict');
       return { badge, buttons, focused, opened, inert: document.querySelectorAll('.workspace [inert], .topbar[inert]').length };
     });
     assert.deepEqual(archive, { badge: false, buttons: ['program-detail-watch', 'program-detail-archive'], focused: 'program-detail-watch', opened: true, inert: 0 });
+    // The minute tick moves the time line and the current programme without rebuilding the guide.
+    const tick = await page.evaluate(() => {
+      const channel = state.channels[0], half = 1800000, base = Math.floor(Date.now() / half) * half;
+      const list = [0, 1, 2].map(i => ({ channelId: channel.id, start: base - 600000 + i * 1200000, stop: base + 600000 + i * 1200000, title: 'P' + i }));
+      state.epg = new Map([[channel.id, list]]); reindexEpg(); setEpgVisible(true); renderGuide();
+      const timeline = dom.epgGuide.firstElementChild;
+      const current = () => [...dom.epgGuide.querySelectorAll('.program.current strong')].map(node => node.textContent).join();
+      const line = () => parseFloat(dom.epgGuide.querySelector('.now-line').style.left);
+      updateGuideTime(base + 60000); const first = [current(), line()];
+      updateGuideTime(base + 660000); const second = [current(), line()];
+      const kept = dom.epgGuide.firstElementChild === timeline;
+      guideWindow.view.start -= half; updateGuideTime(); const rebuilt = dom.epgGuide.firstElementChild !== timeline;
+      const node = dom.epgGuide.firstElementChild;
+      state.epg = new Map([[channel.id, list.slice(1)]]); reindexEpg(); updateGuideTime();
+      const newData = dom.epgGuide.firstElementChild !== node;
+      state.epg = new Map(); reindexEpg(); setEpgVisible(false); refreshChannelProgress(); focusChannelIndex(0);
+      return { first: first[0], second: second[0], moved: second[1] > first[1], kept, rebuilt, newData };
+    });
+    assert.deepEqual(tick, { first: 'P0', second: 'P1', moved: true, kept: true, rebuilt: true, newData: true });
+    // The parental lock is read from storage once, and again after it changes.
+    const parental = await page.evaluate(() => {
+      const get = Storage.prototype.getItem; let reads = 0;
+      const channel = { name: 'Adult TV', group: '' };
+      storeParentalConfig(JSON.stringify({ salt: 's', hash: 'h', words: ['adult'] }));
+      Storage.prototype.getItem = function(key) { if (key === 'tclv.parental') reads++; return get.call(this, key); };
+      const locked = Array.from({ length: 50 }, () => isParentalLocked(channel)).every(Boolean);
+      storeParentalConfig(''); const unlocked = !isParentalLocked(channel);
+      Storage.prototype.getItem = get; return { locked, unlocked, singleRead: reads <= 4 };
+    });
+    assert.deepEqual(parental, { locked: true, unlocked: true, singleRead: true });
     // Favourite activation must not also select/play the enclosing channel.
     await page.locator('.fav-action').nth(1).focus(); await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => state.selectedChannelId), selection);

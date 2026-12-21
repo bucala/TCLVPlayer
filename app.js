@@ -1226,7 +1226,7 @@ function setEpgVisible(visible) {
   if (state.epgVisible !== !!visible) toggleEpg();
 }
 let guideFocusKey;
-const guideWindow = { start: 0, rowHeight: 48, channels: [] };
+const guideWindow = { start: 0, rowHeight: 48, channels: [], view: null };
 function renderGuide() {
   guideFocusKey = document.activeElement?.closest('.program')?.dataset.programKey;
   var baseHours = 8 * state.epgZoom;
@@ -1236,20 +1236,35 @@ function renderGuide() {
   guideWindow.channels = allGuideChannels;
   const rowStart = virtual ? Math.max(0, Math.min(guideWindow.start, allGuideChannels.length - 1)) : 0;
   const channels = virtual ? allGuideChannels.slice(rowStart, rowStart + 70) : allGuideChannels;
+  guideWindow.view = null;
   if (!channels.length) { dom.epgGuide.innerHTML = `<div class="empty-state">${t('noChannels')}</div>`; return; }
   var baseWidth = Math.round(1280 / state.epgZoom); const width = baseWidth; const timeline = document.createElement('div'); timeline.className = 'timeline'; timeline.style.width = `${width + 170}px`;
   const header = document.createElement('div'); header.className = 'timeline-header'; header.innerHTML = `<div class="timeline-corner"></div><div class="time-slots"></div>`; header.querySelector('.time-slots').style.width = `${width}px`;
   for (let cursor = new Date(start); cursor <= end; cursor = new Date(cursor.getTime() + 30 * 60 * 1000)) { const slot = document.createElement('div'); slot.className = 'time-slot'; slot.style.left = `${((cursor - start) / duration) * width}px`; slot.style.width = `${width / 16}px`; slot.textContent = formatTime(cursor); header.querySelector('.time-slots').append(slot); }
   timeline.append(header);
+  const view = { start: +start, duration, width, rows: [] };
   if (virtual) { const spacer = document.createElement('div'); spacer.style.height = rowStart * guideWindow.rowHeight + 'px'; spacer.setAttribute('aria-hidden', 'true'); timeline.append(spacer); }
-  channels.forEach((channel) => { const row = document.createElement('div'); row.className = 'timeline-row'; row.dataset.channelId = channel.id; row.innerHTML = `<div class="timeline-label"><img alt=""><span>${escapeHtml(channel.name)}</span></div><div class="program-track"></div>`; setLogoImage(row.querySelector('.timeline-label img'), channel); const track = row.querySelector('.program-track'); track.style.width = `${width}px`; const programs = findPrograms(channel).filter((program) => program.stop > start && program.start < end); if (!programs.length) { const empty = document.createElement('div'); empty.className = 'program'; empty.tabIndex = 0; empty.setAttribute('aria-label', channel.name + ': ' + t('noEpg')); empty.style.left = '8px'; empty.style.width = '160px'; empty.innerHTML = `<strong>${t('noEpg')}</strong>`; if (channel.catchupDays > 0) empty.addEventListener('click', () => openCatchup(channel)); track.append(empty); } else { programs.forEach((program) => { const left = Math.max(0, ((program.start - start) / duration) * width); const right = Math.min(width, ((program.stop - start) / duration) * width); const node = document.createElement('div'); node.className = `program${program.start <= new Date() && program.stop > new Date() ? ' current' : ''}`; node.style.left = `${left}px`; node.style.width = `${Math.max(44, right - left)}px`; node.title = `${program.title} ${formatTime(program.start)}-${formatTime(program.stop)}`; node.dataset.programKey = channel.id + ':' + +program.start; node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', program.title); node.innerHTML = `<strong>${escapeHtml(program.title)}</strong><span>${formatTime(program.start)} - ${formatTime(program.stop)}</span>`; node.addEventListener('click', function() { openProgramDetail(program, channel); }); node.addEventListener('keydown', function(event) { if (isSelectKey(event)) { event.preventDefault(); openProgramDetail(program, channel); } }); track.append(node); }); }
-    const nowLine = document.createElement('div'); nowLine.className = 'now-line'; nowLine.style.left = `${Math.max(0, Math.min(width, ((Date.now() - start.getTime()) / duration) * width))}px`; track.append(nowLine);
+  channels.forEach((channel) => { const row = document.createElement('div'); row.className = 'timeline-row'; row.dataset.channelId = channel.id; row.innerHTML = `<div class="timeline-label"><img alt=""><span>${escapeHtml(channel.name)}</span></div><div class="program-track"></div>`; setLogoImage(row.querySelector('.timeline-label img'), channel); const track = row.querySelector('.program-track'); track.style.width = `${width}px`; const source = findPrograms(channel); const viewRow = { channel, source, line: null, programs: [] }; view.rows.push(viewRow); const programs = source.filter((program) => program.stop > start && program.start < end); if (!programs.length) { const empty = document.createElement('div'); empty.className = 'program'; empty.tabIndex = 0; empty.setAttribute('aria-label', channel.name + ': ' + t('noEpg')); empty.style.left = '8px'; empty.style.width = '160px'; empty.innerHTML = `<strong>${t('noEpg')}</strong>`; if (channel.catchupDays > 0) empty.addEventListener('click', () => openCatchup(channel)); track.append(empty); } else { programs.forEach((program) => { const left = Math.max(0, ((program.start - start) / duration) * width); const right = Math.min(width, ((program.stop - start) / duration) * width); const node = document.createElement('div'); node.className = `program${program.start <= new Date() && program.stop > new Date() ? ' current' : ''}`; node.style.left = `${left}px`; node.style.width = `${Math.max(44, right - left)}px`; node.title = `${program.title} ${formatTime(program.start)}-${formatTime(program.stop)}`; node.dataset.programKey = channel.id + ':' + +program.start; node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', program.title); node.innerHTML = `<strong>${escapeHtml(program.title)}</strong><span>${formatTime(program.start)} - ${formatTime(program.stop)}</span>`; node.addEventListener('click', function() { openProgramDetail(program, channel); }); node.addEventListener('keydown', function(event) { if (isSelectKey(event)) { event.preventDefault(); openProgramDetail(program, channel); } }); track.append(node); viewRow.programs.push({ node, program }); }); }
+    const nowLine = document.createElement('div'); nowLine.className = 'now-line'; nowLine.style.left = `${Math.max(0, Math.min(width, ((Date.now() - start.getTime()) / duration) * width))}px`; track.append(nowLine); viewRow.line = nowLine;
     timeline.append(row);
   });
   if (virtual) { const spacer = document.createElement('div'); spacer.style.height = Math.max(0, allGuideChannels.length - rowStart - channels.length) * guideWindow.rowHeight + 'px'; spacer.setAttribute('aria-hidden', 'true'); timeline.append(spacer); }
-  dom.epgGuide.replaceChildren(timeline);
+  dom.epgGuide.replaceChildren(timeline); guideWindow.view = view;
   const firstRow = timeline.querySelector('.timeline-row'); if (firstRow) guideWindow.rowHeight = layoutHeight(firstRow);
   if (guideFocusKey) [...dom.epgGuide.querySelectorAll('.program')].find(node => node.dataset.programKey === guideFocusKey)?.focus({ preventScroll: true });
+}
+// The minute tick only moves the time line and the highlighted programme. The guide is
+// rebuilt when its half-hour window moves on or a row got a different programme source.
+function updateGuideTime(now = Date.now()) {
+  const view = guideWindow.view;
+  const start = +floorToHalfHour(new Date(now - 2 * 60 * 60 * 1000 + state.epgOffsetHours * 60 * 60 * 1000));
+  const same = (a, b) => a === b || (!a.length && !b.length);
+  if (!view || view.start !== start || !view.rows.every(row => same(row.source, findPrograms(row.channel)))) { renderGuide(); return; }
+  const left = `${Math.max(0, Math.min(view.width, ((now - view.start) / view.duration) * view.width))}px`;
+  for (const row of view.rows) {
+    row.line.style.left = left;
+    for (const { node, program } of row.programs) node.classList.toggle('current', program.start <= now && program.stop > now);
+  }
 }
 function programDurationLabel(program) {
   var minutes = Math.max(1, Math.round((program.stop - program.start) / 60000));
@@ -1959,7 +1974,15 @@ let playbackGeneration = 0;
 // app session. Only a salted hash of the PIN is stored; this is a local deterrent,
 // not access control.
 let parentalUnlocked = false;
-function parentalConfig() { try { const value = JSON.parse(safeGet('tclv.parental', 'null')); return value?.hash && Array.isArray(value.words) ? value : null; } catch { return null; } }
+// Asked for every channel, so the stored lock is read once and again only after a change.
+let parentalCache;
+function parentalConfig() {
+  if (parentalCache === undefined) {
+    try { const value = JSON.parse(safeGet('tclv.parental', 'null')); parentalCache = value?.hash && Array.isArray(value.words) ? value : null; } catch { parentalCache = null; }
+  }
+  return parentalCache;
+}
+function storeParentalConfig(value) { safeSet('tclv.parental', value); parentalCache = undefined; }
 function isParentalLocked(channel) {
   const config = parentalConfig();
   if (!config || parentalUnlocked || !channel) return false;
@@ -1974,10 +1997,10 @@ async function hashPin(pin, salt) {
 async function saveParentalLock() {
   const pin = dom.parentalPin.value.trim();
   const words = dom.parentalWords.value.split(',').map(word => word.trim().toLowerCase()).filter(Boolean).slice(0, 30);
-  if (!pin) { safeSet('tclv.parental', ''); parentalUnlocked = false; nativeQueueVersion = ''; showMessage(t('parentalOff')); return; }
+  if (!pin) { storeParentalConfig(''); parentalUnlocked = false; nativeQueueVersion = ''; showMessage(t('parentalOff')); return; }
   if (!/^\d{4,8}$/.test(pin) || !words.length) { showMessage(t('parentalInvalid')); return; }
   const salt = Math.random().toString(36).slice(2);
-  safeSet('tclv.parental', JSON.stringify({ salt, hash: await hashPin(pin, salt), words }));
+  storeParentalConfig(JSON.stringify({ salt, hash: await hashPin(pin, salt), words }));
   dom.parentalPin.value = ''; parentalUnlocked = false; nativeQueueVersion = '';
   showMessage(t('parentalOn'));
 }
@@ -3098,6 +3121,8 @@ function bindEvents() {
   document.addEventListener('focusout', function() { setTimeout(syncAndroidTextFocus, 0); });
   dom.importFile?.addEventListener('change', function() { var file = dom.importFile.files?.[0]; if (file) { importSettingsFromFile(file); dom.importFile.value = ''; } });
   document.addEventListener('keydown', handleRemoteKey, true);
+  // Another tab of the web version changed the lock.
+  window.addEventListener('storage', event => { if (event.key === 'tclv.parental' || event.key === null) { parentalCache = undefined; parentalUnlocked = false; } });
   dom.playerSelect.addEventListener('change', () => { state.player = dom.playerSelect.value; if (getPlatform() === 'android') { dom.mvToggle.hidden = state.player === 'native'; if (state.player === 'native' && state.multiview) toggleMultiview(); } syncCustomSelects(); saveCurrentPlayer(); const channel = selectedChannel(); if (channel) playChannel(channel); });
   dom.languageSelect.addEventListener('change', () => { state.language = dom.languageSelect.value; safeSet('tclv.language', state.language); renderAll(); });
 }
@@ -3354,7 +3379,7 @@ function refreshChannelProgress() {
   epgProgramCache.clear();
   refreshNativeMetadata();
   updateMediaSession();
-  if (state.epgVisible && dom.programDetailModal.hidden && dom.settingsPanel.hidden) renderGuide();
+  if (state.epgVisible && dom.programDetailModal.hidden && dom.settingsPanel.hidden) updateGuideTime();
   var byId = new Map();
   for (var i = 0; i < state.channels.length; i++) byId.set(state.channels[i].id, state.channels[i]);
   dom.channelGrid.querySelectorAll('.channel-card').forEach(function(card) {
@@ -3364,7 +3389,7 @@ function refreshChannelProgress() {
     var bar = card.querySelector('.progress-track span');
     if (bar) bar.style.width = progress(prog) + '%';
     var txt = card.querySelector('.channel-text p');
-    if (txt) txt.textContent = prog?.title || '';
+    if (txt) txt.textContent = prog?.title || t('noProgram');
   });
 }
 init();

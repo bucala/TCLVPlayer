@@ -27,6 +27,13 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 - Infopanel neprekrýva hlásenia ani tlačidlá „Skúsiť znova“ a „Zmeniť prehrávač“; hlásenia sú hore.
 - Väčšie písmo v programe a na TV, väčšie tlačidlá programu a hviezdičky, hviezdička neprekrýva názov, tmavý text na oranžových tlačidlách.
 
+### Výkon
+
+- Príprava EPG normalizuje adresu zdroja raz, nie pri každej relácii.
+- Program sa každú minútu neprekresľuje celý: posunie sa čiara času a zvýrazní aktuálna relácia. Nanovo sa zostaví, len keď sa posunie zobrazené okno alebo zmenia údaje.
+- Nastavenie rodičovského zámku sa číta z úložiska raz, nie pri každom kanáli.
+- Štýly bez prepísaných a nepoužívaných pravidiel; vzhľad je nezmenený.
+
 ### Pridané
 
 - Hlasitosť: klávesy + a −, M (stlmenie), koliesko myši nad obrazom a šípky hore/dole na celej obrazovke. Úroveň sa zachová pri prepnutí kanála aj po reštarte.

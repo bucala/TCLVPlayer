@@ -4,6 +4,18 @@ const now = Date.UTC(2026, 9, 17, 12);
 const programme = (id, title, start = now - 1000, stop = now + 1000, source = '') => ({ channelId: id, title, start: new Date(start), stop: new Date(stop), epgSource: source });
 const find = (entries, channel) => epg.programsFor(epg.buildIndex(new Map(entries)), channel, [], now);
 describe('EPG station identity and source selection', () => {
+  it('normalizes each source address once, not per programme', () => {
+    const NativeURL = globalThis.URL; let parsed = 0;
+    globalThis.URL = class extends NativeURL { constructor(...args) { super(...args); parsed++; } };
+    try {
+      const source = 'https://guide.example/once.xml.gz';
+      const items = Array.from({ length: 200 }, (_, i) => programme('One.sk', 'P' + i, now + i, now + i + 1, source));
+      expect(epg.buildIndex(new Map([['One.sk', items]])).ids.get('One.sk')[0].source).toBe('https://guide.example/once.xml');
+      expect(parsed).toBe(1);
+    } finally { globalThis.URL = NativeURL; }
+    expect(epg.sourceKey(undefined)).toBe('');
+    expect(epg.sourceKey('local.xml')).toBe('local.xml');
+  });
   it('uses a current same-country SD feed when the exact HD feed has expired', () => {
     const old = programme('Fíxture HD.sk', 'Expired', now - 10000, now - 5000);
     const current = programme('Fixture.sk', 'Current');
