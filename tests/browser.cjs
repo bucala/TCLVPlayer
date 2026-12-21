@@ -1,4 +1,4 @@
-/* global URL, process, document, addPlaylistRecord, persistSourcesPending, loadPlaylistText, loadTextFromUrl: writable, persistSources, dom, state, saveExportedFile: writable, exportSettings, importSettingsFromFile, File, parseEpgOffThread, focusChannelIndex, ensureHls, playInSlot1, window, location, activatePlaylist, console, buildQualityMenu, openSettings, closeSettings, writeWebSourceCache, reloadEpgSources, currentProgram, selectedChannel, rebuildMergedEpg, forceRefreshEpg, nativeChannelMetadata, epgSourceStatus, reindexEpg, findPrograms, parseXspf, setTimeout, setInterval, clearInterval, Buffer, autoLoadEpgFromPlaylist */
+/* global URL, process, document, addPlaylistRecord, persistSourcesPending, loadPlaylistText, loadTextFromUrl: writable, persistSources, dom, state, saveExportedFile: writable, exportSettings, importSettingsFromFile, File, parseEpgOffThread, focusChannelIndex, ensureHls, playInSlot1, window, location, activatePlaylist, console, buildQualityMenu, openSettings, closeSettings, writeWebSourceCache, reloadEpgSources, currentProgram, selectedChannel, rebuildMergedEpg, forceRefreshEpg, nativeChannelMetadata, epgSourceStatus, reindexEpg, findPrograms, parseXspf, showSwitchOverlay, showPlaybackError, hideMessage, hideSwitchOverlay, applyTextSize, innerWidth, innerHeight, applyAudioLevel, audioLevel, safeGet, renderChannels, openProgramDetail, closeProgramDetail, closeCatchupModal, setTimeout, setInterval, clearInterval, Buffer, autoLoadEpgFromPlaylist */
 // Integration tests use only generated, synthetic sources. No personal fixture files.
 const { chromium } = require('playwright');
 const http = require('node:http');
@@ -33,6 +33,8 @@ const assert = require('node:assert/strict');
     });
     await page.locator('.channel-card').first().focus();
     await page.keyboard.press('ArrowDown'); assert.equal(await page.evaluate(() => document.activeElement.dataset.channelId), 'fixture-b');
+    await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.classList.contains('fav-action')), true);
+    await page.evaluate(() => { hideMessage(); hideSwitchOverlay(); });
     await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => document.activeElement.id), 'chToggle');
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter'); await page.waitForTimeout(50);
@@ -42,6 +44,56 @@ const assert = require('node:assert/strict');
     for (let i = 0; i < 28; i++) await page.keyboard.press('ArrowDown');
     assert.equal(await page.evaluate(() => !!document.activeElement.closest('#settingsPanel')), true);
     await page.keyboard.press('Escape'); assert.equal(await page.evaluate(() => dom.settingsPanel.hidden), true);
+    // Error actions are not covered by the info panel and a remote can reach them.
+    const errorActions = await page.evaluate(() => {
+      showSwitchOverlay(state.channels[0]); showPlaybackError('fixture', state.channels[0]);
+      const button = dom.playerMessage.querySelector('button'), r = button.getBoundingClientRect();
+      const uncovered = button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      focusChannelIndex(0); return uncovered;
+    });
+    assert.equal(errorActions, true);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => dom.playerMessage.contains(document.activeElement)), true);
+    await page.keyboard.press('ArrowLeft'); await page.evaluate(() => hideMessage());
+    // Larger text keeps the whole layout, including the menu button, on screen.
+    for (const scale of ['1.2', '1.4']) assert.equal(await page.evaluate(value => {
+      applyTextSize(value); const r = dom.menuToggle.getBoundingClientRect(), shell = document.querySelector('.app-shell').getBoundingClientRect();
+      return r.right <= innerWidth && Math.round(shell.width) <= innerWidth && Math.round(shell.height) <= innerHeight;
+    }, scale), true, 'text size ' + scale);
+    await page.evaluate(() => applyTextSize('1'));
+    // Volume: keyboard and wheel change it, and it survives a channel change.
+    await page.keyboard.press('-'); await page.keyboard.press('-');
+    const volume = await page.evaluate(() => { applyAudioLevel(); return [audioLevel.volume, dom.video.volume, safeGet('tclv.volume')]; });
+    assert.deepEqual(volume, [0.9, 0.9, '0.9']);
+    await page.keyboard.press('m'); assert.equal(await page.evaluate(() => audioLevel.muted), true);
+    await page.keyboard.press('+'); assert.deepEqual(await page.evaluate(() => [audioLevel.muted, audioLevel.volume]), [false, 0.95]);
+    // Full screen: the programme card opens inside the stage, arrows change the volume.
+    await page.keyboard.press('f'); await page.waitForFunction(() => !!document.fullscreenElement);
+    await page.keyboard.press('ArrowDown'); assert.equal(await page.evaluate(() => audioLevel.volume), 0.9);
+    await page.mouse.move(700, 300); await page.mouse.wheel(0, -100); await page.waitForFunction(() => audioLevel.volume === 0.95);
+    const hosted = await page.evaluate(() => {
+      openProgramDetail({ start: Date.now() - 1000, stop: Date.now() + 1000, title: 'Now' }, state.channels[0]);
+      const card = dom.programDetailModal.querySelector('article'), r = card.getBoundingClientRect();
+      const visible = card.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      closeProgramDetail(); return visible && !!document.fullscreenElement;
+    });
+    assert.equal(hosted, true);
+    await page.keyboard.press('f'); await page.waitForFunction(() => !document.fullscreenElement);
+    await page.evaluate(() => focusChannelIndex(0));
+    // The archive lives in the programme card, not in the channel list.
+    const archive = await page.evaluate(() => {
+      const channel = state.channels[0], now = Date.now(); channel.catchupDays = 3; renderChannels();
+      const badge = !!dom.channelGrid.querySelector('.catchup-badge');
+      const past = { channelId: channel.id, start: now - 7200000, stop: now - 3600000, title: 'Past' };
+      state.epg = new Map([[channel.id, [past]]]); reindexEpg(); openProgramDetail(past, channel);
+      const buttons = [...dom.programDetailModal.querySelectorAll('.program-detail-actions button')].map(node => node.className);
+      const focused = document.activeElement.className;
+      dom.programDetailModal.querySelector('.program-detail-archive').click();
+      const opened = !dom.catchupModal.hidden && dom.programDetailModal.hidden;
+      closeCatchupModal(); channel.catchupDays = 0; state.epg = new Map(); reindexEpg(); renderChannels();
+      return { badge, buttons, focused, opened, inert: document.querySelectorAll('.workspace [inert], .topbar[inert]').length };
+    });
+    assert.deepEqual(archive, { badge: false, buttons: ['program-detail-watch', 'program-detail-archive'], focused: 'program-detail-watch', opened: true, inert: 0 });
     // Favourite activation must not also select/play the enclosing channel.
     await page.locator('.fav-action').nth(1).focus(); await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => state.selectedChannelId), selection);

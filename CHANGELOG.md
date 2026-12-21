@@ -21,8 +21,16 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 - ArtPlayer 5.4 nespustil streamy, ktoré nie sú HLS ani TS (napr. MP4), lebo odmietol prázdny `customType`.
 - Celá obrazovka sa týka celej plochy prehrávača, nie samotného videa: prepnutie kanála (PgUp/PgDn, Channel ±, číslice) ju už nezruší a zobrazí infopanel s EPG. Prepína sa tlačidlom v rohu videa, dvojklikom alebo klávesom F; Esc alebo Back ju ukončí.
 
+- Zoznam kanálov už nemá tlačidlo archívu. Archív je v karte relácie z EPG: „Prehrať z archívu“ / „Pozerať od začiatku“ a „Archív stanice“ so zoznamom odvysielaných relácií. Pri kanáli bez EPG ho otvorí tlačidlo Info alebo prázdny riadok v programe.
+- Karta relácie je vysoká podľa obsahu a archív je samostatné okno, nie výrez v obraze; na celej obrazovke sa obe otvoria nad videom.
+- Veľkosť textu 120 % a 140 % už nevytlačí hornú lištu a menu mimo obrazovky.
+- Infopanel neprekrýva hlásenia ani tlačidlá „Skúsiť znova“ a „Zmeniť prehrávač“; hlásenia sú hore.
+- Väčšie písmo v programe a na TV, väčšie tlačidlá programu a hviezdičky, hviezdička neprekrýva názov, tmavý text na oranžových tlačidlách.
+
 ### Pridané
 
+- Hlasitosť: klávesy + a −, M (stlmenie), koliesko myši nad obrazom a šípky hore/dole na celej obrazovke. Úroveň sa zachová pri prepnutí kanála aj po reštarte.
+- Diaľkový ovládač dosiahne hviezdičku, info a tlačidlá pri chybe (šípka vpravo z kanála); šípka hore z prvého kanála vedie do hornej lišty.
 - Čísla kanálov z `tvg-chno` (inak poradie v playliste): číslice na ovládači prepnú na kanál s náhľadom názvu, Enter potvrdí, tlačidlo Last a Enter bez čísla vrátia predchádzajúci kanál. Číslo je aj v prekryve pri prepnutí.
 - Media Session v prehliadači a vo Windows: názov kanála, relácia a logo v systémovom prehľade médií, tlačidlá ďalší/predchádzajúci kanál.
 - Prvé spustenie ponúkne zaostrené tlačidlo „Pridať playlist“, ktoré otvorí nastavenia priamo na poli adresy.
