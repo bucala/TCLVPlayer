@@ -2018,6 +2018,38 @@ html[data-platform="android"] :is(
 html[data-platform="android"] .file-button:focus-within {
   outline: 3px solid var(--focus-stroke);
   outline-offset: -3px;
+  box-shadow: var(--focus-glow);
+  z-index: 5;
+}
+/* A fading highlight shows two controls at once while the remote moves. */
+html[data-platform="android"] :is(button, input, select, label[tabindex], .file-button) { transition-duration: 0s; }
+html[data-platform="android"] {
+  --focus-stroke: #ff9a5f;
+  --focus-fill: #5b2c17;
+  --focus-fill-strong: #ffc59f;
+  --focus-glow: 0 0 0 1px rgba(20, 10, 5, 0.7), 0 0 16px 4px rgba(255, 128, 61, 0.7);
+}
+/* Scroll containers clip an outer glow at their edges, so the fill carries the state too. */
+html[data-platform="android"] :is(
+  .top-actions button, .settings-panel :is(button, label[tabindex], .custom-select-button, .custom-select-option),
+  .channel-card, .guide-panel button, .guide-panel .program, .sidebar-toggle,
+  .program-detail-modal button, .catchup-modal button, .lock-unlock-btn, .player-message button, .switch-overlay button
+):focus,
+html[data-platform="android"] .file-button:focus-within {
+  background: var(--focus-fill); color: #fff;
+}
+html[data-platform="android"] .channel-card:focus :is(h3, p),
+html[data-platform="android"] .program:focus :is(strong, span) { color: #fff; }
+html[data-platform="android"] .channel-card:focus { box-shadow: inset 0 0 14px rgba(255, 128, 61, 0.55), var(--focus-glow); }
+html[data-platform="android"] .settings-panel input[type="checkbox"]:focus { outline-offset: 2px; }
+html[data-platform="android"] .settings-panel { scroll-padding-bottom: 16px; }
+/* Controls that are orange already: a lighter fill and a dark gap inside the ring. */
+html[data-platform="android"] :is(
+  .epg-toggle.active, .epg-toggle[aria-pressed="true"], .settings-toolbar-btn.active, .settings-toolbar-btn[aria-pressed="true"],
+  .field-row button, .empty-action, .program-detail-watch, .message-actions button:first-child
+):focus {
+  background: var(--focus-fill-strong); color: var(--on-accent); border-color: transparent;
+  box-shadow: inset 0 0 0 5px #2a140a, var(--focus-glow);
 }
 
 /* ── Title bar ───────────────────────────────────────────────────────────── */
@@ -2214,7 +2246,7 @@ html[data-platform="electron"] .program-detail-modal { padding-top: calc(var(--t
 html[data-tv] {
   --control-h: 40px;
 }
-html[data-tv] .icon-button, html[data-tv] .epg-nav-btn { width: 40px; height: 40px; }
+html[data-tv] .icon-button, html[data-tv] .epg-nav-btn, html[data-tv] .settings-toolbar-btn { width: 40px; height: 40px; }
 html[data-tv] .channel-text h3 { font-size: 16px; }
 html[data-tv] .channel-text p, html[data-tv] .field-label, html[data-tv] .settings-hint, html[data-tv] .time-slot,
 html[data-tv] .timeline-label span, html[data-tv] .program span, html[data-tv] .muted { font-size: 13px; }

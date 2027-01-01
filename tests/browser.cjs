@@ -463,6 +463,32 @@ const assert = require('node:assert/strict');
       const send = key => tv.locator(':focus').dispatchEvent('keydown', { key, bubbles: true, cancelable: true });
       const option = '#playerSelectCustom .custom-select-option';
       const trigger = '#playerSelectCustom .custom-select-button';
+      const focusId = () => tv.evaluate(() => document.activeElement.id || document.activeElement.className);
+      // First run: the remote starts on "Add playlist" and one press moves exactly one control.
+      await tv.waitForFunction(() => document.activeElement.className === 'empty-action');
+      const walked = [];
+      for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']) { await send(key); walked.push(await focusId()); }
+      assert.deepEqual(walked, ['lockButton', 'chToggle', 'epgToggle', 'menuToggle', 'menuToggle', 'menuToggle', 'epgToggle', 'chToggle', 'lockButton', 'empty-action']);
+      // The highlight is orange, glows, and differs from the resting state of a filled orange button.
+      const look = selector => tv.locator(selector).evaluate(el => { const style = window.getComputedStyle(el); return [style.outlineColor, style.boxShadow !== 'none', style.backgroundColor]; });
+      const filled = await look('.empty-action');
+      assert.deepEqual(filled.slice(0, 2), ['rgb(255, 154, 95)', true]);
+      await send('ArrowRight');
+      assert.notEqual((await look('.empty-action'))[2], filled[2]);
+      assert.deepEqual((await look('#lockButton')).slice(0, 2), ['rgb(255, 154, 95)', true]);
+      // Every settings row is reachable downwards, and back up without jumping into the sticky header.
+      await tv.locator('#menuToggle').click();
+      const rows = [];
+      const mark = () => tv.evaluate(() => [...dom.settingsPanel.querySelectorAll('*')].indexOf(document.activeElement));
+      for (let i = 0; i < 40; i++) { await send('ArrowDown'); const row = await mark(); if (row === rows.at(-1)) break; rows.push(row); }
+      assert.equal(await tv.evaluate(index => !!dom.settingsPanel.querySelectorAll('*')[index].closest('.settings-toolbar'), rows[1]), false, 'Down leaves the toolbar row');
+      assert.ok(rows.length > 10 && new Set(rows).size === rows.length, 'Down must visit each row once');
+      await tv.locator('#epgUrl').focus(); await send('ArrowUp');
+      assert.ok(['playlistUrl', 'addPlaylistUrl'].includes(await focusId()), 'Up must not jump into the sticky header');
+      // Closing the on-screen keyboard can blur the field; the remote continues from there.
+      await tv.evaluate(() => { dom.playlistUrl.focus(); dom.playlistUrl.blur(); document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); });
+      assert.equal(await focusId(), 'epgUrl');
+      await send('Back');
       await tv.locator('#menuToggle').click();
       assert.equal(await tv.locator('#settingsClose:focus').evaluate(el => window.getComputedStyle(el).outlineWidth), '3px');
       await send('ArrowDown');

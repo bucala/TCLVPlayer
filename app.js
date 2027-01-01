@@ -1115,6 +1115,7 @@ function renderChannels() {
     add.addEventListener('click', () => openSettings(dom.playlistUrl));
     empty.append(text, add);
     dom.channelGrid.append(empty);
+    ensureTvFocus();
     return;
   }
   const now = new Date();
@@ -1168,6 +1169,12 @@ function renderChannels() {
     const child = card && focusClass && [...card.querySelectorAll('button')].find(node => node.className === focusClass);
     (child || card)?.focus({ preventScroll: true });
   }
+  ensureTvFocus();
+}
+// A TV has no pointer: show where the remote is from the first rendered list on.
+function ensureTvFocus() {
+  if (!('tv' in document.documentElement.dataset) || document.activeElement !== document.body || lastRemoteFocus?.isConnected) return;
+  if (!state.locked && !openRemoteModal()) focusSelectedChannel();
 }
 function updateChannelSelectionUi() {
   dom.channelGrid.querySelectorAll('.channel-card').forEach(function(card) {
@@ -2859,7 +2866,7 @@ function openSettings(focusTarget) {
   document.querySelector('.topbar')?.setAttribute('inert', '');
   document.querySelector('.workspace')?.setAttribute('inert', '');
   const header = dom.settingsPanel.querySelector('.settings-header');
-  dom.settingsPanel.style.scrollPaddingTop = `${header.offsetHeight}px`;
+  dom.settingsPanel.style.scrollPaddingTop = `${header.offsetHeight + 8}px`;
   if (focusTarget?.matches('.native-select-hidden')) focusTarget = focusTarget.nextElementSibling?.querySelector('button');
   if (!focusRemoteControl(focusTarget)) focusRemoteControl(dom.settingsClose);
 }
@@ -2885,18 +2892,28 @@ function focusRemoteControl(node) {
   node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   return true;
 }
+// The settings header is sticky: on screen it sits right above whatever is scrolled
+// into view, so measure it where it belongs, above the first section.
+function modalControlRect(control) {
+  const rect = control.getBoundingClientRect();
+  if (!control.closest('.settings-header')) return rect;
+  const scrolled = dom.settingsPanel.scrollTop * (dom.settingsPanel.currentCSSZoom || 1);
+  return { left: rect.left, right: rect.right, top: rect.top - scrolled, bottom: rect.bottom - scrolled };
+}
 function directionalModalControl(target, controls, key) {
-  const source = target.getBoundingClientRect();
+  const source = modalControlRect(target);
   const vertical = key === 'ArrowUp' || key === 'ArrowDown';
   const direction = key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1;
   const [start, end, acrossStart, acrossEnd] = vertical ? ['top', 'bottom', 'left', 'right'] : ['left', 'right', 'top', 'bottom'];
   let nearest, best = Infinity;
   for (const control of controls) {
     if (control === target) continue;
-    const rect = control.getBoundingClientRect();
+    const rect = modalControlRect(control);
     const distance = direction * (rect[start] + rect[end] - source[start] - source[end]) / 2;
     const gap = Math.max(0, rect[acrossStart] - source[acrossEnd], source[acrossStart] - rect[acrossEnd]);
-    if (distance <= 1 || (!vertical && gap > 0)) continue;
+    const overlap = Math.min(rect[end], source[end]) - Math.max(rect[start], source[start]);
+    const sameRow = vertical && overlap > Math.min(rect[end] - rect[start], source[end] - source[start]) / 2;
+    if (distance <= 1 || sameRow || (!vertical && gap > 0)) continue;
     const cross = Math.abs(rect[acrossStart] + rect[acrossEnd] - source[acrossStart] - source[acrossEnd]);
     const score = distance + Math.min(gap, 80) / 4 + cross / 200;
     if (score < best) { nearest = control; best = score; }
@@ -2907,9 +2924,21 @@ function directionalModalControl(target, controls, key) {
 function stageActionFocusables() {
   return [dom.playerMessage, dom.switchOverlay].flatMap(root => visibleFocusables(root));
 }
+function openRemoteModal() {
+  return [dom.programDetailModal, dom.catchupModal, dom.settingsPanel].find(modal => modal && !modal.hidden) || null;
+}
+// A blurred or re-rendered control leaves focus on <body>. Continue from the last
+// control instead of restarting at the first one in the panel or the top bar.
+let lastRemoteFocus = null;
+function restoreRemoteFocus() {
+  if (getPlatform() !== 'android' || (document.activeElement && document.activeElement !== document.body)) return;
+  const modal = openRemoteModal();
+  if (!modal || modal.contains(lastRemoteFocus)) focusRemoteControl(lastRemoteFocus);
+}
 function handleRemoteKey(event) {
   const key = event.key;
   const arrow = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key);
+  if (arrow && !state.locked) restoreRemoteFocus();
   const target = document.activeElement || event.target;
   if (event.isComposing || target.closest?.('.pin-dialog')) return;
   const consume = () => { event.preventDefault(); event.stopImmediatePropagation(); };
@@ -2919,7 +2948,7 @@ function handleRemoteKey(event) {
     list[Math.max(0, Math.min(list.length - 1, next))]?.focus();
   };
   if (state.locked) { consume(); if (isBackKey(event)) revealLockUnlock(); if (isSelectKey(event)) unlockScreen(); return; }
-  const modal = !dom.programDetailModal.hidden ? dom.programDetailModal : !dom.catchupModal.hidden ? dom.catchupModal : !dom.settingsPanel.hidden ? dom.settingsPanel : null;
+  const modal = openRemoteModal();
   const custom = modal?.querySelector('.custom-select.open');
   if (isBackKey(event)) {
     if (key === 'Backspace' && isTextField(target)) return;
@@ -2984,6 +3013,7 @@ function handleRemoteKey(event) {
     if (isSelectKey(event)) { consume(); if (!event.repeat) { if (target === card) selectChannel(card.dataset.channelId); else target.click(); } return; }
   }
   if (target.closest?.('.top-actions')) {
+    if (key === 'ArrowUp') { consume(); return; }
     if (key === 'ArrowDown') { consume(); if (target === dom.epgToggle && state.epgVisible) focusGuideItem(); else focusSelectedChannel(); return; }
     if (key === 'ArrowLeft' || key === 'ArrowRight') { consume(); const list = topbarFocusables(); if (key === 'ArrowLeft' && target === list[0]) focusSelectedChannel(); else move(list, key === 'ArrowLeft' ? -1 : 1); return; }
   }
@@ -3153,6 +3183,7 @@ function bindEvents() {
   dom.backgroundPlaybackToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleBackgroundPlayback(); });
   dom.exportSettings?.addEventListener('click', exportSettings);
   document.addEventListener('focusin', syncAndroidTextFocus);
+  document.addEventListener('focusin', event => { lastRemoteFocus = event.target; });
   document.addEventListener('focusout', function() { setTimeout(syncAndroidTextFocus, 0); });
   dom.importFile?.addEventListener('change', function() { var file = dom.importFile.files?.[0]; if (file) { importSettingsFromFile(file); dom.importFile.value = ''; } });
   document.addEventListener('keydown', handleRemoteKey, true);

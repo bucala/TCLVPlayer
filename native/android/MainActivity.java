@@ -123,6 +123,9 @@ public class MainActivity extends BridgeActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDomStorageEnabled(true);
         settings.setJavaScriptEnabled(true);
+        // By default every requestFocus() without touch mode moves DOM focus to the
+        // first control on the page; the web app owns D-pad focus.
+        settings.setNeedInitialFocus(false);
         if (isTelevision() && isProbablyEmulator()) {
             // Android TV *emulators* frequently fail to composite the
             // hardware-accelerated WebView surface (SwiftShader/software GPU
@@ -213,7 +216,7 @@ public class MainActivity extends BridgeActivity {
         // One physical keydown becomes exactly one focused DOM event. Consume keyup
         // too, preventing Android's default spatial traversal from moving a second time.
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (key.startsWith("Arrow")) { if (nativePlayer != null) nativePlayer.hideControlsForRemote(); web.requestFocus(); }
+            if (key.startsWith("Arrow")) { if (nativePlayer != null) nativePlayer.hideControlsForRemote(); if (!web.isFocused()) web.requestFocus(); }
             String js = "(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'" + key
                 + "',keyCode:" + code + ",bubbles:true,cancelable:true,repeat:" + (event.getRepeatCount() > 0) + "}));";
             web.evaluateJavascript(js, null);

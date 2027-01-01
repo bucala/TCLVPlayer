@@ -11,7 +11,9 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 ### Opravené
 
 - Na Android TV zostáva fokus v otvorenom paneli alebo rozbalenej ponuke. Späť zatvorí najvrchnejšiu ponuku, vráti fokus a neprepne kanál na pozadí.
-- Biely rámik odlišuje fokus ovládača od vybranej voľby alebo kanála aj pri natívnych udalostiach Android TV.
+- Šípky na ovládači Android TV posunú fokus vždy o jeden prvok. WebView ho doteraz pri každom stlačení vracal na prvý prvok stránky, preto sa nedalo dostať na EPG a menu a v Nastaveniach fokus viazol pri krížiku.
+- Šípka hore v Nastaveniach prejde všetky riadky a nepreskočí do hlavičky. Po zatvorení klávesnice fokus pokračuje od poľa, v ktorom bol.
+- Fokus ovládača na Android TV má oranžový rámik so žiarou a oranžový podklad. Oranžové tlačidlá a zapnuté prepínače majú pri fokuse svetlejšiu výplň.
 
 ## [2.0.0] — 2026-12-21
 

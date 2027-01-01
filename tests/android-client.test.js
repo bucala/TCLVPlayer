@@ -57,3 +57,13 @@ describe('Android media session lifecycle', () => {
     expect(plugin.nativeMetadata).toHaveBeenCalledTimes(3);
   });
 });
+
+// WebView.requestFocus() without touch mode moves DOM focus to the first control on the
+// page, so calling it per key press sent every arrow back to the start.
+it('keeps the D-pad from resetting DOM focus in the native key handler', () => {
+  const activity = readFileSync(new URL('../native/android/MainActivity.java', import.meta.url), 'utf8');
+  expect(activity).toContain('setNeedInitialFocus(false)');
+  const calls = activity.match(/.*\bweb\.requestFocus\(\).*/g);
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toContain('if (!web.isFocused()) web.requestFocus()');
+});
