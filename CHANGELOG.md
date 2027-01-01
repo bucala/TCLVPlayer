@@ -8,6 +8,11 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ## [Unreleased]
 
+### Opravené
+
+- Na Android TV zostáva fokus v otvorenom paneli alebo rozbalenej ponuke. Späť zatvorí najvrchnejšiu ponuku, vráti fokus a neprepne kanál na pozadí.
+- Biely rámik odlišuje fokus ovládača od vybranej voľby alebo kanála aj pri natívnych udalostiach Android TV.
+
 ## [2.0.0] — 2026-12-21
 
 Verzia 2.0.0 prináša nový vzhľad, jednotné ovládanie na všetkých zariadeniach, archív priamo v programe, prehrávanie, ktoré sa zotaví po výpadku, a výrazne rýchlejšiu prácu s programom.

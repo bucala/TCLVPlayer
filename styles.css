@@ -371,12 +371,15 @@ input[type=search] { -webkit-appearance: none; }
   font-size: 14px;
   text-align: left;
 }
-.custom-select-option:hover,
-.custom-select-option:focus-visible,
+.custom-select-option:hover { background: var(--surface3); }
 .custom-select-option[aria-selected="true"] {
   background: var(--native-selection);
   color: #fff;
-  outline: none;
+  font-weight: 700;
+}
+.custom-select-option[aria-selected="true"]::after {
+  content: "✓";
+  margin-left: auto;
 }
 
 .epg-search {
@@ -2002,6 +2005,20 @@ h1, h2, h3, .switch-overlay h2, .program-detail-card h3 { font-family: var(--fon
 }
 .channel-card:focus-visible { box-shadow: none; outline: 2px solid var(--focus-stroke); outline-offset: -2px; }
 .epg-guide .program:focus-visible { box-shadow: none; outline: 2px solid var(--focus-stroke); outline-offset: -2px; }
+
+.workspace.sidebar-hidden .sidebar { visibility: hidden; }
+
+/* Native D-pad events in WebView can move DOM focus without setting :focus-visible. */
+html[data-platform="android"] :is(
+  .settings-panel button, .settings-panel input, .settings-panel select, .settings-panel a[href], .settings-panel [tabindex],
+  .top-actions button, .channel-card, .channel-card button, .empty-action,
+  .guide-panel button, .guide-panel input, .guide-panel .program, .sidebar-toggle, .stage-fullscreen,
+  .program-detail-modal button, .catchup-modal button, .lock-unlock-btn, .player-message button, .switch-overlay button
+):focus,
+html[data-platform="android"] .file-button:focus-within {
+  outline: 3px solid var(--focus-stroke);
+  outline-offset: -3px;
+}
 
 /* ── Title bar ───────────────────────────────────────────────────────────── */
 .topbar {

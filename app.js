@@ -993,12 +993,13 @@ function customSelectOptions(select) {
 function nativeSelectForCustom(custom) {
   return document.getElementById(custom.dataset.for || '');
 }
-function closeCustomSelect(custom) {
+function closeCustomSelect(custom, restore = false) {
   if (!custom) return;
   custom.classList.remove('open');
   custom.querySelector('.custom-select-button')?.setAttribute('aria-expanded', 'false');
   var menu = custom.querySelector('.custom-select-menu');
   if (menu) menu.hidden = true;
+  if (restore) focusRemoteControl(custom.querySelector('.custom-select-button'));
 }
 function closeCustomSelects(except) {
   document.querySelectorAll('.custom-select').forEach(function(custom) {
@@ -1036,7 +1037,7 @@ function renderCustomSelectOptions(custom) {
     item.addEventListener('click', function() {
       select.value = option.value;
       select.dispatchEvent(new window.Event('change', { bubbles: true }));
-      closeCustomSelect(custom); custom.querySelector('.custom-select-button')?.focus();
+      closeCustomSelect(custom, true);
     });
     menu.append(item);
   });
@@ -1052,17 +1053,12 @@ function initCustomSelect(custom) {
     var open = custom.classList.toggle('open');
     button.setAttribute('aria-expanded', String(open));
     menu.hidden = !open;
-    if (open) menu.querySelector('[aria-selected="true"]')?.focus();
-  });
-  custom.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      closeCustomSelect(custom);
-      button.focus();
-    }
+    if (open) focusRemoteControl(menu.querySelector('[aria-selected="true"]') || menu.firstElementChild);
   });
   document.addEventListener('click', function(event) {
-    if (!custom.contains(event.target)) closeCustomSelect(custom);
+    if (custom.classList.contains('open') && !custom.contains(event.target)) {
+      closeCustomSelect(custom, menu.contains(document.activeElement));
+    }
   });
   custom.dataset.ready = 'true';
   renderCustomSelectOptions(custom);
@@ -2722,7 +2718,8 @@ function isTextEntryTarget(target) {
   return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || target?.isContentEditable;
 }
 function isSelectKey(event) {
-  return event.key === 'Enter' || event.key === ' ' || event.key === 'Select' || event.keyCode === 23 || event.keyCode === 66;
+  return event.key === 'Enter' || event.key === ' ' || event.key === 'Select'
+    || ((!event.key || event.key === 'Unidentified') && (event.keyCode === 23 || event.keyCode === 66));
 }
 function isBackKey(event) {
   return event.key === 'Escape' || event.key === 'Backspace' || event.key === 'BrowserBack' || event.key === 'GoBack' || event.key === 'Back' || event.keyCode === 4 || event.keyCode === 461;
@@ -2737,6 +2734,7 @@ function isChannelDownKey(event) {
   return event.key === 'PageDown' || event.key === 'ChannelDown' || event.keyCode === 167;
 }
 function focusSelectedChannel() {
+  if (state.sidebarMode === 'hidden') { dom.chToggle.focus(); return; }
   const ordered = filteredChannels();
   const index = ordered.findIndex(ch => ch.id === state.selectedChannelId);
   if (ordered.length > 150) { focusChannelIndex(index < 0 ? 0 : index); return; }
@@ -2746,10 +2744,7 @@ function focusSelectedChannel() {
 }
 function focusGuideItem() {
   if (!state.epgVisible) return;
-  requestAnimationFrame(function() {
-    const current = dom.epgGuide?.querySelector('.program.current') || dom.epgGuide?.querySelector('.program');
-    current?.focus();
-  });
+  focusRemoteControl(dom.epgGuide.querySelector('.program.current') || dom.epgGuide.querySelector('.program') || dom.epgSearch);
 }
 // Channel numbers come from tvg-chno, or the playlist position when absent.
 function channelNumberOf(channel) { return channel.number || state.channels.indexOf(channel) + 1; }
@@ -2845,12 +2840,6 @@ function toggleBackgroundPlayback() {
   syncBackgroundPlaybackNative();
   showMessage(state.backgroundPlayback ? t('backgroundPlaybackOn') : t('backgroundPlaybackOff'));
 }
-function settingsFocusables() {
-  if (!dom.settingsPanel) return [];
-  return [...dom.settingsPanel.querySelectorAll('button, input, select, a[href], [tabindex]')].filter(function(el) {
-    return !el.disabled && el.tabIndex !== -1 && el.offsetParent !== null;
-  });
-}
 function topbarFocusables() {
   return [dom.lockButton, dom.chToggle, dom.epgToggle, dom.menuToggle].filter(function(el) {
     return el && !el.hidden && el.offsetParent !== null;
@@ -2861,28 +2850,58 @@ function focusTopbar(fromEnd) {
   var target = fromEnd ? list[list.length - 1] : list[0];
   target?.focus();
 }
+let settingsReturnFocus;
 function openSettings(focusTarget) {
   // The settings drawer is outside the player stage and would be invisible in full screen.
   if (isStageFullscreen()) document.exitFullscreen().catch(() => {});
+  if (dom.settingsPanel.hidden) settingsReturnFocus = document.activeElement;
   dom.settingsPanel.hidden = false; dom.settingsOverlay.hidden = false; dom.menuToggle?.setAttribute('aria-expanded', 'true');
-  // Trap D-pad/Tab navigation inside the panel — otherwise focus stays on
-  // whatever channel card was selected behind the overlay and arrow keys
-  // keep scrolling the (invisible) channel grid instead of the settings UI.
   document.querySelector('.topbar')?.setAttribute('inert', '');
   document.querySelector('.workspace')?.setAttribute('inert', '');
-  requestAnimationFrame(function() {
-    if (focusTarget && !focusTarget.closest('[hidden]')) { focusTarget.scrollIntoView({ block: 'center' }); focusTarget.focus(); }
-    else settingsFocusables()[0]?.focus();
-  });
+  const header = dom.settingsPanel.querySelector('.settings-header');
+  dom.settingsPanel.style.scrollPaddingTop = `${header.offsetHeight}px`;
+  if (focusTarget?.matches('.native-select-hidden')) focusTarget = focusTarget.nextElementSibling?.querySelector('button');
+  if (!focusRemoteControl(focusTarget)) focusRemoteControl(dom.settingsClose);
 }
 function closeSettings() {
+  closeCustomSelects();
   dom.settingsPanel.hidden = true; dom.settingsOverlay.hidden = true; dom.menuToggle?.setAttribute('aria-expanded', 'false');
   document.querySelector('.topbar')?.removeAttribute('inert');
   document.querySelector('.workspace')?.removeAttribute('inert');
-  dom.menuToggle?.focus();
+  if (!focusRemoteControl(settingsReturnFocus)) focusRemoteControl(dom.menuToggle);
+  settingsReturnFocus = null;
+}
+function canFocusRemoteControl(node) {
+  return node?.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length > 0
+    && !node.closest('[hidden], [inert]') && window.getComputedStyle(node).visibility === 'visible';
 }
 function visibleFocusables(root) {
-  return [...root.querySelectorAll('button, input, select, a[href], [tabindex]')].filter(node => !node.disabled && node.tabIndex !== -1 && node.offsetParent !== null && !node.closest('[inert]'));
+  return [...root.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')].filter(canFocusRemoteControl);
+}
+function focusRemoteControl(node) {
+  if (!canFocusRemoteControl(node)) return false;
+  if (node.closest('.settings-header')) dom.settingsPanel.scrollTop = 0;
+  node.focus({ preventScroll: true });
+  node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  return true;
+}
+function directionalModalControl(target, controls, key) {
+  const source = target.getBoundingClientRect();
+  const vertical = key === 'ArrowUp' || key === 'ArrowDown';
+  const direction = key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1;
+  const [start, end, acrossStart, acrossEnd] = vertical ? ['top', 'bottom', 'left', 'right'] : ['left', 'right', 'top', 'bottom'];
+  let nearest, best = Infinity;
+  for (const control of controls) {
+    if (control === target) continue;
+    const rect = control.getBoundingClientRect();
+    const distance = direction * (rect[start] + rect[end] - source[start] - source[end]) / 2;
+    const gap = Math.max(0, rect[acrossStart] - source[acrossEnd], source[acrossStart] - rect[acrossEnd]);
+    if (distance <= 1 || (!vertical && gap > 0)) continue;
+    const cross = Math.abs(rect[acrossStart] + rect[acrossEnd] - source[acrossStart] - source[acrossEnd]);
+    const score = distance + Math.min(gap, 80) / 4 + cross / 200;
+    if (score < best) { nearest = control; best = score; }
+  }
+  return nearest;
 }
 // Buttons over the picture a remote can reach: error actions first, then the info panel.
 function stageActionFocusables() {
@@ -2892,6 +2911,7 @@ function handleRemoteKey(event) {
   const key = event.key;
   const arrow = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key);
   const target = document.activeElement || event.target;
+  if (event.isComposing || target.closest?.('.pin-dialog')) return;
   const consume = () => { event.preventDefault(); event.stopImmediatePropagation(); };
   const move = (list, delta, wrap = false) => {
     const index = list.indexOf(target); let next = index < 0 ? 0 : index + delta;
@@ -2899,23 +2919,38 @@ function handleRemoteKey(event) {
     list[Math.max(0, Math.min(list.length - 1, next))]?.focus();
   };
   if (state.locked) { consume(); if (isBackKey(event)) revealLockUnlock(); if (isSelectKey(event)) unlockScreen(); return; }
-  if (isBackKey(event)) {
-    const custom = target.closest?.('.custom-select.open');
-    if (custom) { consume(); closeCustomSelect(custom); custom.querySelector('button')?.focus(); return; }
-    if (isTextEntryTarget(target) && key === 'Backspace') return;
-    if (handleBackStep()) consume(); return;
-  }
   const modal = !dom.programDetailModal.hidden ? dom.programDetailModal : !dom.catchupModal.hidden ? dom.catchupModal : !dom.settingsPanel.hidden ? dom.settingsPanel : null;
+  const custom = modal?.querySelector('.custom-select.open');
+  if (isBackKey(event)) {
+    if (key === 'Backspace' && isTextField(target)) return;
+    if (custom) { consume(); if (!event.repeat) closeCustomSelect(custom, true); return; }
+    if ((event.repeat && modal) || handleBackStep()) consume(); return;
+  }
   if (modal) {
-    if (isChannelUpKey(event) || isChannelDownKey(event) || isGuideKey(event)) { consume(); return; }
-    if (key === 'Tab') { consume(); move(visibleFocusables(modal), event.shiftKey ? -1 : 1, true); return; }
-    if (arrow) {
-      // Real keyboards retain cursor editing in text fields; synthetic remote arrows navigate controls.
-      if (isTextEntryTarget(target) && event.isTrusted && ['ArrowLeft', 'ArrowRight'].includes(key)) return;
-      consume(); const custom = target.closest?.('.custom-select.open');
-      move(custom ? visibleFocusables(custom.querySelector('.custom-select-menu')) : visibleFocusables(modal), ['ArrowUp', 'ArrowLeft'].includes(key) ? -1 : 1); return;
+    if (isChannelUpKey(event) || isChannelDownKey(event) || isGuideKey(event) ||
+      ['Info', 'MediaInfo', 'ContextMenu', 'LastChannel', 'MediaPlayPause'].includes(key)) { consume(); return; }
+    const scope = custom ? custom.querySelector('.custom-select-menu') : modal;
+    if (arrow || key === 'Tab' || (custom && ['Home', 'End'].includes(key))) {
+      if (!custom && isTextField(target) && event.isTrusted && ['ArrowLeft', 'ArrowRight'].includes(key)) return;
+      consume();
+      const controls = visibleFocusables(scope), index = controls.indexOf(target);
+      const step = (key === 'Tab' && event.shiftKey) || key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+      if (key === 'Tab') {
+        focusRemoteControl(controls[index < 0 ? (step < 0 ? controls.length - 1 : 0) : (index + step + controls.length) % controls.length]);
+      } else if (custom) {
+        focusRemoteControl(controls[key === 'Home' ? 0 : key === 'End' ? controls.length - 1 : index < 0 ? 0 : index + step]);
+      } else {
+        const next = index < 0 ? controls[0] : directionalModalControl(target, controls, key);
+        if (!focusRemoteControl(next) && modal === dom.programDetailModal && ['ArrowUp', 'ArrowDown'].includes(key)) {
+          modal.querySelector('.program-detail-body')?.scrollBy(0, 64 * step);
+        }
+      }
+      return;
     }
-    if (isSelectKey(event) && !isTextEntryTarget(target)) { consume(); if (!event.repeat) target.click(); return; }
+    if (isSelectKey(event)) {
+      if (!scope.contains(target)) { consume(); focusRemoteControl(visibleFocusables(scope)[0]); }
+      else if (!isTextField(target) && target.tagName !== 'SELECT') { consume(); if (!event.repeat) target.click(); }
+    }
     return;
   }
   if (isTextEntryTarget(target)) return;
@@ -2949,7 +2984,7 @@ function handleRemoteKey(event) {
     if (isSelectKey(event)) { consume(); if (!event.repeat) { if (target === card) selectChannel(card.dataset.channelId); else target.click(); } return; }
   }
   if (target.closest?.('.top-actions')) {
-    if (key === 'ArrowDown') { consume(); focusSelectedChannel(); return; }
+    if (key === 'ArrowDown') { consume(); if (target === dom.epgToggle && state.epgVisible) focusGuideItem(); else focusSelectedChannel(); return; }
     if (key === 'ArrowLeft' || key === 'ArrowRight') { consume(); const list = topbarFocusables(); if (key === 'ArrowLeft' && target === list[0]) focusSelectedChannel(); else move(list, key === 'ArrowLeft' ? -1 : 1); return; }
   }
   if (arrow && target.closest?.('.player-message, .switch-overlay')) {

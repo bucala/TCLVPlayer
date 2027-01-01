@@ -453,6 +453,47 @@ const assert = require('node:assert/strict');
     await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => openSettings());
     const epgActionsFit = await page.locator('.epg-source-actions').evaluate(row => row.scrollWidth <= row.clientWidth);
     assert.ok(epgActionsFit, 'EPG actions must wrap on narrow Android/phone settings');
+    if (process.env.BROWSER_BUILD !== 'vercel') {
+      const tv = await browser.newPage({ viewport: { width: 960, height: 540 } });
+      tv.on('pageerror', error => errors.push(error.message));
+      await tv.addInitScript(() => { window.Capacitor = { Plugins: {} }; });
+      await tv.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+      await tv.goto(origin);
+      await tv.waitForFunction(() => document.documentElement.dataset.platform === 'android');
+      const send = key => tv.locator(':focus').dispatchEvent('keydown', { key, bubbles: true, cancelable: true });
+      const option = '#playerSelectCustom .custom-select-option';
+      const trigger = '#playerSelectCustom .custom-select-button';
+      await tv.locator('#menuToggle').click();
+      assert.equal(await tv.locator('#settingsClose:focus').evaluate(el => window.getComputedStyle(el).outlineWidth), '3px');
+      await send('ArrowDown');
+      assert.equal(await tv.locator('.settings-toolbar :focus').count(), 1);
+      await tv.locator(trigger).focus();
+      await tv.keyboard.press('Enter');
+      await send('ArrowDown');
+      assert.equal(await tv.locator(option + ':focus').evaluate(el => window.getComputedStyle(el).outlineWidth), '3px');
+      assert.equal(await tv.locator(option + ':focus[aria-selected=false]').count(), 1);
+      await tv.keyboard.press('End');
+      await tv.keyboard.press('Tab');
+      assert.equal(await tv.locator(option).first().evaluate(el => el === document.activeElement), true);
+      for (const key of ['Guide', 'ChannelDown', 'Info']) {
+        assert.equal(await tv.locator(option + ':focus').evaluate((el, value) => el.dispatchEvent(
+          new window.KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })
+        ), key), false, key + ' must stay in the dropdown');
+      }
+      await send('Back');
+      assert.equal(await tv.locator(trigger + ':focus[aria-expanded=false]').count(), 1);
+      await tv.locator('#playlistUrl').focus();
+      await send('ArrowRight');
+      assert.equal(await tv.locator('#addPlaylistUrl:focus').count(), 1);
+      await tv.locator(trigger).focus();
+      await tv.keyboard.press('Enter');
+      await tv.locator('#playlistUrl').focus();
+      await send('Back');
+      assert.equal(await tv.locator(trigger + ':focus[aria-expanded=false]').count(), 1, 'Back is scoped by the open list, not by activeElement');
+      await send('Back');
+      assert.equal(await tv.locator('#menuToggle:focus[aria-expanded=false]').count(), 1);
+      await tv.close();
+    }
     assert.deepEqual(errors, []); console.log('Browser integration passed: D-pad, modal isolation, local persistence/export, invalid import, EPG worker, virtual channels.');
   } finally { if (browser) await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

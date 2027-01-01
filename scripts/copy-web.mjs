@@ -1,6 +1,7 @@
 import { cp, mkdir, copyFile, rm, readFile, writeFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { rolldown } from "rolldown";
 import { createBridgePackage, bridgePackageFiles } from "./bridge-package.mjs";
 import { createBridgeInstaller } from "./bridge-installer.mjs";
 
@@ -38,8 +39,17 @@ for (const file of ['i18n.js', 'playback.js', 'parsers.js', 'epg.js', 'storage.j
   await mkdir(join(outDir, 'lib'), { recursive: true });
   await copyFile(new URL('../lib/' + file, import.meta.url), join(outDir, 'lib', file));
 }
+// SAX 2 has no classic-script distribution, but the XMLTV worker uses importScripts.
+const saxDir = join(outDir, "vendor", "sax");
+await mkdir(saxDir, { recursive: true });
+const saxBundle = await rolldown({ input: fileURLToPath(import.meta.resolve("sax")), platform: "browser", logLevel: "warn" });
+try {
+  await saxBundle.write({ file: join(saxDir, "sax.js"), format: "iife", exports: "named", name: "sax", minify: true });
+} finally {
+  await saxBundle.close();
+}
+
 const vendorCopies = [
-  ["node_modules/sax/lib/sax.js", "vendor/sax/sax.js"],
   // The core build: the app attaches hls.js itself, so Video.js's own HLS engine (VHS) is dead weight.
   ["node_modules/video.js/dist/alt/video.core.min.js", "vendor/video.js/video.core.min.js"],
   ["node_modules/video.js/dist/video-js.min.css", "vendor/video.js/video-js.min.css"],
@@ -74,7 +84,6 @@ if (browserBuild) {
   // ships as ES modules; the page loads classic same-origin scripts only.
   const hevcDir = join(outDir, "vendor", "hevcjs");
   await mkdir(hevcDir, { recursive: true });
-  const { rolldown } = await import("rolldown");
   const bundle = await rolldown({ input: fileURLToPath(new URL("./hevc-support-entry.mjs", import.meta.url)), platform: "browser", logLevel: "warn" });
   await bundle.write({ file: join(hevcDir, "hevc-support.js"), format: "iife", name: "TCLVHevc", minify: true });
   await bundle.close();
