@@ -79,7 +79,9 @@ Pred aktualizáciou z 1.4.0 si prečítajte [čo sa zmenilo vo verzii 2.0.0](CHA
 | F / dvojklik na video | Celá obrazovka |
 | + / − / M | Hlasitosť a stlmenie |
 | Koliesko myši nad obrazom | Hlasitosť |
-| ↑ / ↓ na celej obrazovke | Hlasitosť (Windows a web) |
+| ↑ / ↓ na celej obrazovke | Hlasitosť (Windows a web), prepnutie kanála (Google TV) |
+| OK alebo ← / → na celej obrazovke | Panel kanála, ďalšie OK kartu relácie (Google TV) |
+| OK na textovom poli | Otvorí klávesnicu (Google TV) |
 | Play/Pause | Pozastaviť alebo pokračovať |
 | Home / End v kanáloch | Prvý alebo posledný kanál |
 | Back / Esc | Zavrieť okno, potom celú obrazovku |

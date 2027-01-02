@@ -59,6 +59,7 @@ public class TCLVPlayerPlugin extends Plugin {
     private String queueVersion = "";
     private boolean visible = false;
     private boolean screenLocked = false;
+    private boolean underWeb = false;
     private final Handler touchHandler = new Handler(Looper.getMainLooper());
     private final Runnable unlock = () -> notifyListeners("unlockRequested", new JSObject());
     private final ExecutorService exportIO = Executors.newSingleThreadExecutor();
@@ -133,6 +134,16 @@ public class TCLVPlayerPlugin extends Plugin {
             return true;
         });
         ((ViewGroup) getActivity().findViewById(android.R.id.content)).addView(playerView, new FrameLayout.LayoutParams(1, 1));
+    }
+    /** TV: the picture lies under a transparent page, so web panels and messages show over it. */
+    private void setUnderWeb(boolean under) {
+        if (under == underWeb || getBridge().getWebView() == null) return;
+        underWeb = under;
+        ViewGroup content = getActivity().findViewById(android.R.id.content);
+        View page = getBridge().getWebView();
+        while (page.getParent() instanceof View && page.getParent() != content) page = (View) page.getParent();
+        getBridge().getWebView().setBackgroundColor(under ? android.graphics.Color.TRANSPARENT : android.graphics.Color.BLACK);
+        (under ? page : playerView).bringToFront();
     }
     private void publishState() {
         if (controller == null) return;
@@ -265,6 +276,7 @@ public class TCLVPlayerPlugin extends Plugin {
     public void nativeBounds(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             ensureView();
+            setUnderWeb(call.getBoolean("under", false));
             boolean show = call.getBoolean("visible", false) && visible;
             screenLocked = call.getBoolean("locked", false); playerView.setUseController(!screenLocked && !getActivity().isInPictureInPictureMode());
             if (getActivity().isInPictureInPictureMode()) {

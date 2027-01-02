@@ -406,7 +406,9 @@ input[type=search] { -webkit-appearance: none; }
   color: var(--accent);
 }
 
-.file-button input { display: none; }
+/* Transparent, not display:none, so a keyboard or remote can reach it. */
+.file-button { position: relative; }
+.file-button input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 
 .field-row {
   display: flex;
@@ -925,7 +927,7 @@ html[data-platform="android"] .android-only { display: grid; }
 }
 .lock-unlock-btn svg { width: 24px; height: 24px; }
 
-.lock-button[hidden] { display: none !important; }
+.lock-button[hidden], #tvFullscreen[hidden] { display: none !important; }
 .lock-button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* ─── Program detail modal ─────────────────────────────────────────────────── */
@@ -2042,7 +2044,9 @@ html[data-platform="android"] .channel-card:focus :is(h3, p),
 html[data-platform="android"] .program:focus :is(strong, span) { color: #fff; }
 html[data-platform="android"] .channel-card:focus { box-shadow: inset 0 0 14px rgba(255, 128, 61, 0.55), var(--focus-glow); }
 html[data-platform="android"] .settings-panel input[type="checkbox"]:focus { outline-offset: 2px; }
-html[data-platform="android"] .settings-panel { scroll-padding-bottom: 16px; }
+/* Keeps the next row in sight, so it is clear where the remote can go. */
+html[data-platform="android"] .settings-panel { scroll-padding-bottom: 72px; }
+html[data-platform="android"] .backup-cache-choice:focus-within { outline: 2px solid var(--focus-stroke); outline-offset: 3px; border-radius: var(--radius-sm); background: var(--focus-fill); color: #fff; }
 /* Controls that are orange already: a lighter fill and a dark gap inside the ring. */
 html[data-platform="android"] :is(
   .epg-toggle.active, .epg-toggle[aria-pressed="true"], .settings-toolbar-btn.active, .settings-toolbar-btn[aria-pressed="true"],
@@ -2153,8 +2157,28 @@ input[type="checkbox"] { height: 20px; border-radius: var(--radius-sm); }
   animation: fluentRise 0.25s var(--fluent-ease);
 }
 @keyframes fluentRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.switch-overlay h2 { font-size: 16px; font-weight: 600; }
+.switch-number { flex: 0 0 auto; min-width: 56px; text-align: center; }
+.switch-number strong { display: block; font-size: 30px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.switch-number span { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); }
+.switch-overlay img { width: 72px; height: 54px; }
+.switch-details { flex: 1 1 auto; min-width: 0; }
+.switch-overlay h2 { font-size: 14px; font-weight: 600; color: var(--accent); }
 .switch-overlay p { font-size: 13px; }
+.switch-overlay :is(h2, p), .switch-next strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switch-overlay .switch-title { font-size: 20px; font-weight: 600; color: #fff; }
+.switch-progress { height: 4px; margin: 6px 0; border-radius: 2px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+.switch-progress span { display: block; height: 100%; background: var(--accent); }
+.switch-next { flex: 0 1 200px; min-width: 0; font-size: 13px; color: var(--text-secondary); }
+.switch-next[hidden] { display: none; }
+.switch-next :is(span, strong) { display: block; }
+.switch-next strong { color: #fff; font-weight: 600; }
+@media (max-width: 700px) {
+  .switch-next, .switch-number span { display: none; }
+  .switch-number { min-width: 0; }
+  .switch-number strong { font-size: 20px; }
+  .switch-overlay img { width: 48px; height: 36px; }
+  .switch-overlay .switch-title { font-size: 15px; }
+}
 .program-info-button { border-radius: var(--radius-sm); width: var(--control-h); height: var(--control-h); background: var(--subtle-hover); border-color: var(--stroke); }
 .player-message { background: var(--acrylic); border: 1px solid var(--stroke-strong); border-radius: var(--radius); box-shadow: var(--shadow-16); font-size: 14px; }
 .program-detail-card, .catchup-modal, .pin-box {
@@ -2180,11 +2204,24 @@ input[type="checkbox"] { height: 20px; border-radius: var(--radius-sm); }
 }
 .stage-fullscreen svg { width: 18px; height: 18px; }
 .player-stage:hover .stage-fullscreen, .player-stage.show-chrome .stage-fullscreen, .stage-fullscreen:focus-visible { opacity: 1; }
-.player-stage:fullscreen { background: #000; width: calc(100vw / var(--ui-zoom, 1)); height: calc(100vh / var(--ui-zoom, 1)); }
-.player-stage:fullscreen .mv-slot { height: 100%; }
-.player-stage:fullscreen:not(.show-chrome) { cursor: none; }
-.player-stage:fullscreen .switch-overlay { left: 24px; right: 24px; bottom: 72px; }
+:is(.player-stage:fullscreen, .app-fullscreen .player-stage) { background: #000; width: calc(100vw / var(--ui-zoom, 1)); height: calc(100vh / var(--ui-zoom, 1)); }
+:is(.player-stage:fullscreen, .app-fullscreen .player-stage) .mv-slot { height: 100%; }
+:is(.player-stage:fullscreen, .app-fullscreen .player-stage):not(.show-chrome) { cursor: none; }
+:is(.player-stage:fullscreen, .app-fullscreen .player-stage) .switch-overlay { left: 24px; right: 24px; bottom: 72px; }
 html[data-platform="android"] .stage-fullscreen { display: none; }
+/* Android: the stage covers the app; everything else is hidden so that a picture lying
+   under the page is not seen through it. */
+html.app-fullscreen .player-stage { position: fixed; inset: 0; z-index: 100; max-height: none; min-height: 0; margin: 0; border: 0; border-radius: 0; aspect-ratio: auto; outline: none; }
+html.app-fullscreen :is(.topbar, .sidebar, .sidebar-toggle, .guide-panel) { visibility: hidden; }
+html[data-tv].app-fullscreen .switch-overlay { left: 32px; right: 32px; bottom: 28px; padding: 18px 24px; gap: 22px; }
+html[data-tv].app-fullscreen .switch-number strong { font-size: 40px; }
+html[data-tv].app-fullscreen .switch-overlay img { width: 96px; height: 72px; }
+html[data-tv].app-fullscreen .switch-overlay .switch-title { font-size: 28px; }
+html[data-tv].app-fullscreen .switch-next { flex-basis: 240px; }
+/* TV: the native picture lies under the page and shows through the stage. */
+html[data-video-under], html[data-video-under] :is(body, .app-shell, .workspace, .content, .player-stage, .mv-slot) { background: transparent !important; }
+html[data-video-under] :is(.topbar, .sidebar, .guide-panel) { background-color: var(--bg); }
+html[data-video-under] #videoPlayer { visibility: hidden; }
 
 /* ── Windows: the top bar is the title bar (Window Controls Overlay) ────── */
 html[data-platform="electron"] .topbar {
@@ -2252,6 +2289,8 @@ html[data-tv] .channel-text p, html[data-tv] .field-label, html[data-tv] .settin
 html[data-tv] .timeline-label span, html[data-tv] .program span, html[data-tv] .muted { font-size: 13px; }
 html[data-tv] .program strong, html[data-tv] .switch-overlay p { font-size: 14px; }
 html[data-tv] .switch-overlay h2 { font-size: 18px; }
+html[data-tv] .switch-overlay .switch-title { font-size: 22px; }
+html[data-tv].app-fullscreen .switch-next { font-size: 15px; }
 
 /* Messages sit at the top so the info panel at the bottom never covers them. */
 .player-message { top: 12px; bottom: auto; right: 60px; }

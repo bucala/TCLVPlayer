@@ -1,4 +1,4 @@
-/* global URL, process, document, addPlaylistRecord, persistSourcesPending, loadPlaylistText, loadTextFromUrl: writable, persistSources, dom, state, saveExportedFile: writable, exportSettings, importSettingsFromFile, File, parseEpgOffThread, focusChannelIndex, ensureHls, playInSlot1, window, location, activatePlaylist, console, buildQualityMenu, openSettings, closeSettings, writeWebSourceCache, reloadEpgSources, currentProgram, selectedChannel, rebuildMergedEpg, forceRefreshEpg, nativeChannelMetadata, epgSourceStatus, reindexEpg, findPrograms, parseXspf, setEpgVisible, updateGuideTime, guideWindow, renderGuide, refreshChannelProgress, isParentalLocked, storeParentalConfig, Storage, showSwitchOverlay, showPlaybackError, hideMessage, hideSwitchOverlay, applyTextSize, innerWidth, innerHeight, applyAudioLevel, audioLevel, safeGet, renderChannels, openProgramDetail, closeProgramDetail, closeCatchupModal, setTimeout, setInterval, clearInterval, Buffer, autoLoadEpgFromPlaylist */
+/* global URL, process, document, addPlaylistRecord, persistSourcesPending, loadPlaylistText, loadTextFromUrl: writable, persistSources, dom, state, saveExportedFile: writable, exportSettings, importSettingsFromFile, File, parseEpgOffThread, focusChannelIndex, ensureHls, playInSlot1, window, location, activatePlaylist, console, buildQualityMenu, openSettings, closeSettings, writeWebSourceCache, reloadEpgSources, currentProgram, selectedChannel, selectChannel, isStageFullscreen, rebuildMergedEpg, forceRefreshEpg, nativeChannelMetadata, epgSourceStatus, reindexEpg, findPrograms, parseXspf, setEpgVisible, updateGuideTime, guideWindow, renderGuide, refreshChannelProgress, isParentalLocked, storeParentalConfig, Storage, showSwitchOverlay, showPlaybackError, hideMessage, hideSwitchOverlay, applyTextSize, innerWidth, innerHeight, applyAudioLevel, audioLevel, safeGet, renderChannels, openProgramDetail, closeProgramDetail, closeCatchupModal, setTimeout, setInterval, clearInterval, Buffer, autoLoadEpgFromPlaylist */
 // Integration tests use only generated, synthetic sources. No personal fixture files.
 const { chromium } = require('playwright');
 const http = require('node:http');
@@ -68,6 +68,7 @@ const assert = require('node:assert/strict');
     await page.keyboard.press('m'); assert.equal(await page.evaluate(() => audioLevel.muted), true);
     await page.keyboard.press('+'); assert.deepEqual(await page.evaluate(() => [audioLevel.muted, audioLevel.volume]), [false, 0.95]);
     // Full screen: the programme card opens inside the stage, arrows change the volume.
+    assert.equal(await page.locator('#tvFullscreen').isVisible(), false, 'the full-screen button in the top bar is for TVs only');
     await page.keyboard.press('f'); await page.waitForFunction(() => !!document.fullscreenElement);
     await page.keyboard.press('ArrowDown'); assert.equal(await page.evaluate(() => audioLevel.volume), 0.9);
     await page.mouse.move(700, 300); await page.mouse.wheel(0, -100); await page.waitForFunction(() => audioLevel.volume === 0.95);
@@ -468,14 +469,14 @@ const assert = require('node:assert/strict');
       await tv.waitForFunction(() => document.activeElement.className === 'empty-action');
       const walked = [];
       for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']) { await send(key); walked.push(await focusId()); }
-      assert.deepEqual(walked, ['lockButton', 'chToggle', 'epgToggle', 'menuToggle', 'menuToggle', 'menuToggle', 'epgToggle', 'chToggle', 'lockButton', 'empty-action']);
+      assert.deepEqual(walked, ['tvFullscreen', 'chToggle', 'epgToggle', 'menuToggle', 'menuToggle', 'menuToggle', 'epgToggle', 'chToggle', 'tvFullscreen', 'empty-action']);
       // The highlight is orange, glows, and differs from the resting state of a filled orange button.
       const look = selector => tv.locator(selector).evaluate(el => { const style = window.getComputedStyle(el); return [style.outlineColor, style.boxShadow !== 'none', style.backgroundColor]; });
       const filled = await look('.empty-action');
       assert.deepEqual(filled.slice(0, 2), ['rgb(255, 154, 95)', true]);
       await send('ArrowRight');
       assert.notEqual((await look('.empty-action'))[2], filled[2]);
-      assert.deepEqual((await look('#lockButton')).slice(0, 2), ['rgb(255, 154, 95)', true]);
+      assert.deepEqual((await look('#tvFullscreen')).slice(0, 2), ['rgb(255, 154, 95)', true]);
       // Every settings row is reachable downwards, and back up without jumping into the sticky header.
       await tv.locator('#menuToggle').click();
       const rows = [];
@@ -484,10 +485,28 @@ const assert = require('node:assert/strict');
       assert.equal(await tv.evaluate(index => !!dom.settingsPanel.querySelectorAll('*')[index].closest('.settings-toolbar'), rows[1]), false, 'Down leaves the toolbar row');
       assert.ok(rows.length > 10 && new Set(rows).size === rows.length, 'Down must visit each row once');
       await tv.locator('#epgUrl').focus(); await send('ArrowUp');
-      assert.ok(['playlistUrl', 'addPlaylistUrl'].includes(await focusId()), 'Up must not jump into the sticky header');
+      assert.equal(await focusId(), 'playlistFile', 'Up must not jump into the sticky header');
       // Closing the on-screen keyboard can blur the field; the remote continues from there.
       await tv.evaluate(() => { dom.playlistUrl.focus(); dom.playlistUrl.blur(); document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); });
-      assert.equal(await focusId(), 'epgUrl');
+      assert.equal(await focusId(), 'playlistFile');
+      // Buttons that pick a file are ordinary stops for the remote.
+      const step = async (from, key) => { await tv.locator(from).focus(); await send(key); return focusId(); };
+      assert.deepEqual([await step('#exportSettings', 'ArrowRight'), await step('#importFile', 'ArrowLeft'), await step('#epgUrl', 'ArrowDown'), await step('#reloadEpg', 'ArrowDown')],
+        ['importFile', 'exportSettings', 'epgFile', 'epgListFile']);
+      const chooser = tv.waitForEvent('filechooser');
+      await tv.locator('#importFile').focus(); await tv.keyboard.press('Enter'); await chooser;
+      // A field opens the keyboard only after OK, and closing it gives the arrows back.
+      const readOnly = () => tv.evaluate(() => dom.playlistUrl.readOnly);
+      await tv.locator('#playlistUrl').focus(); assert.equal(await readOnly(), true);
+      await tv.keyboard.press('Enter'); await tv.keyboard.type('http://a b');
+      assert.deepEqual([await readOnly(), await tv.inputValue('#playlistUrl')], [false, 'http://a b']);
+      const size = tv.viewportSize();
+      await tv.setViewportSize({ width: size.width, height: size.height - 200 }); await tv.waitForTimeout(100);
+      await tv.setViewportSize(size); await tv.waitForFunction(() => dom.playlistUrl.readOnly);
+      assert.equal(await focusId(), 'playlistUrl');
+      await tv.keyboard.press('Enter'); await send('ArrowDown');
+      assert.deepEqual([await focusId(), await readOnly()], ['playlistFile', true]);
+      await tv.evaluate(() => { dom.playlistUrl.value = ''; });
       await send('Back');
       await tv.locator('#menuToggle').click();
       assert.equal(await tv.locator('#settingsClose:focus').evaluate(el => window.getComputedStyle(el).outlineWidth), '3px');
@@ -518,6 +537,31 @@ const assert = require('node:assert/strict');
       assert.equal(await tv.locator(trigger + ':focus[aria-expanded=false]').count(), 1, 'Back is scoped by the open list, not by activeElement');
       await send('Back');
       assert.equal(await tv.locator('#menuToggle:focus[aria-expanded=false]').count(), 1);
+      // Full screen: the stage covers the app, up/down switch channels and the panel tells what is on.
+      await tv.evaluate(async () => {
+        await loadPlaylistText('#EXTM3U\n#EXTINF:-1 tvg-chno="7",One\nhttp://127.0.0.1:1/1.ts\n#EXTINF:-1 tvg-chno="8",Two\nhttp://127.0.0.1:1/2.ts', 'tv.m3u');
+        const now = Date.now(), min = 60000;
+        state.epg = new Map(state.channels.map(c => [c.id, [
+          { channelId: c.id, title: 'Now ' + c.name, start: now - 30 * min, stop: now + 29.5 * min }, { channelId: c.id, title: 'Later ' + c.name, start: now + 29.5 * min, stop: now + 90 * min }]]));
+        reindexEpg(); state.favorites.add(state.channels[1].id); selectChannel(state.channels[0].id); dom.tvFullscreen.focus();
+      });
+      await tv.keyboard.press('Enter');
+      assert.deepEqual(await tv.evaluate(() => { const r = document.querySelector('.player-stage').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), [0, 0, size.width, size.height]);
+      await send('ArrowDown');
+      const panel = await tv.evaluate(() => { const o = dom.switchOverlay, text = q => o.querySelector(q).textContent;
+        return { shown: o.classList.contains('show'), number: text('.switch-number strong'), name: text('.switch-name'), title: text('.switch-title'), left: /\b30 min/.test(text('.switch-time')), next: text('.switch-next strong'),
+          logo: !!o.querySelector('img').src, progress: Math.round(parseFloat(o.querySelector('.switch-progress span').style.width)) }; });
+      assert.deepEqual(panel, { shown: true, number: '8', name: '★ Two', title: 'Now Two', left: true, next: 'Later Two', logo: true, progress: 50 });
+      // A native picture lies under the page: the stage must be see-through, the panel not.
+      const alpha = async (x, y) => { const png = (await tv.screenshot({ omitBackground: true, clip: { x, y, width: 1, height: 1 } })).toString('base64');
+        return tv.evaluate(async data => { const image = new window.Image(); image.src = 'data:image/png;base64,' + data; await image.decode(); const c = document.createElement('canvas'); const g = c.getContext('2d'); g.drawImage(image, 0, 0); return g.getImageData(0, 0, 1, 1).data[3]; }, png); };
+      await tv.evaluate(() => { document.documentElement.dataset.videoUnder = ''; });
+      const box = await tv.locator('#switchOverlay').boundingBox();
+      assert.equal(await alpha(size.width / 2, size.height / 2), 0);
+      assert.ok(await alpha(box.x + 40, box.y + 10) > 150);
+      await send('Back');
+      assert.deepEqual(await tv.evaluate(() => [isStageFullscreen(), document.activeElement.dataset.channelId === state.selectedChannelId]), [false, true]);
+      assert.equal(await alpha(20, size.height - 20), 255, 'the channel list stays opaque');
       await tv.close();
     }
     assert.deepEqual(errors, []); console.log('Browser integration passed: D-pad, modal isolation, local persistence/export, invalid import, EPG worker, virtual channels.');
