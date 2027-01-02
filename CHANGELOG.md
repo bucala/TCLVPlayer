@@ -8,8 +8,17 @@ Všetky významné zmeny v projekte sú dokumentované v tomto súbore.
 
 ## [Unreleased]
 
+### Zmenené
+
+- Google TV: namiesto zámku obrazovky je v hornej lište tlačidlo celej obrazovky. Na celej obrazovke šípky hore/dole prepínajú kanály, OK alebo vľavo/vpravo zobrazí panel kanála, ďalšie OK kartu relácie a Späť režim ukončí.
+- Panel pri prepnutí kanála ukazuje číslo, logo, názov (s hviezdičkou pri obľúbených), reláciu s priebehom, časom a zostávajúcimi minútami a nasledujúcu reláciu.
+
 ### Opravené
 
+- Nastavenia na Android TV: tlačidlá na výber súboru (Playlist, EPG, Import EPG, Importovať) sa dali len preskočiť; ovládač sa na ne teraz dostane. Pri posúvaní ostáva viditeľný aj nasledujúci riadok.
+- Android TV: klávesnica sa už neotvára pri prechode cez textové pole, až po stlačení OK. Po jej zatvorení šípky pokračujú z toho istého poľa.
+- Android: režim celej obrazovky sa naozaj zapne; systémová vrstva ho doteraz hneď zrušila.
+- Android TV: natívny prehrávač neprekrýva panel kanála, hlásenia ani voľbu čísla kanála.
 - Na Android TV zostáva fokus v otvorenom paneli alebo rozbalenej ponuke. Späť zatvorí najvrchnejšiu ponuku, vráti fokus a neprepne kanál na pozadí.
 - Šípky na ovládači Android TV posunú fokus vždy o jeden prvok. WebView ho doteraz pri každom stlačení vracal na prvý prvok stránky, preto sa nedalo dostať na EPG a menu a v Nastaveniach fokus viazol pri krížiku.
 - Šípka hore v Nastaveniach prejde všetky riadky a nepreskočí do hlavičky. Po zatvorení klávesnice fokus pokračuje od poľa, v ktorom bol.

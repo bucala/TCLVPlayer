@@ -67,3 +67,10 @@ it('keeps the D-pad from resetting DOM focus in the native key handler', () => {
   expect(calls).toHaveLength(1);
   expect(calls[0]).toContain('if (!web.isFocused()) web.requestFocus()');
 });
+
+it('keeps a TV picture visible under open panels and tells the native side to lay it under the page', async () => {
+  const { api, plugin, host } = client(); await api.install({ ...host, underlay: () => true });
+  await api.start({ id: 'a' }, [], '1');
+  host.settings.hidden = false; api.scheduleBounds();
+  expect(plugin.nativeBounds).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true, under: true }));
+});

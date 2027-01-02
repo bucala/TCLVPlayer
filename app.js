@@ -163,7 +163,7 @@ const dom = {
   includeEpgCache: document.querySelector("#includeEpgCache"), backupStatus: document.querySelector("#backupStatus"),
   importFile: document.querySelector("#importFile"),
   programDetailModal: document.querySelector("#programDetailModal"),
-  lockButton: document.querySelector("#lockButton"),
+  lockButton: document.querySelector("#lockButton"), tvFullscreen: document.querySelector("#tvFullscreen"),
   lockOverlay: document.querySelector("#lockOverlay"),
   lockUnlock: document.querySelector("#lockUnlock"),
   autostartToggle: document.querySelector("#autostartToggle"),
@@ -895,7 +895,31 @@ function isTextField(node) {
 // Android forwards hardware-keyboard arrows to a focused text field so the caret moves.
 function syncAndroidTextFocus() {
   if (getPlatform() !== 'android') return;
-  window.Capacitor?.Plugins?.TCLVPlayer?.setTextInputFocus?.({ focused: isTextField(document.activeElement) })?.catch?.(function() {});
+  window.Capacitor?.Plugins?.TCLVPlayer?.setTextInputFocus?.({ focused: isTextField(document.activeElement) && !document.activeElement.readOnly })?.catch?.(function() {});
+}
+// A TV opens the on-screen keyboard for any editable field that gets focus, so walking
+// through Settings kept covering the screen. Fields stay read-only until OK is pressed.
+function isTv() { return 'tv' in document.documentElement.dataset; }
+let editingField = null, editingHeight = 0, keyboardSeen = false;
+function armTvTextFields() {
+  if (isTv()) for (const field of document.querySelectorAll('.settings-panel input, .guide-panel input')) if (isTextField(field)) field.readOnly = true;
+}
+function startTextEditing(field) {
+  // The keyboard follows a focus change, so the now editable field is focused again.
+  field.blur();
+  editingField = field; editingHeight = window.innerHeight; keyboardSeen = false;
+  field.readOnly = false; field.focus();
+  try { field.setSelectionRange(field.value.length, field.value.length); } catch { /* Not every type has a caret. */ }
+}
+function stopTextEditing() {
+  if (!editingField) return;
+  editingField.readOnly = true; editingField = null; syncAndroidTextFocus();
+}
+// Closing the keyboard gives the page its height back: the remote moves again.
+function trackTvKeyboard() {
+  if (!editingField) return;
+  if (window.innerHeight < editingHeight - 80) keyboardSeen = true;
+  else if (keyboardSeen) stopTextEditing();
 }
 function syncAndroidPlaybackActive(active) {
   if (getPlatform() !== 'android') return;
@@ -2045,11 +2069,30 @@ function askParentalPin() {
 // fullscreen) and the channel/EPG info panel lives next to the video.
 const STAGE_FULLSCREEN_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function stageElement() { return document.querySelector('.player-stage'); }
-function isStageFullscreen() { const stage = stageElement(); return !!stage && document.fullscreenElement === stage; }
+// The Android shell (Capacitor) refuses web full screen right away, so there the stage
+// is stretched over the whole app instead.
+function isAppFullscreen() { return document.documentElement.classList.contains('app-fullscreen'); }
+function setAppFullscreen(on) {
+  if (on === isAppFullscreen()) return;
+  document.documentElement.classList.toggle('app-fullscreen', on);
+  globalThis.TCLVAndroidPlayer?.scheduleBounds(); revealStageChrome();
+  if (!isTv()) return;
+  if (!on) { hideSwitchOverlay(); focusSelectedChannel(); return; }
+  focusStage();
+  const channel = state.channels.find(ch => ch.id === state.selectedChannelId);
+  if (channel) showSwitchOverlay(channel);
+}
+function focusStage() { const stage = stageElement(); stage.tabIndex = -1; stage.focus({ preventScroll: true }); }
+function exitStageFullscreen() {
+  if (isAppFullscreen()) setAppFullscreen(false);
+  else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+}
+function isStageFullscreen() { const stage = stageElement(); return !!stage && (document.fullscreenElement === stage || isAppFullscreen()); }
 function toggleStageFullscreen() {
   const stage = stageElement();
   if (!stage) return;
-  if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); return; }
+  if (document.fullscreenElement || isAppFullscreen()) { exitStageFullscreen(); return; }
+  if (getPlatform() === 'android') { setAppFullscreen(true); return; }
   stage.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => {});
 }
 let stageChromeTimer = 0;
@@ -2082,7 +2125,6 @@ function initStageFullscreen() {
   document.addEventListener('fullscreenchange', () => {
     // A platform that still fullscreens the bare <video> (its own control) is moved to the stage.
     if (document.fullscreenElement === dom.video) { document.exitFullscreen().then(() => stage.requestFullscreen()).catch(() => {}); return; }
-    document.documentElement.classList.toggle('stage-fullscreen', isStageFullscreen());
     revealStageChrome();
   });
 }
@@ -2160,18 +2202,21 @@ async function playChannel(channel, options = {}) {
   return playHtml5(channel);
 }
 function showSwitchOverlay(channel) {
-  const now = currentProgram(channel);
-  const next = nextProgram(channel);
+  const now = new Date(), program = currentProgram(channel, now), next = nextProgram(channel, now);
+  const add = (parent, tag, className, text) => { const node = document.createElement(tag); node.className = className; if (text !== undefined) node.textContent = text; parent.append(node); return node; };
+  const number = document.createElement('div'); number.className = 'switch-number';
+  add(number, 'strong', '', channelNumberOf(channel)); add(number, 'span', '', t('channelLabel'));
   const img = document.createElement('img');
   setLogoImage(img, channel);
-  const details = document.createElement('div');
-  const title = document.createElement('h2');
-  title.textContent = channelNumberOf(channel) + '  ' + channel.name;
-  const nowLine = document.createElement('p');
-  nowLine.innerHTML = `<strong>${t('now')}:</strong> ${escapeHtml(now?.title || t('noProgram'))}`;
-  const nextLine = document.createElement('p');
-  nextLine.innerHTML = `<strong>${t('next')}:</strong> ${escapeHtml(next?.title || t('noProgram'))}`;
-  details.append(title, nowLine, nextLine);
+  const details = document.createElement('div'); details.className = 'switch-details';
+  add(details, 'h2', 'switch-name', (state.favorites.has(channel.id) ? '★ ' : '') + channel.name);
+  add(details, 'p', 'switch-title', program?.title || t('noProgram'));
+  if (program) {
+    add(add(details, 'div', 'switch-progress'), 'span', '').style.width = progress(program, now) + '%';
+    add(details, 'p', 'switch-time', `${formatTime(program.start)} – ${formatTime(program.stop)} · ${t('minutesLeft').replace('{n}', Math.max(1, Math.ceil((program.stop - now) / 60000)))}`);
+  }
+  const upcoming = document.createElement('div'); upcoming.className = 'switch-next'; upcoming.hidden = !next;
+  if (next) { add(upcoming, 'span', '', t('next')); add(upcoming, 'strong', '', next.title); add(upcoming, 'span', '', `${t('fromTime')} ${formatTime(next.start)}`); }
   const infoButton = document.createElement('button');
   infoButton.className = 'program-info-button';
   infoButton.type = 'button';
@@ -2182,7 +2227,7 @@ function showSwitchOverlay(channel) {
     event.stopPropagation();
     openCurrentProgramDetail();
   });
-  dom.switchOverlay.replaceChildren(img, details, infoButton);
+  dom.switchOverlay.replaceChildren(number, img, details, upcoming, infoButton);
   dom.switchOverlay.classList.add('show');
   clearTimeout(state.overlayTimer);
   // Stays while its button is focused, so a remote does not lose its position.
@@ -2192,7 +2237,7 @@ function showSwitchOverlay(channel) {
 function hideSwitchOverlay() {
   const focused = dom.switchOverlay.contains(document.activeElement);
   clearTimeout(state.overlayTimer); dom.switchOverlay.classList.remove('show');
-  if (focused) focusSelectedChannel();
+  if (focused) { if (isAppFullscreen()) focusStage(); else focusSelectedChannel(); }
 }
 function selectChannel(id) { const channel = state.channels.find((item) => item.id === id); if (!channel) return; if (state.selectedChannelId && state.selectedChannelId !== id && !(state.multiview && state.mvSlot === 1)) state.previousChannelId = state.selectedChannelId; if (state.multiview && state.mvSlot === 1) { state.mvChannel1 = channel; playInSlot1(channel); updateChannelSelectionUi(); return; } state.selectedChannelId = id; playChannel(channel); showSwitchOverlay(channel); updateChannelSelectionUi(); requestAnimationFrame(() => { const active = dom.channelGrid.querySelector('.channel-card.active'); active?.scrollIntoView({ block: 'nearest', behavior: getPlatform() === 'android' ? 'instant' : 'smooth' }); }); }
 function isNativePlatform() { return !!(window.TCLVNative || window.Capacitor); }
@@ -2800,7 +2845,7 @@ function handleBackStep() {
     closeSettings();
     return true;
   }
-  if (isStageFullscreen()) { document.exitFullscreen().catch(() => {}); return true; }
+  if (isStageFullscreen()) { exitStageFullscreen(); return true; }
   if (dom.switchOverlay.classList.contains('show')) {
     hideSwitchOverlay();
     return true;
@@ -2848,7 +2893,7 @@ function toggleBackgroundPlayback() {
   showMessage(state.backgroundPlayback ? t('backgroundPlaybackOn') : t('backgroundPlaybackOff'));
 }
 function topbarFocusables() {
-  return [dom.lockButton, dom.chToggle, dom.epgToggle, dom.menuToggle].filter(function(el) {
+  return [dom.lockButton, dom.tvFullscreen, dom.chToggle, dom.epgToggle, dom.menuToggle].filter(function(el) {
     return el && !el.hidden && el.offsetParent !== null;
   });
 }
@@ -2860,13 +2905,13 @@ function focusTopbar(fromEnd) {
 let settingsReturnFocus;
 function openSettings(focusTarget) {
   // The settings drawer is outside the player stage and would be invisible in full screen.
-  if (isStageFullscreen()) document.exitFullscreen().catch(() => {});
+  if (isStageFullscreen()) exitStageFullscreen();
   if (dom.settingsPanel.hidden) settingsReturnFocus = document.activeElement;
   dom.settingsPanel.hidden = false; dom.settingsOverlay.hidden = false; dom.menuToggle?.setAttribute('aria-expanded', 'true');
   document.querySelector('.topbar')?.setAttribute('inert', '');
   document.querySelector('.workspace')?.setAttribute('inert', '');
   const header = dom.settingsPanel.querySelector('.settings-header');
-  dom.settingsPanel.style.scrollPaddingTop = `${header.offsetHeight + 8}px`;
+  dom.settingsPanel.style.scrollPaddingTop = `${header.offsetHeight + 40}px`;
   if (focusTarget?.matches('.native-select-hidden')) focusTarget = focusTarget.nextElementSibling?.querySelector('button');
   if (!focusRemoteControl(focusTarget)) focusRemoteControl(dom.settingsClose);
 }
@@ -2935,6 +2980,24 @@ function restoreRemoteFocus() {
   const modal = openRemoteModal();
   if (!modal || modal.contains(lastRemoteFocus)) focusRemoteControl(lastRemoteFocus);
 }
+// Full screen on a TV: up/down switch channels, OK or left/right bring up the channel
+// panel, and OK again opens the programme. Buttons over the picture stay reachable.
+function handleTvFullscreenKey(event, target, consume) {
+  const key = event.key;
+  if (key === 'ArrowUp' || key === 'ArrowDown') { consume(); if (!event.repeat) selectRelativeChannel(key === 'ArrowUp' ? -1 : 1); return true; }
+  const select = isSelectKey(event) && !digitBuffer;
+  if (!select && key !== 'ArrowLeft' && key !== 'ArrowRight') return false;
+  const buttons = stageActionFocusables(), index = buttons.indexOf(target);
+  consume();
+  if (event.repeat) return true;
+  if (select) {
+    if (index >= 0) target.click();
+    else if (dom.switchOverlay.classList.contains('show')) openCurrentProgramDetail();
+    else { const channel = selectedChannel(); if (channel) showSwitchOverlay(channel); }
+  } else if (buttons.length) buttons[index < 0 ? 0 : Math.max(0, Math.min(buttons.length - 1, index + (key === 'ArrowLeft' ? -1 : 1)))].focus();
+  else { const channel = selectedChannel(); if (channel) showSwitchOverlay(channel); }
+  return true;
+}
 function handleRemoteKey(event) {
   const key = event.key;
   const arrow = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key);
@@ -2955,12 +3018,18 @@ function handleRemoteKey(event) {
     if (custom) { consume(); if (!event.repeat) closeCustomSelect(custom, true); return; }
     if ((event.repeat && modal) || handleBackStep()) consume(); return;
   }
+  if (isTextField(target) && target.readOnly && isSelectKey(event) && !custom) { consume(); if (!event.repeat) startTextEditing(target); return; }
+  if (target === editingField) {
+    // The keyboard takes the remote's arrows while it is open. One that arrives here means it was closed.
+    if (arrow && (!event.isTrusted || key === 'ArrowUp' || key === 'ArrowDown')) stopTextEditing();
+    else if (key === 'Enter' && !event.repeat) setTimeout(stopTextEditing, 0);
+  }
   if (modal) {
     if (isChannelUpKey(event) || isChannelDownKey(event) || isGuideKey(event) ||
       ['Info', 'MediaInfo', 'ContextMenu', 'LastChannel', 'MediaPlayPause'].includes(key)) { consume(); return; }
     const scope = custom ? custom.querySelector('.custom-select-menu') : modal;
     if (arrow || key === 'Tab' || (custom && ['Home', 'End'].includes(key))) {
-      if (!custom && isTextField(target) && event.isTrusted && ['ArrowLeft', 'ArrowRight'].includes(key)) return;
+      if (!custom && isTextField(target) && !target.readOnly && event.isTrusted && ['ArrowLeft', 'ArrowRight'].includes(key)) return;
       consume();
       const controls = visibleFocusables(scope), index = controls.indexOf(target);
       const step = (key === 'Tab' && event.shiftKey) || key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
@@ -2982,7 +3051,8 @@ function handleRemoteKey(event) {
     }
     return;
   }
-  if (isTextEntryTarget(target)) return;
+  if (isTextEntryTarget(target) && !target.readOnly) return;
+  if (isAppFullscreen() && isTv() && handleTvFullscreenKey(event, target, consume)) return;
   if ((key === 'f' || key === 'F') && !event.ctrlKey && !event.altKey && !event.metaKey) { consume(); toggleStageFullscreen(); return; }
   if (!event.ctrlKey && !event.altKey && !event.metaKey) {
     if (key === 'm' || key === 'M') { consume(); if (!event.repeat) changeVolume(0); return; }
@@ -2992,7 +3062,7 @@ function handleRemoteKey(event) {
   if (/^[0-9]$/.test(key) && !event.ctrlKey && !event.altKey && !event.metaKey) { consume(); if (!event.repeat) enterChannelDigit(key); return; }
   if (key === 'LastChannel' || (key === 'Enter' && digitBuffer)) { consume(); if (digitBuffer) commitChannelDigits(); else selectPreviousChannel(); return; }
   if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause') { consume(); if (globalThis.TCLVAndroidPlayer?.active) globalThis.TCLVAndroidPlayer.control(key === 'MediaPlayPause' ? 'toggle' : key === 'MediaPlay' ? 'play' : 'pause'); else if (dom.video.paused) dom.video.play().catch(() => {}); else dom.video.pause(); return; }
-  if (isGuideKey(event)) { consume(); setEpgVisible(!state.epgVisible); if (state.epgVisible) focusGuideItem(); else focusSelectedChannel(); return; }
+  if (isGuideKey(event)) { consume(); if (isAppFullscreen()) { setAppFullscreen(false); if (state.epgVisible) { focusGuideItem(); return; } } setEpgVisible(!state.epgVisible); if (state.epgVisible) focusGuideItem(); else focusSelectedChannel(); return; }
   if (['Info', 'MediaInfo', 'ContextMenu'].includes(key)) { consume(); openCurrentProgramDetail(); return; }
   if (isChannelUpKey(event) || isChannelDownKey(event)) { consume(); selectRelativeChannel(isChannelUpKey(event) ? -1 : 1); return; }
   const card = target.closest?.('.channel-card');
@@ -3037,6 +3107,10 @@ function handleRemoteKey(event) {
       if (guideWindow.channels.length > 150) { guideWindow.start = Math.max(0, next - 12); dom.epgGuide.scrollTop = Math.max(0, next * guideWindow.rowHeight - dom.epgGuide.clientHeight / 2); renderGuide(); }
       const nextRow = [...dom.epgGuide.querySelectorAll('.timeline-row')].find(node => node.dataset.channelId === channel.id);
       nextRow?.querySelector('.program')?.focus(); return;
+    }
+    if (target.closest('.section-title')) {
+      if (key === 'ArrowUp') { focusTopbar(); return; }
+      if (key === 'ArrowLeft' && target === dom.epgBack) { focusSelectedChannel(); return; }
     }
     move(visibleFocusables(dom.guidePanel), ['ArrowUp', 'ArrowLeft'].includes(key) ? -1 : 1); return;
   }
@@ -3182,7 +3256,11 @@ function bindEvents() {
   if (dom.parentalWords) dom.parentalWords.value = parentalConfig()?.words.join(', ') || '';
   dom.backgroundPlaybackToggle?.addEventListener('click', function(e) { e.preventDefault(); toggleBackgroundPlayback(); });
   dom.exportSettings?.addEventListener('click', exportSettings);
+  dom.tvFullscreen?.addEventListener('click', toggleStageFullscreen);
   document.addEventListener('focusin', syncAndroidTextFocus);
+  document.addEventListener('focusout', event => { if (event.target === editingField) stopTextEditing(); });
+  document.addEventListener('click', event => { if (isTextField(event.target) && event.target.readOnly) startTextEditing(event.target); });
+  window.addEventListener('resize', trackTvKeyboard);
   document.addEventListener('focusin', event => { lastRemoteFocus = event.target; });
   document.addEventListener('focusout', function() { setTimeout(syncAndroidTextFocus, 0); });
   dom.importFile?.addEventListener('change', function() { var file = dom.importFile.files?.[0]; if (file) { importSettingsFromFile(file); dom.importFile.value = ''; } });
@@ -3345,7 +3423,7 @@ async function init() {
   if (getPlatform() === 'android') {
     void window.Capacitor?.Plugins?.TCLVPlayer?.addListener?.('openChannel', event => openChannelLink(event?.channel))?.catch?.(() => {});
     await globalThis.TCLVAndroidPlayer.install({ slot: dom.mvSlot0, settings: dom.settingsPanel, detail: dom.programDetailModal, archive: dom.catchupModal,
-      locked: () => state.locked, nativeChosen: () => state.player === 'native', onUnlock: () => unlockScreen(),
+      underlay: isTv, locked: () => state.locked, nativeChosen: () => state.player === 'native', onUnlock: () => unlockScreen(),
       onState: event => {
         const channel = state.channels.find(ch => ch.id === event.id);
         if (channel && state.selectedChannelId !== channel.id) { state.selectedChannelId = channel.id; updateChannelSelectionUi(); showSwitchOverlay(channel); refreshNativeMetadata(); }
@@ -3387,7 +3465,9 @@ async function init() {
   }
   initCustomSelects();
   if (dom.pipButton && (document.pictureInPictureEnabled || platform === 'android')) dom.pipButton.removeAttribute('hidden');
-  if (dom.lockButton && (platform === 'android')) dom.lockButton.removeAttribute('hidden');
+  // A TV has no touch screen to lock; the same place opens full screen.
+  if (platform === 'android') (isTv() ? dom.tvFullscreen : dom.lockButton)?.removeAttribute('hidden');
+  armTvTextFields();
   if (dom.autostartCheck) dom.autostartCheck.checked = state.autostart;
   if (dom.autostartToggle) { dom.autostartToggle.classList.toggle('active', state.autostart); dom.autostartToggle.setAttribute('aria-checked', String(state.autostart)); }
   if (dom.backgroundPlaybackCheck) dom.backgroundPlaybackCheck.checked = state.backgroundPlayback;
